@@ -3,35 +3,38 @@ import 'app_colors.dart';
 
 /// Forge Industrial Design System — Tipografía
 abstract class AppTypography {
+  static const String _geist = 'Geist';
   static const String _inter = 'Inter';
   static const String _jetbrains = 'JetBrainsMono';
 
-  // Display — 32px, 700
+  // Display — 32px, 700 (Geist)
   static const TextStyle display = TextStyle(
-    fontFamily: _inter,
+    fontFamily: _geist,
     fontSize: 32,
     fontWeight: FontWeight.w700,
     letterSpacing: -0.02,
     color: AppColors.forgeText,
   );
 
-  // Headline Large — 24px, 700
+  // Headline Large — 24px, 700 (Geist)
   static const TextStyle headlineLg = TextStyle(
-    fontFamily: _inter,
+    fontFamily: _geist,
     fontSize: 24,
     fontWeight: FontWeight.w700,
+    letterSpacing: 0.02,
     color: AppColors.forgeText,
   );
 
-  // Headline Medium — 20px, 600
+  // Headline Medium — 20px, 600 (Geist)
   static const TextStyle headlineMd = TextStyle(
-    fontFamily: _inter,
+    fontFamily: _geist,
     fontSize: 20,
     fontWeight: FontWeight.w600,
+    letterSpacing: 0.01,
     color: AppColors.forgeText,
   );
 
-  // Body Large — 16px, 400
+  // Body Large — 16px, 400 (Inter)
   static const TextStyle bodyLg = TextStyle(
     fontFamily: _inter,
     fontSize: 16,
@@ -40,7 +43,7 @@ abstract class AppTypography {
     color: AppColors.forgeText,
   );
 
-  // Body Medium — 14px, 400
+  // Body Medium — 14px, 400 (Inter)
   static const TextStyle bodyMd = TextStyle(
     fontFamily: _inter,
     fontSize: 14,
@@ -49,12 +52,12 @@ abstract class AppTypography {
     color: AppColors.forgeMuted,
   );
 
-  // Label Small — 12px, 500 (JetBrains Mono)
+  // Label Small — 12px, 600 (Geist)
   static const TextStyle labelSm = TextStyle(
-    fontFamily: _jetbrains,
+    fontFamily: _geist,
     fontSize: 12,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.05,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.08,
     color: AppColors.forgeMuted,
   );
 

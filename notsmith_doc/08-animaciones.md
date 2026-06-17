@@ -9,31 +9,36 @@ description: Animaciones fluidas en toda la app
 
 El diseño de Notsmith sigue el sistema **Forge Industrial** — estética de herrería industrial. Oscuro, limpio, con bordes de 1px y la energía del fuego de forja.
 
-### Paleta de colores (del diseño Stitch)
+### Paleta de colores (del diseño Stitch — Forge Industrial)
 
 | Token | Hex | Uso |
 |---|---|---|
 | `forge-base` | `#0D0D0D` | Background principal |
 | `forge-surface` | `#1A1A1A` | Cards, surfaces |
 | `forge-interaction` | `#252525` | Inputs, dividers, hover states |
-| `forge-orange` | `#E8754A` | Primary, acento, CTAs, progreso |
-| `forge-text` | `#F5F5F5` | Texto primario |
+| `forge-orange` | `#E8754A` | Primary container, CTAs, progreso, acento |
+| `forge-primary` | `#FFB59B` | Primary (tint del forge orange) |
+| `forge-text` | `#F5F5F5` | Texto primario (on-surface) |
 | `forge-muted` | `#9E9E9E` | Texto secundario |
 | `forge-empty` | `#616161` | Texto terciario, estados vacíos |
-| `forge-success` | `#41e185` | Verde éxito (respuesta correcta) |
-| `forge-error` | `#ffb4ab` | Rojo error (respuesta incorrecta) |
+| `forge-success` | `#41E185` | Verde éxito (respuesta correcta) |
+| `forge-error` | `#FFB4AB` | Rojo error (respuesta incorrecta) |
+| `forge-outline` | `#A58B83` | Bordes de inputs |
+| `forge-outline-variant` | `#57423B` | Bordes sutiles |
 
 ### Tipografía
 
-| Token | Font | Size | Weight |
-|---|---|---|---|
-| `display` | Inter | 32px | 700 |
-| `headline-lg` | Inter | 24px | 700 |
-| `headline-md` | Inter | 20px | 600 |
-| `body-lg` | Inter | 16px | 400 |
-| `body-md` | Inter | 14px | 400 |
-| `label-sm` | JetBrains Mono | 12px | 500 |
-| `code-block` | JetBrains Mono | 14px | 400 |
+| Token | Font | Size | Weight | Letter-spacing |
+|---|---|---|---|---|
+| `display` | Geist | 32px | 700 | -0.02em |
+| `headline-lg` | Geist | 24px | 700 | 0.02em |
+| `headline-md` | Geist | 20px | 600 | 0.01em |
+| `body-lg` | Inter | 16px | 400 | 0 |
+| `body-md` | Inter | 14px | 400 | 0 |
+| `label-sm` | Geist | 12px | 600 | 0.08em |
+| `code-block` | JetBrains Mono | 14px | 400 | 0 |
+
+> **Nota:** Geist se usa para headings y labels (estructura), Inter para body text (legibilidad), JetBrains Mono para código.
 
 ### Bordes y radios
 

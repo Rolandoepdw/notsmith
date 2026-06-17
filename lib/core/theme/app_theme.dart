@@ -8,9 +8,9 @@ abstract class AppTheme {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: AppColors.forgeBase,
         colorScheme: const ColorScheme.dark(
-          primary: AppColors.forgeOrange,
+          primary: AppColors.forgePrimary,
           onPrimary: Color(0xFF5C1A00),
-          primaryContainer: AppColors.forgeOrangeContainer,
+          primaryContainer: AppColors.forgeOrange,
           onPrimaryContainer: Color(0xFF581900),
           secondary: AppColors.secondary,
           onSecondary: Color(0xFF00391B),
@@ -27,8 +27,8 @@ abstract class AppTheme {
           surface: AppColors.forgeSurface,
           onSurface: AppColors.forgeText,
           surfaceContainerHighest: AppColors.surfaceContainerHighest,
-          outline: AppColors.outline,
-          outlineVariant: AppColors.outlineVariant,
+          outline: AppColors.forgeOutline,
+          outlineVariant: AppColors.forgeOutlineVariant,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: AppColors.forgeSurface,

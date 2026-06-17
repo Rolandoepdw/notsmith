@@ -9,6 +9,7 @@ abstract class AppColors {
 
   // Primary (Forge Orange)
   static const Color forgeOrange = Color(0xFFE8754A);
+  static const Color forgePrimary = Color(0xFFFFB59B);
   static const Color forgeOrangeContainer = Color(0xFFE8754A);
 
   // Text
@@ -19,6 +20,10 @@ abstract class AppColors {
   // Semantic
   static const Color forgeSuccess = Color(0xFF41E185);
   static const Color forgeError = Color(0xFFFFB4AB);
+
+  // Outline
+  static const Color forgeOutline = Color(0xFFA58B83);
+  static const Color forgeOutlineVariant = Color(0xFF57423B);
 
   // Surfaces (Material 3 tonal)
   static const Color surfaceContainerLowest = Color(0xFF0E0E0E);
