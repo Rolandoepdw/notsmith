@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:notsmith/features/auth/data/services/auth_service.dart';
 import 'package:notsmith/features/auth/domain/entities/user.dart';
 
-part 'auth_state.freezed.dart';
+part 'auth_cubit.freezed.dart';
 
 @freezed
 abstract class AuthState with _$AuthState {
