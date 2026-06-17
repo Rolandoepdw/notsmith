@@ -28,6 +28,8 @@ import 'package:notsmith/features/lessons/data/datasources/question_local_dataso
     as _i725;
 import 'package:notsmith/features/lessons/domain/repositories.dart' as _i150;
 import 'package:notsmith/features/lessons/domain/use_cases.dart' as _i931;
+import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart'
+    as _i425;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -115,6 +117,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i931.GetLessonByIdUseCase>(),
         gh<_i931.SaveLessonUseCase>(),
         gh<_i455.MarkdownConverter>(),
+      ),
+    );
+    gh.factory<_i425.HomeCubit>(
+      () => lessonsModule.homeCubit(
+        gh<_i931.GetLessonsUseCase>(),
+        gh<_i931.GetCollectionsUseCase>(),
       ),
     );
     return this;

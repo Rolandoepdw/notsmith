@@ -5,6 +5,7 @@ import 'package:notsmith/features/lessons/data/datasources/question_local_dataso
 import 'package:notsmith/features/lessons/data/datasources/local_datasources.dart';
 import 'package:notsmith/features/lessons/data/repositories.dart';
 import 'package:notsmith/features/lessons/domain/repositories.dart';
+import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart';
 import 'package:notsmith/features/lessons/domain/use_cases.dart';
 
 @module
@@ -94,4 +95,14 @@ abstract class LessonsModule {
   @injectable
   ToggleFavoriteUseCase toggleFavoriteUseCase(LessonRepository repo) =>
       ToggleFavoriteUseCase(repo);
+
+  @injectable
+  HomeCubit homeCubit(
+    GetLessonsUseCase getLessons,
+    GetCollectionsUseCase getCollections,
+  ) =>
+      HomeCubit(
+        getLessons: getLessons,
+        getCollections: getCollections,
+      );
 }
