@@ -88,6 +88,7 @@ Ver [[03-formato-nsmith]] para especificación completa.
 | [[06-ai-assistant]] | IA integrada en editor con rollback | 🔜 MVP |
 | [[07-import-export]] | Importar/exportar `.nsmith` | 🔜 MVP |
 | [[08-animaciones]] | Sistema de animaciones de la app | 🔜 MVP |
+| [[10-auth-backup]] | Autenticación Google + Backup Google Drive | 🔜 MVP |
 
 ## Criterios de Éxito
 

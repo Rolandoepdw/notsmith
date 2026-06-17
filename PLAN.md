@@ -51,6 +51,9 @@ API integration, rollback system, snapshots, apply/discard changes.
 ### Sección 10 — Animaciones y Polish
 Sistema de animaciones transversal, splash screen, feedback visual.
 
+### Sección 11 — Auth y Backup
+Google Sign-In, perfil de usuario, backup/restore en Google Drive.
+
 ## Tests
 
 Los tests se incluyen en cada sección como subtasks:

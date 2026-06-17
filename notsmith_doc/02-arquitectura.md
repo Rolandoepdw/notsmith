@@ -207,6 +207,25 @@ CREATE TABLE lesson_tags (
   source TEXT DEFAULT 'manual',  -- 'manual' | 'auto'
   PRIMARY KEY (lesson_id, tag)
 );
+
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,                -- Google account UID
+  email TEXT NOT NULL UNIQUE,
+  display_name TEXT,
+  photo_url TEXT,                     -- URL de la foto de perfil de Google
+  created_at INTEGER NOT NULL,
+  last_login_at INTEGER
+);
+
+CREATE TABLE backups (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  file_id TEXT NOT NULL,              -- Google Drive file ID
+  file_name TEXT NOT NULL,
+  file_size INTEGER,
+  created_at INTEGER NOT NULL,
+  status TEXT DEFAULT 'completed'     -- 'pending' | 'completed' | 'failed'
+);
 ```
 
 ### shared_preferences — preferencias
@@ -322,5 +341,38 @@ class Progress with _$Progress {
     DateTime? lastOpenedAt,
     @Default(0) int readingTimeSeconds,
   }) = _Progress;
+}
+```
+
+## Modelo de Dominio — User
+
+```dart
+@freezed
+class User with _$User {
+  const factory User({
+    required String id,
+    required String email,
+    String? displayName,
+    String? photoUrl,
+    required DateTime createdAt,
+    DateTime? lastLoginAt,
+  }) = _User;
+}
+```
+
+## Modelo de Dominio — Backup
+
+```dart
+@freezed
+class Backup with _$Backup {
+  const factory Backup({
+    required String id,
+    required String userId,
+    required String fileId,
+    required String fileName,
+    int? fileSize,
+    required DateTime createdAt,
+    @Default('completed') String status,
+  }) = _Backup;
 }
 ```
