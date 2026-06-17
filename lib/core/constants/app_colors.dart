@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+
+/// Forge Industrial Design System — Paleta de colores
+abstract class AppColors {
+  // Base
+  static const Color forgeBase = Color(0xFF0D0D0D);
+  static const Color forgeSurface = Color(0xFF1A1A1A);
+  static const Color forgeInteraction = Color(0xFF252525);
+
+  // Primary (Forge Orange)
+  static const Color forgeOrange = Color(0xFFE8754A);
+  static const Color forgeOrangeContainer = Color(0xFFE8754A);
+
+  // Text
+  static const Color forgeText = Color(0xFFF5F5F5);
+  static const Color forgeMuted = Color(0xFF9E9E9E);
+  static const Color forgeEmpty = Color(0xFF616161);
+
+  // Semantic
+  static const Color forgeSuccess = Color(0xFF41E185);
+  static const Color forgeError = Color(0xFFFFB4AB);
+
+  // Surfaces (Material 3 tonal)
+  static const Color surfaceContainerLowest = Color(0xFF0E0E0E);
+  static const Color surfaceContainerLow = Color(0xFF1C1B1B);
+  static const Color surfaceContainer = Color(0xFF201F1F);
+  static const Color surfaceContainerHigh = Color(0xFF2A2A2A);
+  static const Color surfaceContainerHighest = Color(0xFF353534);
+  static const Color surfaceBright = Color(0xFF3A3939);
+  static const Color surfaceVariant = Color(0xFF353534);
+
+  // Outline
+  static const Color outline = Color(0xFFA58B83);
+  static const Color outlineVariant = Color(0xFF57423B);
+
+  // Secondary
+  static const Color secondary = Color(0xFF41E185);
+  static const Color secondaryContainer = Color(0xFF06C46C);
+
+  // Tertiary
+  static const Color tertiary = Color(0xFFFFB3AE);
+  static const Color tertiaryContainer = Color(0xFFFF605D);
+}
