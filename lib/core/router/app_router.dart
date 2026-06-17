@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:notsmith/features/editor/presentation/pages/editor_page.dart';
 
 /// Configuración de rutas de Notsmith
 abstract class AppRouter {
@@ -21,13 +22,13 @@ abstract class AppRouter {
       GoRoute(
         path: '/editor',
         name: 'editor',
-        builder: (context, state) => const _PlaceholderPage(title: 'Editor'),
+        builder: (context, state) => const EditorPage(),
       ),
       GoRoute(
         path: '/editor/:id',
         name: 'editor-edit',
-        builder: (context, state) => _PlaceholderPage(
-          title: 'Editor ${state.pathParameters['id']}',
+        builder: (context, state) => EditorPage(
+          lessonId: state.pathParameters['id'],
         ),
       ),
       GoRoute(
