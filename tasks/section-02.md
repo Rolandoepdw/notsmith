@@ -8,7 +8,7 @@ status: ready
 
 ## 2.1 SQLite Helper
 
-- [ ] Crear `lib/core/database/database_helper.dart`:
+- [x] Crear `lib/core/database/database_helper.dart`:
   - Singleton `DatabaseHelper`
   - `Future<Database> get database` getter
   - `_initDB()` con todas las tablas (lessons, questions, mermaid_charts, assets, progress, collections, lesson_collections, favorites, lesson_tags, users, backups)
