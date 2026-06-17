@@ -272,7 +272,7 @@ class _QuickChip extends StatelessWidget {
     return ActionChip(
       label: Text(label),
       onPressed: onTap,
-      backgroundColor: const Color(0xFFE8754A).withOpacity(0.1),
+      backgroundColor: const Color(0xFFE8754A).withValues(alpha: 0.1),
       side: const BorderSide(color: Color(0xFFE8754A)),
       labelStyle: const TextStyle(color: Color(0xFFE8754A), fontSize: 12),
     );
