@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notsmith/core/di/injection.dart';
+import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/lesson_reader_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
@@ -17,6 +18,9 @@ class AppProviders extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider<AuthCubit>(
+          create: (_) => getIt<AuthCubit>(),
+        ),
         BlocProvider<HomeCubit>(
           create: (_) => getIt<HomeCubit>(),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:notsmith/features/auth/presentation/pages/login_page.dart';
 import 'package:notsmith/features/lessons/presentation/pages/home_page.dart';
 import 'package:notsmith/features/lessons/presentation/pages/lesson_reader_page.dart';
 import 'package:notsmith/features/editor/presentation/pages/editor_page.dart';
@@ -9,6 +10,11 @@ abstract class AppRouter {
   static final router = GoRouter(
     initialLocation: '/',
     routes: [
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginPage(),
+      ),
       GoRoute(
         path: '/',
         name: 'home',

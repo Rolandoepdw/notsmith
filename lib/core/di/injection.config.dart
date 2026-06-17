@@ -12,10 +12,15 @@
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:notsmith/core/database/database_helper.dart' as _i303;
+import 'package:notsmith/core/di/modules/auth_module.dart' as _i1052;
 import 'package:notsmith/core/di/modules/core_module.dart' as _i140;
 import 'package:notsmith/core/di/modules/database_module.dart' as _i1065;
 import 'package:notsmith/core/di/modules/editor_module.dart' as _i67;
 import 'package:notsmith/core/di/modules/lessons_module.dart' as _i560;
+import 'package:notsmith/features/auth/data/services/auth_service.dart'
+    as _i297;
+import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart'
+    as _i863;
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart'
     as _i455;
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart'
@@ -43,6 +48,7 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final coreModule = _$CoreModule();
     final lessonsModule = _$LessonsModule();
+    final authModule = _$AuthModule();
     final databaseModule = _$DatabaseModule();
     final editorModule = _$EditorModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
@@ -55,8 +61,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i150.ProgressRepository>(
       () => lessonsModule.progressRepository(),
     );
+    gh.singleton<_i297.AuthService>(() => authModule.authService);
     gh.singleton<_i303.DatabaseHelper>(() => databaseModule.databaseHelper);
     gh.singleton<_i455.MarkdownConverter>(() => editorModule.markdownConverter);
+    gh.factory<_i863.AuthCubit>(
+      () => authModule.authCubit(gh<_i297.AuthService>()),
+    );
     gh.factory<_i931.GetCollectionsUseCase>(
       () =>
           lessonsModule.getCollectionsUseCase(gh<_i150.CollectionRepository>()),
@@ -137,6 +147,8 @@ extension GetItInjectableX on _i174.GetIt {
 class _$CoreModule extends _i140.CoreModule {}
 
 class _$LessonsModule extends _i560.LessonsModule {}
+
+class _$AuthModule extends _i1052.AuthModule {}
 
 class _$DatabaseModule extends _i1065.DatabaseModule {}
 
