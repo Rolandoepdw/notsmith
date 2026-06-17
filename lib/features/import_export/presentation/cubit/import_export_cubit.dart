@@ -5,7 +5,7 @@ import 'package:notsmith/features/import_export/data/services/export_service.dar
 import 'package:notsmith/features/import_export/data/services/import_service.dart';
 import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
 
-part 'import_export_state.freezed.dart';
+part 'import_export_cubit.freezed.dart';
 
 @freezed
 abstract class ImportExportState with _$ImportExportState {

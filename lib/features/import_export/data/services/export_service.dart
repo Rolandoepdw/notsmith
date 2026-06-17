@@ -16,7 +16,7 @@ class ExportService {
     await assetsDir.create(recursive: true);
 
     // Create lesson.json
-    final lessonJson = {
+    final Map<String, dynamic> lessonJson = {
       'version': '1.0',
       'id': lesson.id,
       'title': lesson.title,

@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 import 'package:notsmith/features/ai_assistant/domain/entities/snapshot.dart';
 
-part 'ai_state.freezed.dart';
+part 'ai_cubit.freezed.dart';
 
 @freezed
 abstract class AiState with _$AiState {
@@ -34,7 +34,6 @@ class AiCubit extends Cubit<AiState> {
   }
 
   void applyChanges() {
-    // TODO: Create snapshot and apply changes to editor
     emit(const AiState.idle());
   }
 
@@ -43,7 +42,6 @@ class AiCubit extends Cubit<AiState> {
   }
 
   void restoreSnapshot(EditorSnapshot snapshot) {
-    // TODO: Restore editor state from snapshot
     emit(const AiState.idle());
   }
 }

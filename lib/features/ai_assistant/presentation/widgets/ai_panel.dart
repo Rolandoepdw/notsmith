@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart';
 
 class AiPanel extends StatefulWidget {
