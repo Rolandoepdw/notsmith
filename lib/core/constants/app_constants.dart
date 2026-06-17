@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
+import 'package:notsmith/core/constants/app_colors.dart';
 
 /// Forge Industrial Design System — Constantes de espaciado y bordes
 abstract class AppSpacing {

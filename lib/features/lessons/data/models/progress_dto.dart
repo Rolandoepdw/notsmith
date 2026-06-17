@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../domain/entities/progress.dart';
+import 'package:notsmith/features/lessons/domain/entities/progress.dart';
 
 part 'progress_dto.freezed.dart';
 part 'progress_dto.g.dart';

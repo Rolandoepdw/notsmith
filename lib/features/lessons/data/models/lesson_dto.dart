@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../domain/entities/lesson.dart';
+import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
 
 part 'lesson_dto.freezed.dart';
 part 'lesson_dto.g.dart';

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
-import '../../../../core/database/database_helper.dart';
-import '../../data/models/lesson_dto.dart';
+import 'package:notsmith/core/database/database_helper.dart';
+import 'package:notsmith/features/lessons/data/models/lesson_dto.dart';
 
 class LessonLocalDataSource {
   final DatabaseHelper _db;

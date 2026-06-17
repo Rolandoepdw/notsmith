@@ -1,5 +1,5 @@
 import 'package:injectable/injectable.dart';
-import '../../../core/database/database_helper.dart';
+import 'package:notsmith/core/database/database_helper.dart';
 
 @module
 abstract class DatabaseModule {

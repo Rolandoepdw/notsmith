@@ -1,12 +1,9 @@
 import 'package:sqflite/sqflite.dart';
-import '../../../../core/database/database_helper.dart';
-import '../../data/models/mermaid_chart_dto.dart';
-import '../../data/models/asset_dto.dart';
-import '../../data/models/progress_dto.dart';
-import '../../data/models/collection_dto.dart';
-import '../../data/models/lesson_collection_dto.dart';
-import '../../data/models/favorite_dto.dart';
-import '../../data/models/lesson_tag_dto.dart';
+import 'package:notsmith/core/database/database_helper.dart';
+import 'package:notsmith/features/lessons/data/models/mermaid_chart_dto.dart';
+import 'package:notsmith/features/lessons/data/models/asset_dto.dart';
+import 'package:notsmith/features/lessons/data/models/progress_dto.dart';
+import 'package:notsmith/features/lessons/data/models/collection_dto.dart';
 
 class MermaidLocalDataSource {
   final DatabaseHelper _db;

@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
-import '../../../../core/database/database_helper.dart';
-import '../../data/models/user_dto.dart';
-import '../../data/models/backup_dto.dart';
+import 'package:notsmith/core/database/database_helper.dart';
+import 'package:notsmith/features/auth/data/models/user_dto.dart';
+import 'package:notsmith/features/auth/data/models/backup_dto.dart';
 
 class UserLocalDataSource {
   final DatabaseHelper _db;

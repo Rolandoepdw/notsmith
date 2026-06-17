@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../domain/entities/backup.dart';
+import 'package:notsmith/features/auth/domain/entities/backup.dart';
 
 part 'backup_dto.freezed.dart';
 part 'backup_dto.g.dart';
