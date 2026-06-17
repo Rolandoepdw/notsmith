@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:notsmith/core/constants/app_colors.dart';
+import '../constants/app_colors.dart';
 
 /// Forge Industrial Design System — Tema oscuro
 abstract class AppTheme {
@@ -86,6 +86,12 @@ abstract class AppTheme {
           style: IconButton.styleFrom(
             foregroundColor: AppColors.forgeMuted,
           ),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
         ),
         snackBarTheme: SnackBarThemeData(
           backgroundColor: AppColors.surfaceContainerHigh,
