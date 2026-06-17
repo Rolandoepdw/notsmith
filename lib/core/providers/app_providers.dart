@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notsmith/core/di/injection.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart';
+import 'package:notsmith/features/lessons/presentation/cubit/lesson_reader_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/import_export/presentation/cubit/import_export_cubit.dart';
 import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart';
@@ -18,6 +19,9 @@ class AppProviders extends StatelessWidget {
       providers: [
         BlocProvider<HomeCubit>(
           create: (_) => getIt<HomeCubit>(),
+        ),
+        BlocProvider<LessonReaderCubit>(
+          create: (_) => getIt<LessonReaderCubit>(),
         ),
         BlocProvider<EditorCubit>(
           create: (_) => getIt<EditorCubit>(),

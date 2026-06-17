@@ -6,6 +6,7 @@ import 'package:notsmith/features/lessons/data/datasources/local_datasources.dar
 import 'package:notsmith/features/lessons/data/repositories.dart';
 import 'package:notsmith/features/lessons/domain/repositories.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart';
+import 'package:notsmith/features/lessons/presentation/cubit/lesson_reader_cubit.dart';
 import 'package:notsmith/features/lessons/domain/use_cases.dart';
 
 @module
@@ -105,4 +106,10 @@ abstract class LessonsModule {
         getLessons: getLessons,
         getCollections: getCollections,
       );
+
+  @injectable
+  LessonReaderCubit lessonReaderCubit(
+    GetLessonByIdUseCase getLessonById,
+  ) =>
+      LessonReaderCubit(getLessonById: getLessonById);
 }
