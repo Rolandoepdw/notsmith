@@ -5,6 +5,52 @@ description: Animaciones fluidas en toda la app
 
 # 08 — Sistema de Animaciones
 
+## Design System: Forge Industrial
+
+El diseño de Notsmith sigue el sistema **Forge Industrial** — estética de herrería industrial. Oscuro, limpio, con bordes de 1px y la energía del fuego de forja.
+
+### Paleta de colores (del diseño Stitch)
+
+| Token | Hex | Uso |
+|---|---|---|
+| `forge-base` | `#0D0D0D` | Background principal |
+| `forge-surface` | `#1A1A1A` | Cards, surfaces |
+| `forge-interaction` | `#252525` | Inputs, dividers, hover states |
+| `forge-orange` | `#E8754A` | Primary, acento, CTAs, progreso |
+| `forge-text` | `#F5F5F5` | Texto primario |
+| `forge-muted` | `#9E9E9E` | Texto secundario |
+| `forge-empty` | `#616161` | Texto terciario, estados vacíos |
+| `forge-success` | `#41e185` | Verde éxito (respuesta correcta) |
+| `forge-error` | `#ffb4ab` | Rojo error (respuesta incorrecta) |
+
+### Tipografía
+
+| Token | Font | Size | Weight |
+|---|---|---|---|
+| `display` | Inter | 32px | 700 |
+| `headline-lg` | Inter | 24px | 700 |
+| `headline-md` | Inter | 20px | 600 |
+| `body-lg` | Inter | 16px | 400 |
+| `body-md` | Inter | 14px | 400 |
+| `label-sm` | JetBrains Mono | 12px | 500 |
+| `code-block` | JetBrains Mono | 14px | 400 |
+
+### Bordes y radios
+
+- **Borde estándar:** 1px solid `#252525` (forge-interaction)
+- **Radio small:** 0.25rem (4px)
+- **Radio medium:** 0.5rem (8px)
+- **Radio large:** 0.75rem (12px)
+- **Radio full:** 9999px (pills, FAB)
+
+### Espaciado
+
+- **Base unit:** 4px
+- **Screen padding:** 16px
+- **Card gap:** 12px
+- **Section gap:** 24px
+- **Component padding:** 16px horizontal, 12px vertical
+
 ## Filosofía
 
 > Cada interacción tiene feedback visual. Nada aparece de la nada, nada desaparece sin más.
@@ -17,6 +63,7 @@ La app debe sentirse **viva** — cada transición, cada acción del usuario, ca
 2. **Velocidad:** Rápida pero perceptible (200-400ms para UI, 500-800ms para transiciones de página)
 3. **Easing:** `Curves.easeOut` para entradas, `Curves.easeIn` para salidas, `Curves.easeInOut` para transiciones
 4. **Consistencia:** Mismo patrón para mismas acciones en toda la app
+5. **Industrial:** Las animaciones deben sentirse mecánicas, precisas — no orgánicas ni elásticas
 
 ## Animaciones por Componente
 
@@ -52,15 +99,7 @@ class SlidePageTransition extends PageTransitionsBuilder {
 
 ### Lista de lecciones (Home)
 
-```dart
-// Staggered animation al cargar la lista
-ListView.builder(
-  itemBuilder: (_, i) => AnimatedSlideOffset(
-    delay: Duration(milliseconds: i * 50), // stagger
-    child: LessonCard(lesson: lessons[i]),
-  ),
-);
-```
+Staggered animation al cargar la lista. Cada card entra con slide-up + fade, delay de 50ms entre items.
 
 - Cards entran con **slide up + fade** escalonado (50ms entre cada una)
 - Al eliminar: **slide right + fade out**
@@ -123,15 +162,6 @@ class AnimatedSlideOffset extends StatelessWidget {
       child: child,
     );
   }
-}
-
-// core/widgets/animated_feedback.dart
-class CorrectAnswerFeedback extends StatefulWidget {
-  // Scale + checkmark + color green flash
-}
-
-class IncorrectAnswerFeedback extends StatefulWidget {
-  // Shake + color red flash
 }
 ```
 
