@@ -45,6 +45,8 @@ class EditorCubit extends Cubit<EditorFormState> {
           lessonId: lesson.id,
           title: lesson.title,
           contentMd: lesson.contentMd,
+          coverImagePath: lesson.coverImageSrc,
+          tags: lesson.tags,
           isDirty: false,
         ));
       }
@@ -87,6 +89,31 @@ class EditorCubit extends Cubit<EditorFormState> {
 
   Future<void> export() async {
     // TODO: Implement export as .nsmith
+  }
+
+  void setCoverImage(String? path) {
+    emit(state.copyWith(coverImagePath: path, isDirty: true));
+    _scheduleAutoSave();
+  }
+
+  void setTags(List<String> tags) {
+    emit(state.copyWith(tags: tags, isDirty: true));
+    _scheduleAutoSave();
+  }
+
+  void addTag(String tag) {
+    final cleanTag = tag.trim().replaceAll('#', '');
+    if (cleanTag.isNotEmpty && !state.tags.contains(cleanTag)) {
+      final tags = [...state.tags, cleanTag];
+      emit(state.copyWith(tags: tags, isDirty: true));
+      _scheduleAutoSave();
+    }
+  }
+
+  void removeTag(String tag) {
+    final tags = [...state.tags]..remove(tag);
+    emit(state.copyWith(tags: tags, isDirty: true));
+    _scheduleAutoSave();
   }
 
   void _scheduleAutoSave() {

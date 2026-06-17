@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_quill/flutter_quill.dart'
-    show QuillController, QuillEditor;
+import 'package:flutter_quill/flutter_quill.dart' show QuillController, QuillEditor;
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_toolbar.dart';
 import 'package:notsmith/features/editor/presentation/widgets/question_editor_modal.dart';
 import 'package:notsmith/features/editor/presentation/widgets/mermaid_editor_modal.dart';
+import 'package:notsmith/features/editor/presentation/widgets/cover_image_picker.dart';
+import 'package:notsmith/features/editor/presentation/widgets/tags_editor.dart';
+import 'package:notsmith/features/editor/presentation/widgets/audio_recorder_modal.dart';
+import 'package:notsmith/features/ai_assistant/presentation/widgets/ai_panel.dart';
 
 class EditorPage extends StatefulWidget {
   final String? lessonId;
@@ -46,12 +49,8 @@ class _EditorPageState extends State<EditorPage> {
             title: const Text('Editor'),
             actions: [
               IconButton(
-                icon: Icon(
-                  state.isPreviewMode ? Icons.edit : Icons.visibility,
-                  color: state.isPreviewMode
-                      ? const Color(0xFFE8754A)
-                      : const Color(0xFF9E9E9E),
-                ),
+                icon: Icon(state.isPreviewMode ? Icons.edit : Icons.visibility,
+                    color: state.isPreviewMode ? const Color(0xFFE8754A) : const Color(0xFF9E9E9E)),
                 onPressed: _cubit.togglePreview,
                 tooltip: state.isPreviewMode ? 'Edit' : 'Preview',
               ),
@@ -62,25 +61,21 @@ class _EditorPageState extends State<EditorPage> {
               ),
               IconButton(
                 icon: const Icon(Icons.more_vert),
-                onPressed: () {
-                  // TODO: Show more options menu
-                },
+                onPressed: () => _showMoreOptions(context),
               ),
             ],
           ),
           body: Column(
             children: [
-              // Toolbar (hidden in preview mode)
               if (!state.isPreviewMode)
                 EditorToolbar(
                   controller: _cubit.controller,
                   onInsertQuestion: () => _showQuestionModal(),
                   onInsertMermaid: () => _showMermaidModal(),
                   onInsertImage: () => _pickImage(),
-                  onInsertAudio: () => _pickAudio(),
+                  onInsertAudio: () => _showAudioRecorder(),
                   onOpenAi: () => _showAiPanel(),
                 ),
-              // Title input
               if (!state.isPreviewMode)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -90,32 +85,20 @@ class _EditorPageState extends State<EditorPage> {
                       border: InputBorder.none,
                       hintStyle: TextStyle(color: Color(0xFF616161)),
                     ),
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFF5F5F5),
-                    ),
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5)),
                     onChanged: _cubit.updateTitle,
                   ),
                 ),
-              // Editor / Preview
               Expanded(
-                child: state.isPreviewMode
-                    ? _buildPreview(state)
-                    : _buildEditor(),
+                child: state.isPreviewMode ? _buildPreview(state) : _buildEditor(),
               ),
-              // Save indicator
               if (state.status == EditorStatus.saving)
                 const Padding(
                   padding: EdgeInsets.all(8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        width: 12,
-                        height: 12,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                      SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
                       SizedBox(width: 8),
                       Text('Guardando...', style: TextStyle(color: Color(0xFF9E9E9E))),
                     ],
@@ -143,9 +126,7 @@ class _EditorPageState extends State<EditorPage> {
   Widget _buildEditor() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: QuillEditor.basic(
-        controller: _cubit.controller,
-      ),
+      child: QuillEditor.basic(controller: _cubit.controller),
     );
   }
 
@@ -178,14 +159,86 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   void _pickImage() {
-    // TODO: Implement image picker
+    // TODO: Implement image picker for shortcodes
   }
 
-  void _pickAudio() {
-    // TODO: Implement audio picker/recorder
+  void _showAudioRecorder() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AudioRecorderModal(
+        onAudioSaved: (path) {
+          // TODO: Insert audio shortcode
+        },
+      ),
+    );
   }
 
   void _showAiPanel() {
-    // TODO: Implement AI panel
+    final state = _cubit.state;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AiPanel(
+        currentContent: state.contentMd,
+        onApplyChanges: (newContent) {
+          // TODO: Apply AI changes to editor
+        },
+      ),
+    );
+  }
+
+  void _showMoreOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.3,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFF1A1A1A),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+            ),
+            child: ListView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(16),
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 8, bottom: 16),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: const Color(0xFF252525), borderRadius: BorderRadius.circular(2)),
+                ),
+                const Text('Opciones', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
+                const SizedBox(height: 16),
+                // Cover image
+                const Text('Imagen de portada', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5))),
+                const SizedBox(height: 8),
+                CoverImagePicker(
+                  currentCoverPath: _cubit.state.coverImagePath,
+                  onImageSelected: (path) => _cubit.setCoverImage(path),
+                ),
+                const SizedBox(height: 16),
+                // Tags
+                const Text('Tags', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5))),
+                const SizedBox(height: 8),
+                TagsEditor(
+                  currentTags: _cubit.state.tags,
+                  onTagsChanged: (tags) => _cubit.setTags(tags),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 }

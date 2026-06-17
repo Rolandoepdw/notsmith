@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EditorFormState {
 
- EditorStatus get status; String? get lessonId; String get title; String get contentMd; bool get isPreviewMode; bool get isDirty; String? get error;
+ EditorStatus get status; String? get lessonId; String get title; String get contentMd; String? get coverImagePath; List<String> get tags; bool get isPreviewMode; bool get isDirty; String? get error;
 /// Create a copy of EditorFormState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $EditorFormStateCopyWith<EditorFormState> get copyWith => _$EditorFormStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditorFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.isPreviewMode, isPreviewMode) || other.isPreviewMode == isPreviewMode)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditorFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImagePath, coverImagePath) || other.coverImagePath == coverImagePath)&&const DeepCollectionEquality().equals(other.tags, tags)&&(identical(other.isPreviewMode, isPreviewMode) || other.isPreviewMode == isPreviewMode)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,lessonId,title,contentMd,isPreviewMode,isDirty,error);
+int get hashCode => Object.hash(runtimeType,status,lessonId,title,contentMd,coverImagePath,const DeepCollectionEquality().hash(tags),isPreviewMode,isDirty,error);
 
 @override
 String toString() {
-  return 'EditorFormState(status: $status, lessonId: $lessonId, title: $title, contentMd: $contentMd, isPreviewMode: $isPreviewMode, isDirty: $isDirty, error: $error)';
+  return 'EditorFormState(status: $status, lessonId: $lessonId, title: $title, contentMd: $contentMd, coverImagePath: $coverImagePath, tags: $tags, isPreviewMode: $isPreviewMode, isDirty: $isDirty, error: $error)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $EditorFormStateCopyWith<$Res>  {
   factory $EditorFormStateCopyWith(EditorFormState value, $Res Function(EditorFormState) _then) = _$EditorFormStateCopyWithImpl;
 @useResult
 $Res call({
- EditorStatus status, String? lessonId, String title, String contentMd, bool isPreviewMode, bool isDirty, String? error
+ EditorStatus status, String? lessonId, String title, String contentMd, String? coverImagePath, List<String> tags, bool isPreviewMode, bool isDirty, String? error
 });
 
 
@@ -62,13 +62,15 @@ class _$EditorFormStateCopyWithImpl<$Res>
 
 /// Create a copy of EditorFormState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? lessonId = freezed,Object? title = null,Object? contentMd = null,Object? isPreviewMode = null,Object? isDirty = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? lessonId = freezed,Object? title = null,Object? contentMd = null,Object? coverImagePath = freezed,Object? tags = null,Object? isPreviewMode = null,Object? isDirty = null,Object? error = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as EditorStatus,lessonId: freezed == lessonId ? _self.lessonId : lessonId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,contentMd: null == contentMd ? _self.contentMd : contentMd // ignore: cast_nullable_to_non_nullable
-as String,isPreviewMode: null == isPreviewMode ? _self.isPreviewMode : isPreviewMode // ignore: cast_nullable_to_non_nullable
+as String,coverImagePath: freezed == coverImagePath ? _self.coverImagePath : coverImagePath // ignore: cast_nullable_to_non_nullable
+as String?,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,isPreviewMode: null == isPreviewMode ? _self.isPreviewMode : isPreviewMode // ignore: cast_nullable_to_non_nullable
 as bool,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -156,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  bool isPreviewMode,  bool isDirty,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  String? coverImagePath,  List<String> tags,  bool isPreviewMode,  bool isDirty,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EditorFormState() when $default != null:
-return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.isPreviewMode,_that.isDirty,_that.error);case _:
+return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.coverImagePath,_that.tags,_that.isPreviewMode,_that.isDirty,_that.error);case _:
   return orElse();
 
 }
@@ -177,10 +179,10 @@ return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.is
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  bool isPreviewMode,  bool isDirty,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  String? coverImagePath,  List<String> tags,  bool isPreviewMode,  bool isDirty,  String? error)  $default,) {final _that = this;
 switch (_that) {
 case _EditorFormState():
-return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.isPreviewMode,_that.isDirty,_that.error);case _:
+return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.coverImagePath,_that.tags,_that.isPreviewMode,_that.isDirty,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +199,10 @@ return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.is
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  bool isPreviewMode,  bool isDirty,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EditorStatus status,  String? lessonId,  String title,  String contentMd,  String? coverImagePath,  List<String> tags,  bool isPreviewMode,  bool isDirty,  String? error)?  $default,) {final _that = this;
 switch (_that) {
 case _EditorFormState() when $default != null:
-return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.isPreviewMode,_that.isDirty,_that.error);case _:
+return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.coverImagePath,_that.tags,_that.isPreviewMode,_that.isDirty,_that.error);case _:
   return null;
 
 }
@@ -212,13 +214,21 @@ return $default(_that.status,_that.lessonId,_that.title,_that.contentMd,_that.is
 
 
 class _EditorFormState implements EditorFormState {
-  const _EditorFormState({this.status = EditorStatus.initial, this.lessonId, this.title = '', this.contentMd = '', this.isPreviewMode = false, this.isDirty = false, this.error});
+  const _EditorFormState({this.status = EditorStatus.initial, this.lessonId, this.title = '', this.contentMd = '', this.coverImagePath, final  List<String> tags = const [], this.isPreviewMode = false, this.isDirty = false, this.error}): _tags = tags;
   
 
 @override@JsonKey() final  EditorStatus status;
 @override final  String? lessonId;
 @override@JsonKey() final  String title;
 @override@JsonKey() final  String contentMd;
+@override final  String? coverImagePath;
+ final  List<String> _tags;
+@override@JsonKey() List<String> get tags {
+  if (_tags is EqualUnmodifiableListView) return _tags;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tags);
+}
+
 @override@JsonKey() final  bool isPreviewMode;
 @override@JsonKey() final  bool isDirty;
 @override final  String? error;
@@ -233,16 +243,16 @@ _$EditorFormStateCopyWith<_EditorFormState> get copyWith => __$EditorFormStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditorFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.isPreviewMode, isPreviewMode) || other.isPreviewMode == isPreviewMode)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditorFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.lessonId, lessonId) || other.lessonId == lessonId)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImagePath, coverImagePath) || other.coverImagePath == coverImagePath)&&const DeepCollectionEquality().equals(other._tags, _tags)&&(identical(other.isPreviewMode, isPreviewMode) || other.isPreviewMode == isPreviewMode)&&(identical(other.isDirty, isDirty) || other.isDirty == isDirty)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,lessonId,title,contentMd,isPreviewMode,isDirty,error);
+int get hashCode => Object.hash(runtimeType,status,lessonId,title,contentMd,coverImagePath,const DeepCollectionEquality().hash(_tags),isPreviewMode,isDirty,error);
 
 @override
 String toString() {
-  return 'EditorFormState(status: $status, lessonId: $lessonId, title: $title, contentMd: $contentMd, isPreviewMode: $isPreviewMode, isDirty: $isDirty, error: $error)';
+  return 'EditorFormState(status: $status, lessonId: $lessonId, title: $title, contentMd: $contentMd, coverImagePath: $coverImagePath, tags: $tags, isPreviewMode: $isPreviewMode, isDirty: $isDirty, error: $error)';
 }
 
 
@@ -253,7 +263,7 @@ abstract mixin class _$EditorFormStateCopyWith<$Res> implements $EditorFormState
   factory _$EditorFormStateCopyWith(_EditorFormState value, $Res Function(_EditorFormState) _then) = __$EditorFormStateCopyWithImpl;
 @override @useResult
 $Res call({
- EditorStatus status, String? lessonId, String title, String contentMd, bool isPreviewMode, bool isDirty, String? error
+ EditorStatus status, String? lessonId, String title, String contentMd, String? coverImagePath, List<String> tags, bool isPreviewMode, bool isDirty, String? error
 });
 
 
@@ -270,13 +280,15 @@ class __$EditorFormStateCopyWithImpl<$Res>
 
 /// Create a copy of EditorFormState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? lessonId = freezed,Object? title = null,Object? contentMd = null,Object? isPreviewMode = null,Object? isDirty = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? lessonId = freezed,Object? title = null,Object? contentMd = null,Object? coverImagePath = freezed,Object? tags = null,Object? isPreviewMode = null,Object? isDirty = null,Object? error = freezed,}) {
   return _then(_EditorFormState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as EditorStatus,lessonId: freezed == lessonId ? _self.lessonId : lessonId // ignore: cast_nullable_to_non_nullable
 as String?,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,contentMd: null == contentMd ? _self.contentMd : contentMd // ignore: cast_nullable_to_non_nullable
-as String,isPreviewMode: null == isPreviewMode ? _self.isPreviewMode : isPreviewMode // ignore: cast_nullable_to_non_nullable
+as String,coverImagePath: freezed == coverImagePath ? _self.coverImagePath : coverImagePath // ignore: cast_nullable_to_non_nullable
+as String?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
+as List<String>,isPreviewMode: null == isPreviewMode ? _self.isPreviewMode : isPreviewMode // ignore: cast_nullable_to_non_nullable
 as bool,isDirty: null == isDirty ? _self.isDirty : isDirty // ignore: cast_nullable_to_non_nullable
 as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as String?,

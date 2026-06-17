@@ -9,6 +9,8 @@ abstract class EditorFormState with _$EditorFormState {
     String? lessonId,
     @Default('') String title,
     @Default('') String contentMd,
+    String? coverImagePath,
+    @Default([]) List<String> tags,
     @Default(false) bool isPreviewMode,
     @Default(false) bool isDirty,
     String? error,
