@@ -11,7 +11,7 @@ class ImportService {
   static final ImportService instance = ImportService._();
   ImportService._();
 
-  Future<Lesson> importLesson(String nsmithPath) async {
+  Future<Lesson> importNote(String nsmithPath) async {
     final tempDir = await Directory.systemTemp.createTemp('notsmith_import_');
 
     try {
@@ -34,13 +34,17 @@ class ImportService {
         }
       }
 
-      // Parse lesson.json
-      final jsonFile = File(p.join(tempDir.path, 'lesson.json'));
+      // Parse note.json
+      final jsonFile = File(p.join(tempDir.path, 'note.json'));
       if (!await jsonFile.exists()) {
-        throw Exception('Invalid .nsmith file: lesson.json not found');
+        // Try legacy name
+        final legacyFile = File(p.join(tempDir.path, 'lesson.json'));
+        if (!await legacyFile.exists()) {
+          throw Exception('Invalid .nsmith file: note.json not found');
+        }
       }
 
-      final jsonStr = await jsonFile.readAsString();
+      final jsonStr = await (jsonFile.existsSync() ? jsonFile : File(p.join(tempDir.path, 'lesson.json'))).readAsString();
       final json = jsonDecode(jsonStr) as Map<String, dynamic>;
 
       // Validate version
@@ -49,8 +53,8 @@ class ImportService {
         throw Exception('Invalid .nsmith file: missing version');
       }
 
-      // Extract tags from content_md (auto tags)
-      final contentMd = json['content_md'] as String? ?? '';
+      // Extract tags from contentMd (auto tags)
+      final contentMd = json['contentMd'] as String? ?? json['content_md'] as String? ?? '';
       final autoTags = _extractTags(contentMd);
       final manualTags = (json['tags'] as List?)?.cast<String>() ?? [];
       final allTags = {...autoTags, ...manualTags}.toList();
@@ -67,27 +71,27 @@ class ImportService {
               id: entry.key,
               prompt: q['prompt'] as String,
               options: (q['options'] as List).cast<String>(),
-              correctOptionIndex: q['correct_option_index'] as int,
-              explanationCorrect: q['explanation_correct'] as String?,
-              explanationIncorrect: q['explanation_incorrect'] as String?,
+              correctOptionIndex: q['correctOptionIndex'] as int? ?? q['correct_option_index'] as int,
+              explanationCorrect: q['explanationCorrect'] as String? ?? q['explanation_correct'] as String?,
+              explanationIncorrect: q['explanationIncorrect'] as String? ?? q['explanation_incorrect'] as String?,
             ));
           } else if (type == 'true_false') {
             questions.add(Question.trueFalse(
               id: entry.key,
               prompt: q['prompt'] as String,
-              correctAnswer: q['correct_answer'] as bool,
-              explanationCorrect: q['explanation_correct'] as String?,
-              explanationIncorrect: q['explanation_incorrect'] as String?,
+              correctAnswer: q['correctAnswer'] as bool? ?? (q['correct_answer'] as int == 1),
+              explanationCorrect: q['explanationCorrect'] as String? ?? q['explanation_correct'] as String?,
+              explanationIncorrect: q['explanationIncorrect'] as String? ?? q['explanation_incorrect'] as String?,
             ));
           }
         }
       }
 
       // Copy assets to permanent location
-      final lessonId = json['id'] as String;
+      final noteId = json['id'] as String;
       final appDir = await getApplicationDocumentsDirectory();
-      final lessonAssetsDir = Directory(p.join(appDir.path, 'lessons', lessonId, 'assets'));
-      await lessonAssetsDir.create(recursive: true);
+      final noteAssetsDir = Directory(p.join(appDir.path, 'notes', noteId, 'assets'));
+      await noteAssetsDir.create(recursive: true);
 
       final assetsJson = json['assets'] as Map<String, dynamic>? ?? {};
       final assets = <String, AssetRef>{};
@@ -99,7 +103,7 @@ class ImportService {
         // Copy asset file
         final srcFile = File(p.join(tempDir.path, src));
         if (await srcFile.exists()) {
-          final destDir = Directory(p.join(lessonAssetsDir.path, type == 'image' ? 'images' : 'audio'));
+          final destDir = Directory(p.join(noteAssetsDir.path, type == 'image' ? 'images' : 'audio'));
           await destDir.create(recursive: true);
           final destPath = p.join(destDir.path, p.basename(src));
           await srcFile.copy(destPath);
@@ -109,18 +113,22 @@ class ImportService {
 
       // Build Lesson entity
       final lesson = Lesson(
-        id: lessonId,
+        id: noteId,
         title: json['title'] as String,
         contentMd: contentMd,
-        coverImageSrc: json['cover_image'] as String?,
+        coverImageSrc: json['coverImageSrc'] as String? ?? json['cover_image'] as String?,
         questions: questions,
-        mermaidCharts: (json['mermaid_charts'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as String)),
+        mermaidCharts: (json['mermaidCharts'] as Map<String, dynamic>? ?? json['mermaid_charts'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as String)),
         assets: assets,
         tags: allTags,
         collectionIds: [],
         isFavorite: false,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(json['created_at'] as int? ?? DateTime.now().millisecondsSinceEpoch),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(json['updated_at'] as int? ?? DateTime.now().millisecondsSinceEpoch),
+        createdAt: json['createdAt'] is int
+            ? DateTime.fromMillisecondsSinceEpoch(json['createdAt'] as int)
+            : DateTime.now(),
+        updatedAt: json['updatedAt'] is int
+            ? DateTime.fromMillisecondsSinceEpoch(json['updatedAt'] as int)
+            : DateTime.now(),
       );
 
       return lesson;

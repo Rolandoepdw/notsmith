@@ -44,7 +44,7 @@ class LoginPage extends StatelessWidget {
                   // Google Sign-In button
                   BlocBuilder<AuthCubit, AuthState>(
                     builder: (context, state) {
-                      final isLoading = state is _AuthLoading;
+                      final isLoading = state.maybeWhen(loading: () => true, orElse: () => false);
                       return SizedBox(
                         width: double.infinity,
                         height: 48,

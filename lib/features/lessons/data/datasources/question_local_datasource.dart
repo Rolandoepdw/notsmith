@@ -6,9 +6,9 @@ class QuestionLocalDataSource {
   final DatabaseHelper _db;
   QuestionLocalDataSource(this._db);
 
-  Future<List<QuestionDto>> getByLessonId(String lessonId) async {
+  Future<List<QuestionDto>> getByNoteId(String noteId) async {
     final db = await _db.database;
-    final maps = await db.query('questions', where: 'lesson_id = ?', whereArgs: [lessonId]);
+    final maps = await db.query('questions', where: 'noteId = ?', whereArgs: [noteId]);
     return maps.map((m) => QuestionDto.fromJson(m)).toList();
   }
 
@@ -17,8 +17,8 @@ class QuestionLocalDataSource {
     await db.insert('questions', question.toJson(), conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  Future<void> deleteByLessonId(String lessonId) async {
+  Future<void> deleteByNoteId(String noteId) async {
     final db = await _db.database;
-    await db.delete('questions', where: 'lesson_id = ?', whereArgs: [lessonId]);
+    await db.delete('questions', where: 'noteId = ?', whereArgs: [noteId]);
   }
 }

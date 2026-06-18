@@ -1,3 +1,4 @@
+import 'package:notsmith/features/lessons/data/datasources/local_datasources.dart';
 import 'package:notsmith/features/lessons/domain/entities/collection.dart';
 import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
 import 'package:notsmith/features/lessons/domain/repositories.dart';
@@ -39,10 +40,14 @@ class SearchLessonsUseCase {
 }
 
 class ToggleFavoriteUseCase {
-  final LessonRepository _repo;
-  ToggleFavoriteUseCase(this._repo);
-  Future<void> call(String lessonId) async {
-    // TODO: Implement toggle
-    throw UnimplementedError();
+  final FavoriteLocalDataSource _ds;
+  ToggleFavoriteUseCase(this._ds);
+  Future<void> call(String noteId) async {
+    final isFav = await _ds.isFavorite(noteId);
+    if (isFav) {
+      await _ds.remove(noteId);
+    } else {
+      await _ds.add(noteId);
+    }
   }
 }

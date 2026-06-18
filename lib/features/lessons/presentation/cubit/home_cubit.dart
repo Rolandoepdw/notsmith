@@ -43,7 +43,9 @@ class HomeCubit extends Cubit<HomeState> {
         favorites: favorites,
         collections: collectionItems,
       ));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[HomeCubit] Error: $e\n$stackTrace');
       emit(state.copyWith(status: HomeStatus.error, error: e.toString()));
     }
   }

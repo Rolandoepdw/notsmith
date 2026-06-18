@@ -21,13 +21,15 @@ class LessonReaderPage extends StatefulWidget {
 }
 
 class _LessonReaderPageState extends State<LessonReaderPage> {
-  late final LessonReaderCubit _cubit;
+  LessonReaderCubit? _cubit;
 
   @override
-  void initState() {
-    super.initState();
-    _cubit = context.read<LessonReaderCubit>();
-    _cubit.loadLesson(widget.lessonId);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cubit == null) {
+      _cubit = context.read<LessonReaderCubit>();
+      _cubit!.loadLesson(widget.lessonId);
+    }
   }
 
   @override
@@ -40,7 +42,13 @@ class _LessonReaderPageState extends State<LessonReaderPage> {
             backgroundColor: const Color(0xFF1A1A1A),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.go('/'),
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                } else {
+                  context.go('/');
+                }
+              },
             ),
             title: Text(
               state.lesson?.title ?? 'Loading...',
@@ -93,7 +101,7 @@ class _LessonReaderPageState extends State<LessonReaderPage> {
                     ),
                     orElse: () => const Question.multipleChoice(id: '', prompt: 'Question not found', options: [], correctOptionIndex: 0),
                   );
-                  return QuestionWidget(question: question, onAnswered: (id, answer) => _cubit.answerQuestion(id, answer));
+                  return QuestionWidget(question: question, onAnswered: (id, answer) => _cubit?.answerQuestion(id, answer));
                 },
                 mermaid: (chartId) => MermaidWidget(chartId: chartId, definition: state.lesson!.mermaidCharts[chartId] ?? ''),
                 image: (assetId) {
@@ -134,7 +142,7 @@ class _LessonReaderPageState extends State<LessonReaderPage> {
 
   Widget _buildCompletionOverlay(LessonReaderState state) {
     return Container(
-      color: const Color(0xFF0D0D0D).withOpacity(0.9),
+      color: const Color(0xFF0D0D0D).withAlpha(230),
       child: Center(
         child: Container(
           margin: const EdgeInsets.all(32),

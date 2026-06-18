@@ -1,12 +1,13 @@
 import 'package:notsmith/features/lessons/data/datasources/lesson_local_datasource.dart';
 import 'package:notsmith/features/lessons/data/datasources/local_datasources.dart';
 import 'package:notsmith/features/lessons/data/datasources/question_local_datasource.dart';
+import 'package:notsmith/features/lessons/data/models/collection_dto.dart';
+import 'package:notsmith/features/lessons/data/models/lesson_dto.dart';
+import 'package:notsmith/features/lessons/data/models/progress_dto.dart';
 import 'package:notsmith/features/lessons/domain/entities/collection.dart';
 import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
 import 'package:notsmith/features/lessons/domain/entities/progress.dart';
 import 'package:notsmith/features/lessons/domain/repositories.dart';
-
-import 'models/lesson_dto.dart';
 
 class LessonRepositoryImpl implements LessonRepository {
   final LessonLocalDataSource _lessonDs;
@@ -18,14 +19,20 @@ class LessonRepositoryImpl implements LessonRepository {
   final TagLocalDataSource _tagDs;
 
   LessonRepositoryImpl({
-    required this._lessonDs,
-    required this._questionDs,
-    required this._mermaidDs,
-    required this._assetDs,
-    required this._progressDs,
-    required this._favoriteDs,
-    required this._tagDs,
-  });
+    required LessonLocalDataSource lessonDs,
+    required QuestionLocalDataSource questionDs,
+    required MermaidLocalDataSource mermaidDs,
+    required AssetLocalDataSource assetDs,
+    required ProgressLocalDataSource progressDs,
+    required FavoriteLocalDataSource favoriteDs,
+    required TagLocalDataSource tagDs,
+  })  : _lessonDs = lessonDs,
+        _questionDs = questionDs,
+        _mermaidDs = mermaidDs,
+        _assetDs = assetDs,
+        _progressDs = progressDs,
+        _favoriteDs = favoriteDs,
+        _tagDs = tagDs;
 
   @override
   Future<List<Lesson>> getAll() async {
@@ -60,8 +67,15 @@ class LessonRepositoryImpl implements LessonRepository {
 
   @override
   Future<void> save(Lesson lesson) async {
-    // TODO: Implement full save with relations
-    throw UnimplementedError();
+    final dto = LessonDto(
+      id: lesson.id,
+      title: lesson.title,
+      contentMd: lesson.contentMd,
+      coverImageSrc: lesson.coverImageSrc,
+      createdAt: lesson.createdAt,
+      updatedAt: DateTime.now(),
+    );
+    await _lessonDs.insert(dto);
   }
 
   @override
@@ -71,19 +85,54 @@ class LessonRepositoryImpl implements LessonRepository {
 }
 
 class CollectionRepositoryImpl implements CollectionRepository {
-  // TODO: Implement
+  final CollectionLocalDataSource _ds;
+
+  CollectionRepositoryImpl(this._ds);
+
   @override
-  Future<List<Collection>> getAll() => throw UnimplementedError();
+  Future<List<Collection>> getAll() async {
+    final dtos = await _ds.getAll();
+    return dtos.map((d) => d.toEntity()).toList();
+  }
+
   @override
-  Future<void> create(Collection collection) => throw UnimplementedError();
+  Future<void> create(Collection collection) async {
+    final dto = CollectionDto(
+      id: collection.id,
+      name: collection.name,
+      icon: collection.icon,
+      color: collection.color,
+      sortOrder: collection.sortOrder,
+      createdAt: collection.createdAt.millisecondsSinceEpoch,
+    );
+    await _ds.insert(dto);
+  }
+
   @override
-  Future<void> delete(String id) => throw UnimplementedError();
+  Future<void> delete(String id) => _ds.delete(id);
 }
 
 class ProgressRepositoryImpl implements ProgressRepository {
-  // TODO: Implement
+  final ProgressLocalDataSource _ds;
+
+  ProgressRepositoryImpl(this._ds);
+
   @override
-  Future<Progress?> getByLessonId(String lessonId) => throw UnimplementedError();
+  Future<Progress?> getByLessonId(String lessonId) async {
+    final dto = await _ds.getByNoteId(lessonId);
+    return dto?.toEntity();
+  }
+
   @override
-  Future<void> save(Progress progress) => throw UnimplementedError();
+  Future<void> save(Progress progress) async {
+    final dto = ProgressDto(
+      lessonId: progress.lessonId,
+      questionsAnswered: progress.questionsAnswered,
+      totalQuestions: progress.totalQuestions,
+      completed: progress.completed,
+      lastOpenedAt: progress.lastOpenedAt?.millisecondsSinceEpoch,
+      readingTimeSeconds: progress.readingTimeSeconds,
+    );
+    await _ds.insert(dto);
+  }
 }

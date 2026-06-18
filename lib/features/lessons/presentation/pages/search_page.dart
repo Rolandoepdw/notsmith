@@ -46,7 +46,9 @@ class _SearchPageState extends State<SearchPage> {
         _results = results;
         _isSearching = false;
       });
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[SearchPage] error: $e\n$stackTrace');
       setState(() {
         _results = [];
         _isSearching = false;
@@ -62,7 +64,13 @@ class _SearchPageState extends State<SearchPage> {
         backgroundColor: const Color(0xFF1A1A1A),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/');
+            }
+          },
         ),
         title: TextField(
           controller: _searchController,

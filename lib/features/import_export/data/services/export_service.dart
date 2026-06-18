@@ -10,53 +10,53 @@ class ExportService {
   static final ExportService instance = ExportService._();
   ExportService._();
 
-  Future<String> exportLesson(Lesson lesson) async {
+  Future<String> exportNote(Lesson note) async {
     final tempDir = await Directory.systemTemp.createTemp('notsmith_export_');
     final assetsDir = Directory(p.join(tempDir.path, 'assets'));
     await assetsDir.create(recursive: true);
 
-    // Create lesson.json
-    final Map<String, dynamic> lessonJson = {
+    // Create note.json with camelCase keys
+    final Map<String, dynamic> noteJson = {
       'version': '1.0',
-      'id': lesson.id,
-      'title': lesson.title,
-      'content_md': lesson.contentMd,
-      if (lesson.coverImageSrc != null) 'cover_image': lesson.coverImageSrc,
-      'tags': lesson.tags,
+      'id': note.id,
+      'title': note.title,
+      'contentMd': note.contentMd,
+      if (note.coverImageSrc != null) 'coverImage': note.coverImageSrc,
+      'tags': note.tags,
       'questions': <String, dynamic>{},
-      'mermaid_charts': lesson.mermaidCharts,
+      'mermaidCharts': note.mermaidCharts,
       'assets': <String, dynamic>{},
     };
 
     // Add questions
-    for (final q in lesson.questions) {
+    for (final q in note.questions) {
       q.when(
         multipleChoice: (id, prompt, options, correctIndex, explCorrect, explIncorrect) {
-          lessonJson['questions'][id] = {
+          noteJson['questions'][id] = {
             'type': 'multiple_choice',
             'prompt': prompt,
             'options': options,
-            'correct_option_index': correctIndex,
-            if (explCorrect != null) 'explanation_correct': explCorrect,
-            if (explIncorrect != null) 'explanation_incorrect': explIncorrect,
+            'correctOptionIndex': correctIndex,
+            if (explCorrect != null) 'explanationCorrect': explCorrect,
+            if (explIncorrect != null) 'explanationIncorrect': explIncorrect,
           };
         },
         trueFalse: (id, prompt, correctAnswer, explCorrect, explIncorrect) {
-          lessonJson['questions'][id] = {
+          noteJson['questions'][id] = {
             'type': 'true_false',
             'prompt': prompt,
-            'correct_answer': correctAnswer,
-            if (explCorrect != null) 'explanation_correct': explCorrect,
-            if (explIncorrect != null) 'explanation_incorrect': explIncorrect,
+            'correctAnswer': correctAnswer,
+            if (explCorrect != null) 'explanationCorrect': explCorrect,
+            if (explIncorrect != null) 'explanationIncorrect': explIncorrect,
           };
         },
       );
     }
 
     // Add assets and copy files
-    for (final entry in lesson.assets.entries) {
+    for (final entry in note.assets.entries) {
       final asset = entry.value;
-      lessonJson['assets'][entry.key] = {
+      noteJson['assets'][entry.key] = {
         'type': asset.type,
         'src': asset.src,
         if (asset.alt != null) 'alt': asset.alt,
@@ -72,9 +72,9 @@ class ExportService {
       }
     }
 
-    // Write lesson.json
-    final jsonFile = File(p.join(tempDir.path, 'lesson.json'));
-    await jsonFile.writeAsString(jsonEncode(lessonJson));
+    // Write note.json
+    final jsonFile = File(p.join(tempDir.path, 'note.json'));
+    await jsonFile.writeAsString(jsonEncode(noteJson));
 
     // Create ZIP
     final archive = Archive();
@@ -91,7 +91,7 @@ class ExportService {
 
     // Write .nsmith file
     final documentsDir = await getApplicationDocumentsDirectory();
-    final outputPath = p.join(documentsDir.path, '${lesson.title}.nsmith');
+    final outputPath = p.join(documentsDir.path, '${note.title}.nsmith');
     final outputFile = File(outputPath);
     await outputFile.writeAsBytes(zipBytes);
 

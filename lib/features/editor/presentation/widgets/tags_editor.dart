@@ -82,7 +82,7 @@ class _TagsEditorState extends State<TagsEditor> {
               children: _tags.map((tag) {
                 return Chip(
                   label: Text('#$tag', style: const TextStyle(fontSize: 12, color: Color(0xFFE8754A))),
-                  backgroundColor: const Color(0xFFE8754A).withOpacity(0.1),
+                  backgroundColor: const Color(0xFFE8754A).withValues(alpha: 0.1),
                   side: const BorderSide(color: Color(0xFFE8754A)),
                   deleteIcon: const Icon(Icons.close, size: 16, color: Color(0xFFE8754A)),
                   onDeleted: () => _removeTag(tag),

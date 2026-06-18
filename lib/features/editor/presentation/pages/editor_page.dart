@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart' show QuillController, QuillEditor;
+import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_toolbar.dart';
@@ -22,11 +24,14 @@ class EditorPage extends StatefulWidget {
 
 class _EditorPageState extends State<EditorPage> {
   late final EditorCubit _cubit;
+  final _titleController = TextEditingController();
+  late final AutoSavePreferences _autoSavePrefs;
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<EditorCubit>();
+    _autoSavePrefs = context.read<AutoSavePreferences>();
     if (widget.lessonId != null) {
       _cubit.loadLesson(widget.lessonId!);
     } else {
@@ -35,91 +40,148 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   @override
+  void dispose() {
+    _titleController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<EditorCubit, EditorFormState>(
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: const Color(0xFF0D0D0D),
-          appBar: AppBar(
-            backgroundColor: const Color(0xFF1A1A1A),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: const Text('Editor'),
-            actions: [
-              IconButton(
-                icon: Icon(state.isPreviewMode ? Icons.edit : Icons.visibility,
-                    color: state.isPreviewMode ? const Color(0xFFE8754A) : const Color(0xFF9E9E9E)),
-                onPressed: _cubit.togglePreview,
-                tooltip: state.isPreviewMode ? 'Edit' : 'Preview',
-              ),
-              IconButton(
-                icon: const Icon(Icons.save, color: Color(0xFFE8754A)),
-                onPressed: state.isDirty ? _cubit.save : null,
-                tooltip: 'Save',
-              ),
-              IconButton(
-                icon: const Icon(Icons.more_vert),
-                onPressed: () => _showMoreOptions(context),
-              ),
-            ],
-          ),
-          body: Column(
-            children: [
-              if (!state.isPreviewMode)
-                EditorToolbar(
-                  controller: _cubit.controller,
-                  onInsertQuestion: () => _showQuestionModal(),
-                  onInsertMermaid: () => _showMermaidModal(),
-                  onInsertImage: () => _pickImage(),
-                  onInsertAudio: () => _showAudioRecorder(),
-                  onOpenAi: () => _showAiPanel(),
-                ),
-              if (!state.isPreviewMode)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'Note Title...',
-                      border: InputBorder.none,
-                      hintStyle: TextStyle(color: Color(0xFF616161)),
-                    ),
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5)),
-                    onChanged: _cubit.updateTitle,
-                  ),
-                ),
-              Expanded(
-                child: state.isPreviewMode ? _buildPreview(state) : _buildEditor(),
-              ),
-              if (state.status == EditorStatus.saving)
-                const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2)),
-                      SizedBox(width: 8),
-                      Text('Guardando...', style: TextStyle(color: Color(0xFF9E9E9E))),
-                    ],
-                  ),
-                ),
-              if (state.status == EditorStatus.saved)
-                const Padding(
-                  padding: EdgeInsets.all(8),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.check, color: Color(0xFF41E185), size: 16),
-                      SizedBox(width: 8),
-                      Text('Guardado ✓', style: TextStyle(color: Color(0xFF41E185))),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
+    return BlocListener<EditorCubit, EditorFormState>(
+      listener: (context, state) {
+        if (_titleController.text != state.title) {
+          _titleController.text = state.title;
+        }
       },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0D0D0D),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF1A1A1A),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                context.go('/');
+              }
+            },
+          ),
+          title: const Text('Editor'),
+          actions: [
+            BlocBuilder<EditorCubit, EditorFormState>(
+              buildWhen: (previous, current) =>
+                  previous.isPreviewMode != current.isPreviewMode ||
+                  previous.isDirty != current.isDirty,
+              builder: (context, state) {
+                return Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        state.isPreviewMode ? Icons.edit : Icons.visibility,
+                        color: state.isPreviewMode
+                            ? const Color(0xFFE8754A)
+                            : const Color(0xFF9E9E9E),
+                      ),
+                      onPressed: _cubit.togglePreview,
+                      tooltip: state.isPreviewMode ? 'Edit' : 'Preview',
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.save, color: Color(0xFFE8754A)),
+                      onPressed: state.isDirty ? _cubit.save : null,
+                      tooltip: 'Save',
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () => _showMoreOptions(context),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            EditorToolbar(
+              controller: _cubit.controller,
+              onInsertQuestion: () => _showQuestionModal(),
+              onInsertMermaid: () => _showMermaidModal(),
+              onInsertImage: () => _pickImage(),
+              onInsertAudio: () => _showAudioRecorder(),
+              onOpenAi: () => _showAiPanel(),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: TextField(
+                controller: _titleController,
+                decoration: const InputDecoration(
+                  hintText: 'Note Title...',
+                  border: InputBorder.none,
+                  hintStyle: TextStyle(color: Color(0xFF616161)),
+                ),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFF5F5F5),
+                ),
+                onChanged: _cubit.updateTitle,
+              ),
+            ),
+            Expanded(
+              child: BlocBuilder<EditorCubit, EditorFormState>(
+                buildWhen: (previous, current) =>
+                    previous.isPreviewMode != current.isPreviewMode,
+                builder: (context, state) {
+                  return state.isPreviewMode
+                      ? _buildPreview(state)
+                      : _buildEditor();
+                },
+              ),
+            ),
+            BlocBuilder<EditorCubit, EditorFormState>(
+              buildWhen: (previous, current) =>
+                  previous.status != current.status,
+              builder: (context, state) {
+                if (state.status == EditorStatus.saving) {
+                  return const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: 8),
+                        Text('Guardando...',
+                            style: TextStyle(color: Color(0xFF9E9E9E))),
+                      ],
+                    ),
+                  );
+                }
+                if (state.status == EditorStatus.saved) {
+                  return const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.check,
+                            color: Color(0xFF41E185), size: 16),
+                        SizedBox(width: 8),
+                        Text('Guardado ✓',
+                            style: TextStyle(color: Color(0xFF41E185))),
+                      ],
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -134,8 +196,11 @@ class _EditorPageState extends State<EditorPage> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Text(
-        state.contentMd.isEmpty ? 'Start writing to see preview...' : state.contentMd,
-        style: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 16, height: 1.6),
+        state.contentMd.isEmpty
+            ? 'Start writing to see preview...'
+            : state.contentMd,
+        style: const TextStyle(
+            color: Color(0xFFF5F5F5), fontSize: 16, height: 1.6),
       ),
     );
   }
@@ -205,7 +270,8 @@ class _EditorPageState extends State<EditorPage> {
             decoration: const BoxDecoration(
               color: Color(0xFF1A1A1A),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+              border: Border(
+                  top: BorderSide(color: Color(0xFF252525), width: 1)),
             ),
             child: ListView(
               controller: scrollController,
@@ -215,24 +281,48 @@ class _EditorPageState extends State<EditorPage> {
                   margin: const EdgeInsets.only(top: 8, bottom: 16),
                   width: 40,
                   height: 4,
-                  decoration: BoxDecoration(color: const Color(0xFF252525), borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF252525),
+                      borderRadius: BorderRadius.circular(2)),
                 ),
-                const Text('Opciones', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
+                const Text('Opciones',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFF5F5F5))),
                 const SizedBox(height: 16),
-                // Cover image
-                const Text('Imagen de portada', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5))),
+                const Text('Imagen de portada',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF5F5F5))),
                 const SizedBox(height: 8),
-                CoverImagePicker(
-                  currentCoverPath: _cubit.state.coverImagePath,
-                  onImageSelected: (path) => _cubit.setCoverImage(path),
+                BlocBuilder<EditorCubit, EditorFormState>(
+                  buildWhen: (previous, current) =>
+                      previous.coverImagePath != current.coverImagePath,
+                  builder: (context, state) {
+                    return CoverImagePicker(
+                      currentCoverPath: state.coverImagePath,
+                      onImageSelected: (path) => _cubit.setCoverImage(path),
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
-                // Tags
-                const Text('Tags', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5))),
+                const Text('Tags',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF5F5F5))),
                 const SizedBox(height: 8),
-                TagsEditor(
-                  currentTags: _cubit.state.tags,
-                  onTagsChanged: (tags) => _cubit.setTags(tags),
+                BlocBuilder<EditorCubit, EditorFormState>(
+                  buildWhen: (previous, current) =>
+                      previous.tags != current.tags,
+                  builder: (context, state) {
+                    return TagsEditor(
+                      currentTags: state.tags,
+                      onTagsChanged: (tags) => _cubit.setTags(tags),
+                    );
+                  },
                 ),
               ],
             ),

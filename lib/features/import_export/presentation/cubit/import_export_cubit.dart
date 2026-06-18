@@ -33,12 +33,14 @@ class ImportExportCubit extends Cubit<ImportExportState> {
         return;
       }
       final path = result.files.single.path!;
-      final lesson = await ImportService.instance.importLesson(path);
+      final lesson = await ImportService.instance.importNote(path);
       emit(state.copyWith(
         status: ImportExportStatus.success,
         filePath: path,
       ));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[ImportExportCubit] importFromPicker error: $e\n$stackTrace');
       emit(state.copyWith(
         status: ImportExportStatus.error,
         error: e.toString(),
@@ -46,16 +48,18 @@ class ImportExportCubit extends Cubit<ImportExportState> {
     }
   }
 
-  Future<String?> exportLesson(Lesson lesson) async {
+  Future<String?> exportNote(Lesson lesson) async {
     emit(state.copyWith(status: ImportExportStatus.exporting));
     try {
-      final path = await ExportService.instance.exportLesson(lesson);
+      final path = await ExportService.instance.exportNote(lesson);
       emit(state.copyWith(
         status: ImportExportStatus.success,
         filePath: path,
       ));
       return path;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[ImportExportCubit] exportNote error: $e\n$stackTrace');
       emit(state.copyWith(
         status: ImportExportStatus.error,
         error: e.toString(),

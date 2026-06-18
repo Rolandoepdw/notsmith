@@ -25,7 +25,7 @@ class LessonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        onTap: () => context.go('/lesson/$id'),
+        onTap: () => context.push('/lesson/$id'),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.all(16),

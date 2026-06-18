@@ -41,7 +41,9 @@ class LessonReaderCubit extends Cubit<LessonReaderState> {
       } else {
         emit(state.copyWith(status: ReaderStatus.error, error: 'Lesson not found'));
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[LessonReaderCubit] error: $e\n$stackTrace');
       emit(state.copyWith(status: ReaderStatus.error, error: e.toString()));
     }
   }

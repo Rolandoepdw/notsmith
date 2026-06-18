@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:notsmith/shared/widgets/bottom_nav_bar.dart';
 
@@ -47,6 +47,9 @@ class SettingsPage extends StatelessWidget {
               _SettingsTile(icon: Icons.notifications, title: 'Notifications', onTap: () {}),
               _SettingsTile(icon: Icons.storage, title: 'Storage', subtitle: '1.2 GB / 5.0 GB', onTap: () {}),
               const Divider(color: Color(0xFF252525)),
+              // Auto-save settings
+              _AutoSaveSettingsTile(),
+              const Divider(color: Color(0xFF252525)),
               // Backup
               _SettingsTile(icon: Icons.cloud_upload, title: 'Backup', subtitle: 'Last: Today, 10:42 AM', onTap: () {}),
               _SettingsTile(icon: Icons.cloud_download, title: 'Restore', onTap: () {}),
@@ -54,7 +57,7 @@ class SettingsPage extends StatelessWidget {
               // Support
               _SettingsTile(icon: Icons.help, title: 'Support & Help', onTap: () {}),
               // Logout
-              if (authState is _Authenticated)
+              if (authState.maybeWhen(authenticated: (_) => true, orElse: () => false))
                 ListTile(
                   leading: const Icon(Icons.logout, color: Color(0xFFFFB4AB)),
                   title: const Text('Log Out', style: TextStyle(color: Color(0xFFFFB4AB))),
@@ -90,6 +93,68 @@ class _SettingsTile extends StatelessWidget {
       subtitle: subtitle != null ? Text(subtitle!, style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)) : null,
       trailing: const Icon(Icons.chevron_right, color: Color(0xFF9E9E9E)),
       onTap: onTap,
+    );
+  }
+}
+
+class _AutoSaveSettingsTile extends StatefulWidget {
+  @override
+  State<_AutoSaveSettingsTile> createState() => _AutoSaveSettingsTileState();
+}
+
+class _AutoSaveSettingsTileState extends State<_AutoSaveSettingsTile> {
+  late bool _enabled;
+  late int _interval;
+  late AutoSavePreferences _prefs;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _prefs = context.read<AutoSavePreferences>();
+    _enabled = _prefs.enabled;
+    _interval = _prefs.intervalSeconds;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SwitchListTile(
+          value: _enabled,
+          onChanged: (value) {
+            setState(() => _enabled = value);
+            _prefs.setEnabled(value);
+          },
+          title: const Text('Auto-guardado', style: TextStyle(color: Color(0xFFF5F5F5))),
+          subtitle: Text(
+            _enabled ? 'Cada $_interval segundos' : 'Desactivado',
+            style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
+          ),
+          activeColor: const Color(0xFFE8754A),
+        ),
+        if (_enabled)
+          ListTile(
+            title: const Text('Tiempo de auto-guardado', style: TextStyle(color: Color(0xFFF5F5F5))),
+            subtitle: Text('$_interval segundos', style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
+            trailing: DropdownButton<int>(
+              value: _interval,
+              dropdownColor: const Color(0xFF1A1A1A),
+              style: const TextStyle(color: Color(0xFFF5F5F5)),
+              items: const [
+                DropdownMenuItem(value: 10, child: Text('10s')),
+                DropdownMenuItem(value: 30, child: Text('30s')),
+                DropdownMenuItem(value: 60, child: Text('60s')),
+                DropdownMenuItem(value: 120, child: Text('120s')),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _interval = value);
+                  _prefs.setIntervalSeconds(value);
+                }
+              },
+            ),
+          ),
+      ],
     );
   }
 }

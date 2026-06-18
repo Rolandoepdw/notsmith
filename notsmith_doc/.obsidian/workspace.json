@@ -11,14 +11,10 @@
             "id": "ddc11f1975453c6a",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "05-editor.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "05-editor"
+              "title": "New tab"
             }
           }
         ]
@@ -180,11 +176,14 @@
       "daily-notes:Open today's daily note": false,
       "templates:Insert template": false,
       "command-palette:Open command palette": false,
-      "bases:Create new base": false
+      "bases:Create new base": false,
+      "audio-recorder:Start/stop recording": false
     }
   },
   "active": "b68d6cd6c99cbb8f",
   "lastOpenFiles": [
+    "05-editor.md",
+    "Scalability_Roadmap.md",
     "10-auth-backup.md",
     "04-lessons.md",
     "03-formato-nsmith.md",
@@ -194,7 +193,6 @@
     "08-animaciones.md",
     "07-import-export.md",
     "06-ai-assistant.md",
-    "05-editor.md",
     "01-vision.md"
   ]
 }

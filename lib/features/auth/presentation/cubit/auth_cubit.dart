@@ -29,7 +29,9 @@ class AuthCubit extends Cubit<AuthState> {
       } else {
         emit(const AuthState.unauthenticated());
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[AuthCubit] signInWithGoogle error: $e\n$stackTrace');
       emit(AuthState.error(e.toString()));
     }
   }
@@ -40,7 +42,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> checkAuthStatus() async {
-    final user = await _authService.signInSilently();
+    final user = await _authService.checkSignIn();
     if (user != null) {
       emit(AuthState.authenticated(user));
     }

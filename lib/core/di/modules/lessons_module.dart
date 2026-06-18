@@ -7,6 +7,7 @@ import 'package:notsmith/features/lessons/data/repositories.dart';
 import 'package:notsmith/features/lessons/domain/repositories.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart';
 import 'package:notsmith/features/lessons/presentation/cubit/lesson_reader_cubit.dart';
+import 'package:notsmith/features/lessons/presentation/cubit/library_cubit.dart';
 import 'package:notsmith/features/lessons/domain/use_cases.dart';
 
 @module
@@ -64,10 +65,12 @@ abstract class LessonsModule {
       );
 
   @injectable
-  CollectionRepository collectionRepository() => CollectionRepositoryImpl();
+  CollectionRepository collectionRepository(CollectionLocalDataSource ds) =>
+      CollectionRepositoryImpl(ds);
 
   @injectable
-  ProgressRepository progressRepository() => ProgressRepositoryImpl();
+  ProgressRepository progressRepository(ProgressLocalDataSource ds) =>
+      ProgressRepositoryImpl(ds);
 
   @injectable
   GetLessonsUseCase getLessonsUseCase(LessonRepository repo) =>
@@ -94,8 +97,8 @@ abstract class LessonsModule {
       SearchLessonsUseCase(repo);
 
   @injectable
-  ToggleFavoriteUseCase toggleFavoriteUseCase(LessonRepository repo) =>
-      ToggleFavoriteUseCase(repo);
+  ToggleFavoriteUseCase toggleFavoriteUseCase(FavoriteLocalDataSource ds) =>
+      ToggleFavoriteUseCase(ds);
 
   @injectable
   HomeCubit homeCubit(
@@ -112,4 +115,14 @@ abstract class LessonsModule {
     GetLessonByIdUseCase getLessonById,
   ) =>
       LessonReaderCubit(getLessonById: getLessonById);
+
+  @injectable
+  LibraryCubit libraryCubit(
+    GetLessonsUseCase getLessons,
+    GetCollectionsUseCase getCollections,
+  ) =>
+      LibraryCubit(
+        getLessons: getLessons,
+        getCollections: getCollections,
+      );
 }

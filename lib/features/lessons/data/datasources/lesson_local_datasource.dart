@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 import 'package:notsmith/core/database/database_helper.dart';
 import 'package:notsmith/features/lessons/data/models/lesson_dto.dart';
@@ -9,13 +8,13 @@ class LessonLocalDataSource {
 
   Future<List<LessonDto>> getAll() async {
     final db = await _db.database;
-    final maps = await db.query('lessons', orderBy: 'updated_at DESC');
+    final maps = await db.query('notes', orderBy: 'updatedAt DESC');
     return maps.map((m) => LessonDto.fromJson(m)).toList();
   }
 
   Future<LessonDto?> getById(String id) async {
     final db = await _db.database;
-    final maps = await db.query('lessons', where: 'id = ?', whereArgs: [id]);
+    final maps = await db.query('notes', where: 'id = ?', whereArgs: [id]);
     if (maps.isEmpty) return null;
     return LessonDto.fromJson(maps.first);
   }
@@ -23,10 +22,10 @@ class LessonLocalDataSource {
   Future<List<LessonDto>> getByCollection(String collectionId) async {
     final db = await _db.database;
     final maps = await db.rawQuery('''
-      SELECT l.* FROM lessons l
-      INNER JOIN lesson_collections lc ON l.id = lc.lesson_id
-      WHERE lc.collection_id = ?
-      ORDER BY l.updated_at DESC
+      SELECT n.* FROM notes n
+      INNER JOIN noteCollections nc ON n.id = nc.noteId
+      WHERE nc.collectionId = ?
+      ORDER BY n.updatedAt DESC
     ''', [collectionId]);
     return maps.map((m) => LessonDto.fromJson(m)).toList();
   }
@@ -34,9 +33,9 @@ class LessonLocalDataSource {
   Future<List<LessonDto>> getFavorites() async {
     final db = await _db.database;
     final maps = await db.rawQuery('''
-      SELECT l.* FROM lessons l
-      INNER JOIN favorites f ON l.id = f.lesson_id
-      ORDER BY f.created_at DESC
+      SELECT n.* FROM notes n
+      INNER JOIN favorites f ON n.id = f.noteId
+      ORDER BY f.createdAt DESC
     ''');
     return maps.map((m) => LessonDto.fromJson(m)).toList();
   }
@@ -44,28 +43,40 @@ class LessonLocalDataSource {
   Future<List<LessonDto>> search(String query) async {
     final db = await _db.database;
     final maps = await db.query(
-      'lessons',
-      where: 'title LIKE ? OR content_md LIKE ?',
+      'notes',
+      where: 'title LIKE ? OR contentMd LIKE ?',
       whereArgs: ['%$query%', '%$query%'],
-      orderBy: 'updated_at DESC',
+      orderBy: 'updatedAt DESC',
     );
     return maps.map((m) => LessonDto.fromJson(m)).toList();
   }
 
   Future<void> insert(LessonDto lesson) async {
     final db = await _db.database;
-    await db.insert('lessons', lesson.toJson(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert('notes', {
+      'id': lesson.id,
+      'title': lesson.title,
+      'contentMd': lesson.contentMd,
+      'coverImageSrc': lesson.coverImageSrc,
+      'createdAt': lesson.createdAt.millisecondsSinceEpoch,
+      'updatedAt': lesson.updatedAt.millisecondsSinceEpoch,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> update(LessonDto lesson) async {
     final db = await _db.database;
-    await db.update('lessons', lesson.toJson(),
-        where: 'id = ?', whereArgs: [lesson.id]);
+    await db.update('notes', {
+      'id': lesson.id,
+      'title': lesson.title,
+      'contentMd': lesson.contentMd,
+      'coverImageSrc': lesson.coverImageSrc,
+      'createdAt': lesson.createdAt.millisecondsSinceEpoch,
+      'updatedAt': lesson.updatedAt.millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [lesson.id]);
   }
 
   Future<void> delete(String id) async {
     final db = await _db.database;
-    await db.delete('lessons', where: 'id = ?', whereArgs: [id]);
+    await db.delete('notes', where: 'id = ?', whereArgs: [id]);
   }
 }

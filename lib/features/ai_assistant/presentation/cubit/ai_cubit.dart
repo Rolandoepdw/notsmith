@@ -28,7 +28,9 @@ class AiCubit extends Cubit<AiState> {
         currentContent: currentContent,
       );
       emit(AiState.responding(response));
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // ignore: avoid_print
+      print('[AiCubit] error: $e\n$stackTrace');
       emit(AiState.error(e.toString()));
     }
   }

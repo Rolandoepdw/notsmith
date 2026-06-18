@@ -22,7 +22,7 @@ class UserLocalDataSource {
   Future<void> updateLastLogin(String id) async {
     final db = await _db.database;
     await db.update('users', {
-      'last_login_at': DateTime.now().millisecondsSinceEpoch,
+      'lastLoginAt': DateTime.now().millisecondsSinceEpoch,
     }, where: 'id = ?', whereArgs: [id]);
   }
 }
@@ -33,7 +33,7 @@ class BackupLocalDataSource {
 
   Future<List<BackupDto>> getByUserId(String userId) async {
     final db = await _db.database;
-    final maps = await db.query('backups', where: 'user_id = ?', whereArgs: [userId], orderBy: 'created_at DESC');
+    final maps = await db.query('backups', where: 'userId = ?', whereArgs: [userId], orderBy: 'createdAt DESC');
     return maps.map((m) => BackupDto.fromJson(m)).toList();
   }
 

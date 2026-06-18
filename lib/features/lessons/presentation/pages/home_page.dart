@@ -40,7 +40,7 @@ class _HomePageState extends State<HomePage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: Color(0xFF9E9E9E)),
-            onPressed: () => context.go('/search'),
+            onPressed: () => context.push('/search'),
           ),
           IconButton(
             icon: const Icon(Icons.add, color: Color(0xFFE8754A)),

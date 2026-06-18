@@ -30,46 +30,42 @@ class DatabaseHelper {
   }
 
   Future<void> _createDB(Database db, int version) async {
-    // Lessons
     await db.execute('''
-      CREATE TABLE lessons (
+      CREATE TABLE notes (
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
-        content_md TEXT NOT NULL,
-        cover_image_src TEXT,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL
+        contentMd TEXT NOT NULL,
+        coverImageSrc TEXT,
+        createdAt INTEGER NOT NULL,
+        updatedAt INTEGER NOT NULL
       )
     ''');
 
-    // Questions
     await db.execute('''
       CREATE TABLE questions (
         id TEXT PRIMARY KEY,
-        lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        noteId TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
         type TEXT NOT NULL,
         prompt TEXT NOT NULL,
         options TEXT,
-        correct_answer TEXT NOT NULL,
-        explanation_correct TEXT,
-        explanation_incorrect TEXT
+        correctAnswer TEXT NOT NULL,
+        explanationCorrect TEXT,
+        explanationIncorrect TEXT
       )
     ''');
 
-    // Mermaid charts
     await db.execute('''
-      CREATE TABLE mermaid_charts (
+      CREATE TABLE mermaidCharts (
         id TEXT PRIMARY KEY,
-        lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        noteId TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
         definition TEXT NOT NULL
       )
     ''');
 
-    // Assets
     await db.execute('''
       CREATE TABLE assets (
         id TEXT PRIMARY KEY,
-        lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+        noteId TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
         type TEXT NOT NULL,
         src TEXT NOT NULL,
         alt TEXT,
@@ -77,88 +73,80 @@ class DatabaseHelper {
       )
     ''');
 
-    // Progress
     await db.execute('''
       CREATE TABLE progress (
-        lesson_id TEXT PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
-        questions_answered INTEGER DEFAULT 0,
-        total_questions INTEGER DEFAULT 0,
+        noteId TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+        questionsAnswered INTEGER DEFAULT 0,
+        totalQuestions INTEGER DEFAULT 0,
         completed INTEGER DEFAULT 0,
-        last_opened_at INTEGER,
-        reading_time_seconds INTEGER DEFAULT 0
+        lastOpenedAt INTEGER,
+        readingTimeSeconds INTEGER DEFAULT 0
       )
     ''');
 
-    // Collections
     await db.execute('''
       CREATE TABLE collections (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         icon TEXT,
         color TEXT,
-        sort_order INTEGER DEFAULT 0,
-        created_at INTEGER NOT NULL
+        sortOrder INTEGER DEFAULT 0,
+        createdAt INTEGER NOT NULL
       )
     ''');
 
-    // Lesson-Collection junction
     await db.execute('''
-      CREATE TABLE lesson_collections (
-        lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE,
-        collection_id TEXT REFERENCES collections(id) ON DELETE CASCADE,
-        PRIMARY KEY (lesson_id, collection_id)
+      CREATE TABLE noteCollections (
+        noteId TEXT REFERENCES notes(id) ON DELETE CASCADE,
+        collectionId TEXT REFERENCES collections(id) ON DELETE CASCADE,
+        PRIMARY KEY (noteId, collectionId)
       )
     ''');
 
-    // Favorites
     await db.execute('''
       CREATE TABLE favorites (
-        lesson_id TEXT PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
-        created_at INTEGER NOT NULL
+        noteId TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
+        createdAt INTEGER NOT NULL
       )
     ''');
 
-    // Lesson tags
     await db.execute('''
-      CREATE TABLE lesson_tags (
-        lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE,
+      CREATE TABLE noteTags (
+        noteId TEXT REFERENCES notes(id) ON DELETE CASCADE,
         tag TEXT NOT NULL,
         source TEXT DEFAULT 'manual',
-        PRIMARY KEY (lesson_id, tag)
+        PRIMARY KEY (noteId, tag)
       )
     ''');
 
-    // Users
     await db.execute('''
       CREATE TABLE users (
         id TEXT PRIMARY KEY,
         email TEXT NOT NULL UNIQUE,
-        display_name TEXT,
-        photo_url TEXT,
-        created_at INTEGER NOT NULL,
-        last_login_at INTEGER
+        displayName TEXT,
+        photoUrl TEXT,
+        createdAt INTEGER NOT NULL,
+        lastLoginAt INTEGER
       )
     ''');
 
-    // Backups
     await db.execute('''
       CREATE TABLE backups (
         id TEXT PRIMARY KEY,
-        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-        file_id TEXT NOT NULL,
-        file_name TEXT NOT NULL,
-        file_size INTEGER,
-        created_at INTEGER NOT NULL,
+        userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        fileId TEXT NOT NULL,
+        fileName TEXT NOT NULL,
+        fileSize INTEGER,
+        createdAt INTEGER NOT NULL,
         status TEXT DEFAULT 'completed'
       )
     ''');
 
-    // Indexes for performance
-    await db.execute('CREATE INDEX idx_questions_lesson ON questions(lesson_id)');
-    await db.execute('CREATE INDEX idx_assets_lesson ON assets(lesson_id)');
-    await db.execute('CREATE INDEX idx_mermaid_lesson ON mermaid_charts(lesson_id)');
-    await db.execute('CREATE INDEX idx_lesson_collections_collection ON lesson_collections(collection_id)');
-    await db.execute('CREATE INDEX idx_lesson_tags_tag ON lesson_tags(tag)');
+    await db.execute('CREATE INDEX idx_questions_note ON questions(noteId)');
+    await db.execute('CREATE INDEX idx_assets_note ON assets(noteId)');
+    await db.execute('CREATE INDEX idx_mermaid_note ON mermaidCharts(noteId)');
+    await db.execute('CREATE INDEX idx_noteCollections_collection ON noteCollections(collectionId)');
+    await db.execute('CREATE INDEX idx_noteTags_tag ON noteTags(tag)');
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {

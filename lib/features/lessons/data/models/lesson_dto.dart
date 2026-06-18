@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
+import '../../domain/entities/lesson.dart';
 
 part 'lesson_dto.freezed.dart';
 part 'lesson_dto.g.dart';
@@ -15,8 +15,18 @@ abstract class LessonDto with _$LessonDto {
     required DateTime updatedAt,
   }) = _LessonDto;
 
-  factory LessonDto.fromJson(Map<String, dynamic> json) =>
-      _$LessonDtoFromJson(json);
+  factory LessonDto.fromJson(Map<String, dynamic> json) => LessonDto(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        contentMd: (json['contentMd'] ?? json['content_md'] ?? '') as String,
+        coverImageSrc: (json['coverImageSrc'] ?? json['cover_image_src']) as String?,
+        createdAt: json['createdAt'] is int
+            ? DateTime.fromMillisecondsSinceEpoch(json['createdAt'] as int)
+            : DateTime.parse(json['createdAt'] as String),
+        updatedAt: json['updatedAt'] is int
+            ? DateTime.fromMillisecondsSinceEpoch(json['updatedAt'] as int)
+            : DateTime.parse(json['updatedAt'] as String),
+      );
 
   factory LessonDto.fromEntity(Lesson entity) => LessonDto(
         id: entity.id,
