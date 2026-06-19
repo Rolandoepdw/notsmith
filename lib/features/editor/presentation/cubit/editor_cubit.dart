@@ -7,12 +7,12 @@ import 'package:uuid/uuid.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
-import 'package:notsmith/features/lessons/domain/use_cases.dart';
+import 'package:notsmith/features/notes/domain/entities/note.dart';
+import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 class EditorCubit extends Cubit<EditorFormState> {
-  final GetLessonByIdUseCase _getLessonById;
-  final SaveLessonUseCase _saveLesson;
+  final GetNoteByIdUseCase _getNoteById;
+  final SaveNoteUseCase _saveNote;
   final MarkdownConverter _converter;
   final AutoSavePreferences _autoSavePrefs;
 
@@ -20,12 +20,12 @@ class EditorCubit extends Cubit<EditorFormState> {
   Timer? _autoSaveTimer;
 
   EditorCubit({
-    required GetLessonByIdUseCase getLessonById,
-    required SaveLessonUseCase saveLesson,
+    required GetNoteByIdUseCase getNoteById,
+    required SaveNoteUseCase saveNote,
     required MarkdownConverter converter,
     required AutoSavePreferences autoSavePrefs,
-  })  : _getLessonById = getLessonById,
-        _saveLesson = saveLesson,
+  })  : _getNoteById = getNoteById,
+        _saveNote = saveNote,
         _converter = converter,
         _autoSavePrefs = autoSavePrefs,
         super(const EditorFormState());
@@ -46,13 +46,13 @@ class EditorCubit extends Cubit<EditorFormState> {
     _scheduleAutoSave();
   }
 
-  Future<void> loadLesson(String id) async {
+  Future<void> loadNote(String id) async {
     emit(state.copyWith(status: EditorStatus.loading));
     try {
-      final lesson = await _getLessonById(id);
-      if (lesson != null) {
+      final note = await _getNoteById(id);
+      if (note != null) {
         _controller?.removeListener(_onContentChanged);
-        final delta = _converter.markdownToDelta(lesson.contentMd);
+        final delta = _converter.markdownToDelta(note.contentMd);
         _controller = QuillController(
           document: Document.fromDelta(delta),
           selection: const TextSelection.collapsed(offset: 0),
@@ -60,22 +60,22 @@ class EditorCubit extends Cubit<EditorFormState> {
         _controller!.addListener(_onContentChanged);
         emit(state.copyWith(
           status: EditorStatus.editing,
-          lessonId: lesson.id,
-          title: lesson.title,
-          contentMd: lesson.contentMd,
-          coverImagePath: lesson.coverImageSrc,
-          tags: lesson.tags,
+          noteId: note.id,
+          title: note.title,
+          contentMd: note.contentMd,
+          coverImagePath: note.coverImageSrc,
+          tags: note.tags,
           isDirty: false,
         ));
       }
     } catch (e, stackTrace) {
       // ignore: avoid_print
-      print('[EditorCubit] loadLesson error: $e\n$stackTrace');
+      print('[EditorCubit] loadNote error: $e\n$stackTrace');
       emit(state.copyWith(status: EditorStatus.error, error: e.toString()));
     }
   }
 
-  void newLesson() {
+  void newNote() {
     _controller?.removeListener(_onContentChanged);
     _controller = QuillController.basic();
     _controller!.addListener(_onContentChanged);
@@ -95,8 +95,8 @@ class EditorCubit extends Cubit<EditorFormState> {
     if (state.title.isEmpty) return;
     emit(state.copyWith(status: EditorStatus.saving));
     try {
-      final lesson = Lesson(
-        id: state.lessonId ?? const Uuid().v4(),
+      final note = Note(
+        id: state.noteId ?? const Uuid().v4(),
         title: state.title,
         contentMd: state.contentMd,
         coverImageSrc: state.coverImagePath,
@@ -109,10 +109,10 @@ class EditorCubit extends Cubit<EditorFormState> {
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
-      await _saveLesson(lesson);
+      await _saveNote(note);
       emit(state.copyWith(
         status: EditorStatus.saved,
-        lessonId: lesson.id,
+        noteId: note.id,
         isDirty: false,
       ));
     } catch (e, stackTrace) {

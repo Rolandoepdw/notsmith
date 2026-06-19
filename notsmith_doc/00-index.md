@@ -51,7 +51,7 @@ notsmith/
 ├── lib/
 │   ├── core/              ← Errores, utils, extensiones, constants
 │   ├── features/
-│   │   ├── lessons/       ← Feature: lecciones (CRUD, lectura, progreso, colecciones, favoritos, tags, búsqueda)
+│   │   ├── notes/       ← Feature: lecciones (CRUD, lectura, progreso, colecciones, favoritos, tags, búsqueda)
 │   │   ├── editor/        ← Feature: editor de lecciones (flutter_quill, audio recording, cover, tags)
 │   │   ├── ai_assistant/  ← Feature: asistente IA integrado en editor
 │   │   └── import_export/ ← Feature: importar/exportar .nsmith
@@ -71,7 +71,7 @@ Archivo ZIP renombrado con estructura:
 
 ```
 mi_leccion.nsmith  →  (renombrar a .zip)
-├── lesson.json           ← Lección serializada
+├── note.json           ← Lección serializada
 └── assets/
     ├── images/
     └── audio/
@@ -83,7 +83,7 @@ Ver [[03-formato-nsmith]] para especificación completa.
 
 | Feature | Descripción | Status |
 |---|---|---|
-| [[04-lessons]] | CRUD de lecciones, lectura, progreso, colecciones, favoritos, tags, búsqueda | 🔜 MVP |
+| [[04-notes]] | CRUD de lecciones, lectura, progreso, colecciones, favoritos, tags, búsqueda | 🔜 MVP |
 | [[05-editor]] | Editor MD con flutter_quill, componentes, audio recording, cover, tags | 🔜 MVP |
 | [[06-ai-assistant]] | IA integrada en editor con rollback | 🔜 MVP |
 | [[07-import-export]] | Importar/exportar `.nsmith` | 🔜 MVP |
@@ -105,7 +105,7 @@ Ver [[03-formato-nsmith]] para especificación completa.
 - [[01-vision]] — Visión del proyecto, principios, roadmap
 - [[02-arquitectura]] — Clean Architecture, capas, DI
 - [[03-formato-nsmith]] — Especificación del formato `.nsmith`
-- [[04-lessons]] — Feature: lecciones
+- [[04-notes]] — Feature: lecciones
 - [[05-editor]] — Feature: editor
 - [[06-ai-assistant]] — Feature: asistente IA
 - [[07-import-export]] — Feature: import/export

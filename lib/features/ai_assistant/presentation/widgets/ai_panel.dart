@@ -85,19 +85,19 @@ class _AiPanelState extends State<AiPanel> {
               children: [
                 _QuickChip(
                   label: 'Generar preguntas',
-                  onTap: () => _sendQuickPrompt('Generate 3 relevant multiple choice questions based on the lesson content.'),
+                  onTap: () => _sendQuickPrompt('Generate 3 relevant multiple choice questions based on the note content.'),
                 ),
                 _QuickChip(
                   label: 'Mejorar contenido',
-                  onTap: () => _sendQuickPrompt('Improve the clarity and quality of this lesson content.'),
+                  onTap: () => _sendQuickPrompt('Improve the clarity and quality of this note content.'),
                 ),
                 _QuickChip(
                   label: 'Añadir diagrama',
-                  onTap: () => _sendQuickPrompt('Suggest a Mermaid diagram that would help explain the concepts in this lesson.'),
+                  onTap: () => _sendQuickPrompt('Suggest a Mermaid diagram that would help explain the concepts in this note.'),
                 ),
                 _QuickChip(
                   label: 'Revisar calidad',
-                  onTap: () => _sendQuickPrompt('Review this lesson for pedagogical quality and suggest improvements.'),
+                  onTap: () => _sendQuickPrompt('Review this note for pedagogical quality and suggest improvements.'),
                 ),
               ],
             ),

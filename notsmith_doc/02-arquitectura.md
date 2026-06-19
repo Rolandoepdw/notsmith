@@ -29,30 +29,30 @@ Clean Architecture por features. Cada feature es independiente con sus 3 capas. 
 ```dart
 // Entity — pura, sin dependencias externas
 @freezed
-class Lesson with _$Lesson {
-  const factory Lesson({
+class note with _$note {
+  const factory note({
     required String id,
     required String title,
     required String contentMd,
     required List<Question> questions,
     required Map<String, String> mermaidCharts,
     required Map<String, AssetRef> assets,
-  }) = _Lesson;
+  }) = _note;
 }
 
 // Repository — abstracto
-abstract class LessonRepository {
-  Future<List<Lesson>> getAll();
-  Future<Lesson?> getById(String id);
-  Future<void> save(Lesson lesson);
+abstract class noteRepository {
+  Future<List<note>> getAll();
+  Future<note?> getById(String id);
+  Future<void> save(note note);
   Future<void> delete(String id);
 }
 
 // Use Case — una responsabilidad
-class GetLessonsUseCase {
-  final LessonRepository _repo;
-  GetLessonsUseCase(this._repo);
-  Future<List<Lesson>> call() => _repo.getAll();
+class GetnotesUseCase {
+  final noteRepository _repo;
+  GetnotesUseCase(this._repo);
+  Future<List<note>> call() => _repo.getAll();
 }
 ```
 
@@ -61,22 +61,22 @@ class GetLessonsUseCase {
 ```dart
 // DTO — serializable, mapea a DB
 @freezed
-class LessonDto with _$LessonDto {
-  const factory LessonDto({...}) = _LessonDto;
-  factory LessonDto.fromJson(Map<String, dynamic> json) => _$LessonDtoFromJson(json);
-  factory LessonDto.fromEntity(Lesson entity) => ...;
-  Lesson toEntity() => ...;
+class noteDto with _$noteDto {
+  const factory noteDto({...}) = _noteDto;
+  factory noteDto.fromJson(Map<String, dynamic> json) => _$noteDtoFromJson(json);
+  factory noteDto.fromEntity(note entity) => ...;
+  note toEntity() => ...;
 }
 
 // Datasource — SQLite
-class LessonLocalDatasource {
+class noteLocalDatasource {
   final Database _db;
   // CRUD con sqflite
 }
 
 // Repository impl
-class LessonRepositoryImpl implements LessonRepository {
-  final LessonLocalDatasource _local;
+class noteRepositoryImpl implements noteRepository {
+  final noteLocalDatasource _local;
   // Implementación concreta
 }
 ```
@@ -85,25 +85,25 @@ class LessonRepositoryImpl implements LessonRepository {
 
 ```dart
 // Cubit
-class LessonsCubit extends Cubit<LessonsState> {
-  final GetLessonsUseCase _getLessons;
-  final DeleteLessonUseCase _deleteLesson;
+class notesCubit extends Cubit<notesState> {
+  final GetnotesUseCase _getnotes;
+  final DeletenoteUseCase _deletenote;
 
-  Future<void> loadLessons() async {
+  Future<void> loadnotes() async {
     emit(state.copyWith(status: Status.loading));
-    final lessons = await _getLessons();
-    emit(state.copyWith(status: Status.success, lessons: lessons));
+    final notes = await _getnotes();
+    emit(state.copyWith(status: Status.success, notes: notes));
   }
 }
 
 // State
 @freezed
-class LessonsState with _$LessonsState {
-  const factory LessonsState({
+class notesState with _$notesState {
+  const factory notesState({
     @Default(Status.initial) Status status,
-    @Default([]) List<Lesson> lessons,
+    @Default([]) List<note> notes,
     String? error,
-  }) = _LessonsState;
+  }) = _notesState;
 }
 ```
 
@@ -122,13 +122,13 @@ Future<void> configureDependencies() async {
 
 // Cada feature registra sus dependencias
 @module
-class LessonsModule {
+class notesModule {
   @singleton
-  LessonLocalDatasource datasource() => LessonLocalDatasource();
+  noteLocalDatasource datasource() => noteLocalDatasource();
 
   @singleton
-  LessonRepository repo(LessonLocalDatasource ds) =>
-    LessonRepositoryImpl(ds);
+  noteRepository repo(noteLocalDatasource ds) =>
+    noteRepositoryImpl(ds);
 }
 ```
 
@@ -137,7 +137,7 @@ class LessonsModule {
 ### SQLite (sqflite) — datos relacionales
 
 ```sql
-CREATE TABLE lessons (
+CREATE TABLE notes (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   content_md TEXT NOT NULL,
@@ -148,7 +148,7 @@ CREATE TABLE lessons (
 
 CREATE TABLE questions (
   id TEXT PRIMARY KEY,
-  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   type TEXT NOT NULL, -- 'multiple_choice' | 'true_false'
   prompt TEXT NOT NULL,
   options TEXT, -- JSON array
@@ -159,13 +159,13 @@ CREATE TABLE questions (
 
 CREATE TABLE mermaid_charts (
   id TEXT PRIMARY KEY,
-  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   definition TEXT NOT NULL
 );
 
 CREATE TABLE assets (
   id TEXT PRIMARY KEY,
-  lesson_id TEXT NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   type TEXT NOT NULL, -- 'image' | 'audio'
   src TEXT NOT NULL,
   alt TEXT,
@@ -173,7 +173,7 @@ CREATE TABLE assets (
 );
 
 CREATE TABLE progress (
-  lesson_id TEXT PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
+  note_id TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
   questions_answered INTEGER DEFAULT 0,
   total_questions INTEGER DEFAULT 0,
   completed INTEGER DEFAULT 0,
@@ -190,22 +190,22 @@ CREATE TABLE collections (
   created_at INTEGER NOT NULL
 );
 
-CREATE TABLE lesson_collections (
-  lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE,
+CREATE TABLE note_collections (
+  note_id TEXT REFERENCES notes(id) ON DELETE CASCADE,
   collection_id TEXT REFERENCES collections(id) ON DELETE CASCADE,
-  PRIMARY KEY (lesson_id, collection_id)
+  PRIMARY KEY (note_id, collection_id)
 );
 
 CREATE TABLE favorites (
-  lesson_id TEXT PRIMARY KEY REFERENCES lessons(id) ON DELETE CASCADE,
+  note_id TEXT PRIMARY KEY REFERENCES notes(id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL
 );
 
-CREATE TABLE lesson_tags (
-  lesson_id TEXT REFERENCES lessons(id) ON DELETE CASCADE,
+CREATE TABLE note_tags (
+  note_id TEXT REFERENCES notes(id) ON DELETE CASCADE,
   tag TEXT NOT NULL,
   source TEXT DEFAULT 'manual',  -- 'manual' | 'auto'
-  PRIMARY KEY (lesson_id, tag)
+  PRIMARY KEY (note_id, tag)
 );
 
 CREATE TABLE users (
@@ -231,13 +231,13 @@ CREATE TABLE backups (
 ### shared_preferences — preferencias
 
 ```dart
-// Preferencias simples: theme_mode, last_lesson_id, api_key, editor_font_size, etc.
+// Preferencias simples: theme_mode, last_note_id, api_key, editor_font_size, etc.
 class PreferencesService {
   final SharedPreferences _prefs;
   PreferencesService(this._prefs);
 
-  String? get lastLessonId => _prefs.getString('last_lesson_id');
-  set lastLessonId(String? v) => v != null ? _prefs.setString('last_lesson_id', v) : _prefs.remove('last_lesson_id');
+  String? get lastnoteId => _prefs.getString('last_note_id');
+  set lastnoteId(String? v) => v != null ? _prefs.setString('last_note_id', v) : _prefs.remove('last_note_id');
 
   String? get aiApiKey => _prefs.getString('ai_api_key');
   set aiApiKey(String? v) => v != null ? _prefs.setString('ai_api_key', v) : _prefs.remove('ai_api_key');
@@ -258,19 +258,19 @@ GoRouter con declaración por feature:
 final router = GoRouter(
   routes: [
     GoRoute(path: '/', builder: (_, __) => const HomePage()),
-    GoRoute(path: '/lesson/:id', builder: (_, state) => LessonReaderPage(id: state.pathParameters['id']!)),
+    GoRoute(path: '/note/:id', builder: (_, state) => noteReaderPage(id: state.pathParameters['id']!)),
     GoRoute(path: '/editor', builder: (_, __) => const EditorPage()),
-    GoRoute(path: '/editor/:id', builder: (_, state) => EditorPage(lessonId: state.pathParameters['id'])),
+    GoRoute(path: '/editor/:id', builder: (_, state) => EditorPage(noteId: state.pathParameters['id'])),
   ],
 );
 ```
 
-## Modelo de Dominio — Lesson
+## Modelo de Dominio — note
 
 ```dart
 @freezed
-class Lesson with _$Lesson {
-  const factory Lesson({
+class note with _$note {
+  const factory note({
     required String id,
     required String title,
     required String contentMd,
@@ -284,7 +284,7 @@ class Lesson with _$Lesson {
     Progress? progress,
     required DateTime createdAt,
     required DateTime updatedAt,
-  }) = _Lesson;
+  }) = _note;
 }
 ```
 
@@ -334,7 +334,7 @@ class Collection with _$Collection {
 @freezed
 class Progress with _$Progress {
   const factory Progress({
-    required String lessonId,
+    required String noteId,
     @Default(0) int questionsAnswered,
     @Default(0) int totalQuestions,
     @Default(false) bool completed,

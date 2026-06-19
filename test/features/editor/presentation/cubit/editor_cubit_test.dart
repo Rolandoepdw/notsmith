@@ -5,27 +5,27 @@ import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
-import 'package:notsmith/features/lessons/domain/use_cases.dart';
+import 'package:notsmith/features/notes/domain/entities/note.dart';
+import 'package:notsmith/features/notes/domain/use_cases.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MockGetLessonByIdUseCase extends Mock implements GetLessonByIdUseCase {}
-class MockSaveLessonUseCase extends Mock implements SaveLessonUseCase {}
+class MockGetNoteByIdUseCase extends Mock implements GetNoteByIdUseCase {}
+class MockSaveNoteUseCase extends Mock implements SaveNoteUseCase {}
 class MockMarkdownConverter extends Mock implements MarkdownConverter {}
 
-class LessonFake extends Fake implements Lesson {}
+class NoteFake extends Fake implements Note {}
 
 void main() {
   group('EditorCubit', () {
-    late MockGetLessonByIdUseCase mockGetLessonById;
-    late MockSaveLessonUseCase mockSaveLesson;
+    late MockGetNoteByIdUseCase mockGetNoteById;
+    late MockSaveNoteUseCase mockSaveNote;
     late MockMarkdownConverter mockConverter;
     late AutoSavePreferences autoSavePrefs;
     late EditorCubit cubit;
 
     setUpAll(() {
       registerFallbackValue(Delta());
-      registerFallbackValue(LessonFake());
+      registerFallbackValue(NoteFake());
     });
 
     setUp(() async {
@@ -33,16 +33,16 @@ void main() {
       final sp = await SharedPreferences.getInstance();
       autoSavePrefs = AutoSavePreferences(sp);
 
-      mockGetLessonById = MockGetLessonByIdUseCase();
-      mockSaveLesson = MockSaveLessonUseCase();
+      mockGetNoteById = MockGetNoteByIdUseCase();
+      mockSaveNote = MockSaveNoteUseCase();
       mockConverter = MockMarkdownConverter();
 
       when(() => mockConverter.markdownToDelta(any())).thenReturn(Delta());
       when(() => mockConverter.deltaToMarkdown(any())).thenReturn('');
 
       cubit = EditorCubit(
-        getLessonById: mockGetLessonById,
-        saveLesson: mockSaveLesson,
+        getNoteById: mockGetNoteById,
+        saveNote: mockSaveNote,
         converter: mockConverter,
         autoSavePrefs: autoSavePrefs,
       );
@@ -66,21 +66,21 @@ void main() {
     });
 
     test('save emits saving then saved when title is not empty', () async {
-      when(() => mockSaveLesson(any())).thenAnswer((_) async {});
+      when(() => mockSaveNote(any())).thenAnswer((_) async {});
 
       cubit.updateTitle('Test');
       await cubit.save();
 
       expect(cubit.state.status, EditorStatus.saved);
       expect(cubit.state.isDirty, false);
-      verify(() => mockSaveLesson(any())).called(1);
+      verify(() => mockSaveNote(any())).called(1);
     });
 
     test('save does not save when title is empty', () async {
       cubit.updateTitle('');
       await cubit.save();
 
-      verifyNever(() => mockSaveLesson(any()));
+      verifyNever(() => mockSaveNote(any()));
     });
 
     test('setCoverImage sets cover image path and marks as dirty', () {

@@ -110,7 +110,7 @@ Staggered animation al cargar la lista. Cada card entra con slide-up + fade, del
 - Al eliminar: **slide right + fade out**
 - Pull-to-refresh con indicador custom (yunque con destello)
 
-### Lesson Reader
+### note Reader
 
 - **Feedback de respuesta correcta:** Scale up del card + checkmark animado + confetti sutil
 - **Feedback de respuesta incorrecta:** Shake horizontal + color rojo temporal

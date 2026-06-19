@@ -37,7 +37,7 @@ Notsmith resuelve ambos: un editor simple que produce un **archivo único `.nsmi
 ## Roadmap
 
 ### MVP (v1.0)
-- [[04-lessons]] — CRUD de lecciones, lectura interactiva, progreso
+- [[04-notes]] — CRUD de lecciones, lectura interactiva, progreso
 - [[05-editor]] — Editor MD con componentes, preview, guardado
 - [[06-ai-assistant]] — IA integrada en editor con rollback
 - [[07-import-export]] — Importar/exportar `.nsmith`
@@ -59,7 +59,7 @@ Notsmith resuelve ambos: un editor simple que produce un **archivo único `.nsmi
 
 - [[02-arquitectura]] — Clean Architecture, capas, DI, DB
 - [[03-formato-nsmith]] — Especificación del formato `.nsmith`
-- [[04-lessons]] — Feature: lecciones
+- [[04-notes]] — Feature: lecciones
 - [[05-editor]] — Feature: editor
 - [[06-ai-assistant]] — Feature: asistente IA
 - [[07-import-export]] — Feature: import/export

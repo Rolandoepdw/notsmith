@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
-import 'package:notsmith/features/lessons/domain/entities/question.dart';
+import 'package:notsmith/features/notes/domain/entities/note.dart';
+import 'package:notsmith/features/notes/domain/entities/question.dart';
 
 class ExportService {
   static final ExportService instance = ExportService._();
   ExportService._();
 
-  Future<String> exportNote(Lesson note) async {
+  Future<String> exportNote(Note note) async {
     final tempDir = await Directory.systemTemp.createTemp('notsmith_export_');
     final assetsDir = Directory(p.join(tempDir.path, 'assets'));
     await assetsDir.create(recursive: true);

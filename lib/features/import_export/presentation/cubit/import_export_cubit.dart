@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:notsmith/features/import_export/data/services/export_service.dart';
 import 'package:notsmith/features/import_export/data/services/import_service.dart';
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
+import 'package:notsmith/features/notes/domain/entities/note.dart';
 
 part 'import_export_cubit.freezed.dart';
 
@@ -33,7 +33,7 @@ class ImportExportCubit extends Cubit<ImportExportState> {
         return;
       }
       final path = result.files.single.path!;
-      final lesson = await ImportService.instance.importNote(path);
+      final note = await ImportService.instance.importNote(path);
       emit(state.copyWith(
         status: ImportExportStatus.success,
         filePath: path,
@@ -48,10 +48,10 @@ class ImportExportCubit extends Cubit<ImportExportState> {
     }
   }
 
-  Future<String?> exportNote(Lesson lesson) async {
+  Future<String?> exportNote(Note note) async {
     emit(state.copyWith(status: ImportExportStatus.exporting));
     try {
-      final path = await ExportService.instance.exportNote(lesson);
+      final path = await ExportService.instance.exportNote(note);
       emit(state.copyWith(
         status: ImportExportStatus.success,
         filePath: path,

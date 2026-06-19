@@ -13,7 +13,7 @@ El archivo `.nsmith` es un **ZIP estándar renombrado** con extensión personali
 
 ```
 leccion.nsmith  →  rename a .zip  →  unzip
-├── lesson.json           ← Metadatos + contenido
+├── note.json           ← Metadatos + contenido
 └── assets/
     ├── images/
     │   ├── img_01.png
@@ -23,7 +23,7 @@ leccion.nsmith  →  rename a .zip  →  unzip
         └── audio_02.ogg
 ```
 
-### lesson.json
+### note.json
 
 ```json
 {
@@ -86,9 +86,9 @@ leccion.nsmith  →  rename a .zip  →  unzip
 
 ```
 1. Usuario pulsa "Exportar" en el editor
-2. Serializar Lesson → lesson.json
+2. Serializar note → note.json
 3. Crear directorio temporal /tmp/export_{id}/
-4. Copiar lesson.json al directorio
+4. Copiar note.json al directorio
 5. Copiar assets referenciados a assets/{images,audio}/
 6. Comprimir directorio como ZIP (package:archive)
 7. Renombrar .zip → .nsmith
@@ -101,13 +101,13 @@ leccion.nsmith  →  rename a .zip  →  unzip
 1. Usuario selecciona archivo .nsmith (file_picker)
 2. Renombrar .nsmith → .zip
 3. Descomprimir a directorio temporal
-4. Parsear lesson.json
+4. Parsear note.json
 5. Validar formato (versión, campos requeridos)
 6. Copiar assets a directorio permanente de la app:
-   /app_data/lessons/{lesson_id}/assets/{images,audio}/
+   /app_data/notes/{note_id}/assets/{images,audio}/
 7. Extraer tags automáticos del content_md (#tag estilo Obsidian)
 8. Combinar tags automáticos + tags del JSON
-9. Registrar lección en SQLite (lessons, questions, mermaid_charts, assets, progress, lesson_tags)
+9. Registrar lección en SQLite (notes, questions, mermaid_charts, assets, progress, note_tags)
 10. Resolver rutas de assets en content_md → rutas locales absolutas
 11. Notificar éxito → navegar al lector
 ```
@@ -134,7 +134,7 @@ leccion.nsmith  →  rename a .zip  →  unzip
 <array>
   <dict>
     <key>CFBundleTypeName</key>
-    <string>Notsmith Lesson</string>
+    <string>Notsmith note</string>
     <key>CFBundleTypeExtensions</key>
     <array>
       <string>nsmith</string>
@@ -147,7 +147,7 @@ leccion.nsmith  →  rename a .zip  →  unzip
 
 ## Versionado del Formato
 
-El campo `version` en `lesson.json` permite migraciones futuras. La app debe:
+El campo `version` en `note.json` permite migraciones futuras. La app debe:
 
 - Rechazar archivos con versión mayor a la soportada
 - Migrar archivos de versiones anteriores automáticamente

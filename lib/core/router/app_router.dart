@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:notsmith/features/auth/presentation/pages/login_page.dart';
-import 'package:notsmith/features/lessons/presentation/pages/home_page.dart';
-import 'package:notsmith/features/lessons/presentation/pages/lesson_reader_page.dart';
-import 'package:notsmith/features/lessons/presentation/pages/search_page.dart';
-import 'package:notsmith/features/lessons/presentation/pages/library_page.dart';
-import 'package:notsmith/features/lessons/presentation/pages/settings_page.dart';
+import 'package:notsmith/features/notes/presentation/pages/home_page.dart';
+import 'package:notsmith/features/notes/presentation/pages/note_reader_page.dart';
+import 'package:notsmith/features/notes/presentation/pages/search_page.dart';
+import 'package:notsmith/features/notes/presentation/pages/library_page.dart';
+import 'package:notsmith/features/notes/presentation/pages/settings_page.dart';
 import 'package:notsmith/features/editor/presentation/pages/editor_page.dart';
 
 /// Configuración de rutas de Notsmith
@@ -18,9 +18,9 @@ abstract class AppRouter {
       GoRoute(path: '/search', name: 'search', builder: (context, state) => const SearchPage()),
       GoRoute(path: '/library', name: 'library', builder: (context, state) => const LibraryPage()),
       GoRoute(path: '/settings', name: 'settings', builder: (context, state) => const SettingsPage()),
-      GoRoute(path: '/lesson/:id', name: 'lesson', builder: (context, state) => LessonReaderPage(lessonId: state.pathParameters['id']!)),
+      GoRoute(path: '/note/:id', name: 'note', builder: (context, state) => NoteReaderPage(noteId: state.pathParameters['id']!)),
       GoRoute(path: '/editor', name: 'editor', builder: (context, state) => const EditorPage()),
-      GoRoute(path: '/editor/:id', name: 'editor-edit', builder: (context, state) => EditorPage(lessonId: state.pathParameters['id'])),
+      GoRoute(path: '/editor/:id', name: 'editor-edit', builder: (context, state) => EditorPage(noteId: state.pathParameters['id'])),
       GoRoute(path: '/collection/:id', name: 'collection', builder: (context, state) => _PlaceholderPage(title: 'Collection ${state.pathParameters['id']}')),
     ],
   );

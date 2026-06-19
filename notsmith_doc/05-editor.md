@@ -209,8 +209,8 @@ Campo de tags en el editor (debajo del título o en panel lateral):
 
 | Método | Acción |
 |---|---|
-| `loadLesson(id)` | Carga lección para editar |
-| `newLesson()` | Inicia lección nueva vacía |
+| `loadnote(id)` | Carga lección para editar |
+| `newnote()` | Inicia lección nueva vacía |
 | `updateTitle(title)` | Actualiza título |
 | `updateContent(delta)` | Actualiza contenido Quill |
 | `insertQuestion(question)` | Inserta shortcode de pregunta |

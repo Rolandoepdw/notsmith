@@ -6,7 +6,7 @@ part 'editor_form_state.freezed.dart';
 abstract class EditorFormState with _$EditorFormState {
   const factory EditorFormState({
     @Default(EditorStatus.initial) EditorStatus status,
-    String? lessonId,
+    String? noteId,
     @Default('') String title,
     @Default('') String contentMd,
     String? coverImagePath,

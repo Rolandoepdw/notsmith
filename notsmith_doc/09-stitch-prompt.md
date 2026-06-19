@@ -62,7 +62,7 @@ Al final de la lista, FAB (floating action button) con icono `+`, color `#E8754A
 
 Estado vacío (sin lecciones): Centro de la pantalla, icono grande yunque (64px, `#252525`), texto "Forja tu primera lección" (`#F5F5F5`, 20px, bold), subtítulo "Importa un archivo .nsmith o crea una nueva" (`#616161`, 14px), botón "Crear lección" (fondo `#E8754A`, texto blanco, border-radius 8px, padding 12px 24px).
 
-#### 2. Lesson Reader Page
+#### 2. note Reader Page
 
 Top bar: flecha atrás `<-`, título de lección centrado, icono menú `⋮` derecha.
 
@@ -109,7 +109,7 @@ Scroll horizontal. Botones: `[B]` bold, `[I]` italic, `[H1]`, `[H2]`, `[•]` li
 Fondo `#0D0D0D`. Texto `#F5F5F5`, font-size 16px, line-height 1.6. Placeholder "Empieza a escribir tu lección..." (`#616161`). Los shortcodes `{{question:q1}}` se muestran como chips inline: fondo `#E8754A` con 20% opacity, texto `#E8754A`, border-radius 4px, padding 2px 6px, font-family monospace, font-size 12px.
 
 **Modo preview:**
-Mismo render que Lesson Reader pero sin interactividad (las preguntas se muestran como placeholders). Transición crossfade 300ms entre editor y preview.
+Mismo render que note Reader pero sin interactividad (las preguntas se muestran como placeholders). Transición crossfade 300ms entre editor y preview.
 
 **Indicador de guardado:**
 Esquina inferior izquierda. "Guardado ✓" en `#4AE88B` con fade in/out. "Guardando..." en `#9E9E9E` con spinner.

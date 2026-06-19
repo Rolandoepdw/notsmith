@@ -11,9 +11,9 @@ description: Importar y exportar archivos .nsmith
 
 ```
 Usuario pulsa [⋮] → [Exportar]
-  → Serializar lección actual a lesson.json
+  → Serializar lección actual a note.json
   → Crear directorio temporal
-  → Copiar lesson.json + assets referenciados
+  → Copiar note.json + assets referenciados
   → Comprimir como ZIP
   → Renombrar .zip → .nsmith
   → Mostrar share sheet (compartir/guardar)
@@ -23,22 +23,22 @@ Usuario pulsa [⋮] → [Exportar]
 
 ```dart
 class ExportCubit extends Cubit<ExportState> {
-  Future<void> exportLesson(Lesson lesson) async {
+  Future<void> exportnote(note note) async {
     emit(ExportState.exporting());
     try {
       // 1. Serializar
-      final json = LessonDto.fromEntity(lesson).toJson();
+      final json = noteDto.fromEntity(note).toJson();
       // 2. Crear temp dir
       final tempDir = await Directory.systemTemp.createTemp('notsmith_export');
-      // 3. Escribir lesson.json
-      final jsonFile = File('${tempDir.path}/lesson.json');
+      // 3. Escribir note.json
+      final jsonFile = File('${tempDir.path}/note.json');
       await jsonFile.writeAsString(jsonEncode(json));
       // 4. Copiar assets
-      await _copyAssets(lesson.assets, tempDir);
+      await _copyAssets(note.assets, tempDir);
       // 5. Comprimir
       final bytes = await _zipDirectory(tempDir);
       // 6. Guardar .nsmith
-      final output = File('${tempDir.path}/${lesson.title}.nsmith');
+      final output = File('${tempDir.path}/${note.title}.nsmith');
       await output.writeAsBytes(bytes);
       // 7. Share
       await Share.shareXFiles([XFile(output.path)]);
@@ -60,9 +60,9 @@ Usuario pulsa [📥] en Home
   → Selecciona .nsmith
   → Renombrar a .zip
   → Descomprimir a directorio temporal
-  → Parsear lesson.json
+  → Parsear note.json
   → Validar formato (versión, campos requeridos)
-  → Copiar assets a app_data/lessons/{id}/assets/
+  → Copiar assets a app_data/notes/{id}/assets/
   → Registrar en SQLite
   → Limpiar temporal
   → Navegar al lector de la lección importada
@@ -113,21 +113,21 @@ class ImportCubit extends Cubit<ImportState> {
       final bytes = await File(zipPath).readAsBytes();
       final archive = ZipDecoder().decodeBytes(bytes);
 
-      // 2. Extraer lesson.json
-      final jsonFile = archive.firstWhere((f) => f.name == 'lesson.json');
+      // 2. Extraer note.json
+      final jsonFile = archive.firstWhere((f) => f.name == 'note.json');
       final jsonStr = utf8.decode(jsonFile.content as List<int>);
-      final lessonJson = jsonDecode(jsonStr) as Map<String, dynamic>;
+      final noteJson = jsonDecode(jsonStr) as Map<String, dynamic>;
 
       // 3. Validar
-      final validation = NsmithValidator.validate(lessonJson);
+      final validation = NsmithValidator.validate(noteJson);
       if (!validation.isValid) {
         emit(ImportState.error('Archivo inválido: ${validation.errors.join(", ")}'));
         return;
       }
 
       // 4. Copiar assets
-      final lessonId = lessonJson['id'] as String;
-      final assetsDir = await _getAssetsDirectory(lessonId);
+      final noteId = noteJson['id'] as String;
+      final assetsDir = await _getAssetsDirectory(noteId);
       for (final file in archive) {
         if (file.name.startsWith('assets/')) {
           final outFile = File('${assetsDir.path}/${file.name.replaceFirst("assets/", "")}');
@@ -137,10 +137,10 @@ class ImportCubit extends Cubit<ImportState> {
       }
 
       // 5. Registrar en DB
-      final lesson = LessonDto.fromJson(lessonJson).toEntity();
-      await _repository.save(lesson);
+      final note = noteDto.fromJson(noteJson).toEntity();
+      await _repository.save(note);
 
-      emit(ImportState.success(lessonId));
+      emit(ImportState.success(noteId));
     } catch (e) {
       emit(ImportState.error(e.toString()));
     }

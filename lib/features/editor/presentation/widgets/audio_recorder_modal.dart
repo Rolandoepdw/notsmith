@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:record/record.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import 'package:notsmith/core/services/permissions_service.dart';
 
 class AudioRecorderModal extends StatefulWidget {
@@ -11,10 +16,19 @@ class AudioRecorderModal extends StatefulWidget {
 }
 
 class _AudioRecorderModalState extends State<AudioRecorderModal> {
+  final AudioRecorder _recorder = AudioRecorder();
   bool _isRecording = false;
   bool _hasRecording = false;
   Duration _duration = Duration.zero;
   String? _recordingPath;
+  Timer? _timer;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _recorder.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +64,6 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Recording indicator
                         Container(
                           width: 80,
                           height: 80,
@@ -116,17 +129,66 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
         }
         return;
       }
-      setState(() => _isRecording = true);
-      // TODO: Start recording with `record` package
+
+      try {
+        if (await _recorder.hasPermission()) {
+          final dir = await getApplicationDocumentsDirectory();
+          final timestamp = DateTime.now().millisecondsSinceEpoch;
+          _recordingPath = p.join(dir.path, 'audio', 'recording_$timestamp.m4a');
+
+          // Create directory if it doesn't exist
+          await Directory(p.dirname(_recordingPath!)).create(recursive: true);
+
+          await _recorder.start(
+            const RecordConfig(
+              encoder: AudioEncoder.aacLc,
+              bitRate: 128000,
+              sampleRate: 44100,
+            ),
+            path: _recordingPath!,
+          );
+
+          setState(() {
+            _isRecording = true;
+            _duration = Duration.zero;
+          });
+
+          _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+            if (mounted) {
+              setState(() => _duration = Duration(seconds: _duration.inSeconds + 1));
+            }
+          });
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al iniciar grabación: $e')));
+        }
+      }
     } else {
-      setState(() => _isRecording = false);
-      // TODO: Stop recording and save file
-      setState(() => _hasRecording = true);
+      try {
+        await _recorder.stop();
+        _timer?.cancel();
+        setState(() {
+          _isRecording = false;
+          _hasRecording = true;
+        });
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al detener grabación: $e')));
+        }
+      }
     }
   }
 
   void _playPreview() {
-    // TODO: Play recorded audio
+    if (_recordingPath != null && File(_recordingPath!).existsSync()) {
+      // Use the audio player widget to play the preview
+      // For now, just show a snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Reproduciendo preview...')),
+      );
+      // TODO: Implement audio playback with audioplayers or similar
+    }
   }
 
   void _saveRecording() {

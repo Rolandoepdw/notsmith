@@ -14,9 +14,9 @@ import 'package:notsmith/features/editor/presentation/widgets/audio_recorder_mod
 import 'package:notsmith/features/ai_assistant/presentation/widgets/ai_panel.dart';
 
 class EditorPage extends StatefulWidget {
-  final String? lessonId;
+  final String? noteId;
 
-  const EditorPage({super.key, this.lessonId});
+  const EditorPage({super.key, this.noteId});
 
   @override
   State<EditorPage> createState() => _EditorPageState();
@@ -32,10 +32,10 @@ class _EditorPageState extends State<EditorPage> {
     super.initState();
     _cubit = context.read<EditorCubit>();
     _autoSavePrefs = context.read<AutoSavePreferences>();
-    if (widget.lessonId != null) {
-      _cubit.loadLesson(widget.lessonId!);
+    if (widget.noteId != null) {
+      _cubit.loadNote(widget.noteId!);
     } else {
-      _cubit.newLesson();
+      _cubit.newNote();
     }
   }
 

@@ -16,7 +16,7 @@ import 'package:notsmith/core/di/modules/auth_module.dart' as _i1052;
 import 'package:notsmith/core/di/modules/core_module.dart' as _i140;
 import 'package:notsmith/core/di/modules/database_module.dart' as _i1065;
 import 'package:notsmith/core/di/modules/editor_module.dart' as _i67;
-import 'package:notsmith/core/di/modules/lessons_module.dart' as _i560;
+import 'package:notsmith/core/di/modules/notes_module.dart' as _i26;
 import 'package:notsmith/core/services/autosave_preferences.dart' as _i149;
 import 'package:notsmith/features/auth/data/services/auth_service.dart'
     as _i297;
@@ -26,20 +26,20 @@ import 'package:notsmith/features/editor/data/services/markdown_converter.dart'
     as _i455;
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart'
     as _i504;
-import 'package:notsmith/features/lessons/data/datasources/lesson_local_datasource.dart'
-    as _i920;
-import 'package:notsmith/features/lessons/data/datasources/local_datasources.dart'
-    as _i261;
-import 'package:notsmith/features/lessons/data/datasources/question_local_datasource.dart'
-    as _i725;
-import 'package:notsmith/features/lessons/domain/repositories.dart' as _i150;
-import 'package:notsmith/features/lessons/domain/use_cases.dart' as _i931;
-import 'package:notsmith/features/lessons/presentation/cubit/home_cubit.dart'
-    as _i425;
-import 'package:notsmith/features/lessons/presentation/cubit/lesson_reader_cubit.dart'
-    as _i872;
-import 'package:notsmith/features/lessons/presentation/cubit/library_cubit.dart'
-    as _i637;
+import 'package:notsmith/features/notes/data/datasources/note_local_datasource.dart'
+    as _i926;
+import 'package:notsmith/features/notes/data/datasources/notes_local_datasource.dart'
+    as _i245;
+import 'package:notsmith/features/notes/data/datasources/question_local_datasource.dart'
+    as _i1069;
+import 'package:notsmith/features/notes/domain/repositories.dart' as _i185;
+import 'package:notsmith/features/notes/domain/use_cases.dart' as _i125;
+import 'package:notsmith/features/notes/presentation/cubit/home_cubit.dart'
+    as _i112;
+import 'package:notsmith/features/notes/presentation/cubit/library_cubit.dart'
+    as _i279;
+import 'package:notsmith/features/notes/presentation/cubit/note_reader_cubit.dart'
+    as _i336;
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -53,7 +53,7 @@ extension GetItInjectableX on _i174.GetIt {
     final authModule = _$AuthModule();
     final databaseModule = _$DatabaseModule();
     final editorModule = _$EditorModule();
-    final lessonsModule = _$LessonsModule();
+    final notesModule = _$NotesModule();
     await gh.factoryAsync<_i460.SharedPreferences>(
       () => coreModule.prefs,
       preResolve: true,
@@ -64,99 +64,97 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i863.AuthCubit>(
       () => authModule.authCubit(gh<_i297.AuthService>()),
     );
-    gh.factory<_i920.LessonLocalDataSource>(
-      () => lessonsModule.lessonLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i926.NoteLocalDataSource>(
+      () => notesModule.noteLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i725.QuestionLocalDataSource>(
-      () => lessonsModule.questionLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i1069.QuestionLocalDataSource>(
+      () => notesModule.questionLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.MermaidLocalDataSource>(
-      () => lessonsModule.mermaidLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.MermaidLocalDataSource>(
+      () => notesModule.mermaidLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.AssetLocalDataSource>(
-      () => lessonsModule.assetLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.AssetLocalDataSource>(
+      () => notesModule.assetLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.ProgressLocalDataSource>(
-      () => lessonsModule.progressLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.ProgressLocalDataSource>(
+      () => notesModule.progressLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.CollectionLocalDataSource>(
-      () => lessonsModule.collectionLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.CollectionLocalDataSource>(
+      () => notesModule.collectionLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.FavoriteLocalDataSource>(
-      () => lessonsModule.favoriteLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.FavoriteLocalDataSource>(
+      () => notesModule.favoriteLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
-    gh.factory<_i261.TagLocalDataSource>(
-      () => lessonsModule.tagLocalDataSource(gh<_i303.DatabaseHelper>()),
+    gh.factory<_i245.TagLocalDataSource>(
+      () => notesModule.tagLocalDataSource(gh<_i303.DatabaseHelper>()),
     );
     gh.factory<_i149.AutoSavePreferences>(
       () => coreModule.autoSavePreferences(gh<_i460.SharedPreferences>()),
     );
-    gh.factory<_i931.ToggleFavoriteUseCase>(
-      () => lessonsModule.toggleFavoriteUseCase(
-        gh<_i261.FavoriteLocalDataSource>(),
+    gh.factory<_i125.ToggleFavoriteUseCase>(
+      () => notesModule.toggleFavoriteUseCase(
+        gh<_i245.FavoriteLocalDataSource>(),
       ),
     );
-    gh.factory<_i150.ProgressRepository>(
-      () =>
-          lessonsModule.progressRepository(gh<_i261.ProgressLocalDataSource>()),
+    gh.factory<_i185.ProgressRepository>(
+      () => notesModule.progressRepository(gh<_i245.ProgressLocalDataSource>()),
     );
-    gh.factory<_i150.CollectionRepository>(
-      () => lessonsModule.collectionRepository(
-        gh<_i261.CollectionLocalDataSource>(),
+    gh.factory<_i185.NoteRepository>(
+      () => notesModule.noteRepository(
+        gh<_i926.NoteLocalDataSource>(),
+        gh<_i1069.QuestionLocalDataSource>(),
+        gh<_i245.MermaidLocalDataSource>(),
+        gh<_i245.AssetLocalDataSource>(),
+        gh<_i245.ProgressLocalDataSource>(),
+        gh<_i245.FavoriteLocalDataSource>(),
+        gh<_i245.TagLocalDataSource>(),
       ),
     );
-    gh.factory<_i150.LessonRepository>(
-      () => lessonsModule.lessonRepository(
-        gh<_i920.LessonLocalDataSource>(),
-        gh<_i725.QuestionLocalDataSource>(),
-        gh<_i261.MermaidLocalDataSource>(),
-        gh<_i261.AssetLocalDataSource>(),
-        gh<_i261.ProgressLocalDataSource>(),
-        gh<_i261.FavoriteLocalDataSource>(),
-        gh<_i261.TagLocalDataSource>(),
+    gh.factory<_i185.CollectionRepository>(
+      () => notesModule.collectionRepository(
+        gh<_i245.CollectionLocalDataSource>(),
       ),
     );
-    gh.factory<_i931.GetLessonsUseCase>(
-      () => lessonsModule.getLessonsUseCase(gh<_i150.LessonRepository>()),
+    gh.factory<_i125.GetCollectionsUseCase>(
+      () => notesModule.getCollectionsUseCase(gh<_i185.CollectionRepository>()),
     );
-    gh.factory<_i931.GetLessonByIdUseCase>(
-      () => lessonsModule.getLessonByIdUseCase(gh<_i150.LessonRepository>()),
+    gh.factory<_i125.GetNotesUseCase>(
+      () => notesModule.getNotesUseCase(gh<_i185.NoteRepository>()),
     );
-    gh.factory<_i931.SaveLessonUseCase>(
-      () => lessonsModule.saveLessonUseCase(gh<_i150.LessonRepository>()),
+    gh.factory<_i125.GetNoteByIdUseCase>(
+      () => notesModule.getNoteByIdUseCase(gh<_i185.NoteRepository>()),
     );
-    gh.factory<_i931.DeleteLessonUseCase>(
-      () => lessonsModule.deleteLessonUseCase(gh<_i150.LessonRepository>()),
+    gh.factory<_i125.SaveNoteUseCase>(
+      () => notesModule.saveNoteUseCase(gh<_i185.NoteRepository>()),
     );
-    gh.factory<_i931.SearchLessonsUseCase>(
-      () => lessonsModule.searchLessonsUseCase(gh<_i150.LessonRepository>()),
+    gh.factory<_i125.DeleteNoteUseCase>(
+      () => notesModule.deleteNoteUseCase(gh<_i185.NoteRepository>()),
     );
-    gh.factory<_i931.GetCollectionsUseCase>(
-      () =>
-          lessonsModule.getCollectionsUseCase(gh<_i150.CollectionRepository>()),
+    gh.factory<_i125.SearchNotesUseCase>(
+      () => notesModule.searchNotesUseCase(gh<_i185.NoteRepository>()),
     );
     gh.factory<_i504.EditorCubit>(
       () => editorModule.editorCubit(
-        gh<_i931.GetLessonByIdUseCase>(),
-        gh<_i931.SaveLessonUseCase>(),
+        gh<_i125.GetNoteByIdUseCase>(),
+        gh<_i125.SaveNoteUseCase>(),
         gh<_i455.MarkdownConverter>(),
         gh<_i149.AutoSavePreferences>(),
       ),
     );
-    gh.factory<_i872.LessonReaderCubit>(
-      () => lessonsModule.lessonReaderCubit(gh<_i931.GetLessonByIdUseCase>()),
-    );
-    gh.factory<_i425.HomeCubit>(
-      () => lessonsModule.homeCubit(
-        gh<_i931.GetLessonsUseCase>(),
-        gh<_i931.GetCollectionsUseCase>(),
+    gh.factory<_i112.HomeCubit>(
+      () => notesModule.homeCubit(
+        gh<_i125.GetNotesUseCase>(),
+        gh<_i125.GetCollectionsUseCase>(),
       ),
     );
-    gh.factory<_i637.LibraryCubit>(
-      () => lessonsModule.libraryCubit(
-        gh<_i931.GetLessonsUseCase>(),
-        gh<_i931.GetCollectionsUseCase>(),
+    gh.factory<_i279.LibraryCubit>(
+      () => notesModule.libraryCubit(
+        gh<_i125.GetNotesUseCase>(),
+        gh<_i125.GetCollectionsUseCase>(),
       ),
+    );
+    gh.factory<_i336.NoteReaderCubit>(
+      () => notesModule.noteReaderCubit(gh<_i125.GetNoteByIdUseCase>()),
     );
     return this;
   }
@@ -170,4 +168,4 @@ class _$DatabaseModule extends _i1065.DatabaseModule {}
 
 class _$EditorModule extends _i67.EditorModule {}
 
-class _$LessonsModule extends _i560.LessonsModule {}
+class _$NotesModule extends _i26.NotesModule {}

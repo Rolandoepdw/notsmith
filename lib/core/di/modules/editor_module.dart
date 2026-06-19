@@ -2,7 +2,7 @@ import 'package:injectable/injectable.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
-import 'package:notsmith/features/lessons/domain/use_cases.dart';
+import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 @module
 abstract class EditorModule {
@@ -15,14 +15,14 @@ abstract class EditorModule {
 
   @injectable
   EditorCubit editorCubit(
-    GetLessonByIdUseCase getLessonById,
-    SaveLessonUseCase saveLesson,
+    GetNoteByIdUseCase getNoteById,
+    SaveNoteUseCase saveNote,
     MarkdownConverter converter,
     AutoSavePreferences autoSavePrefs,
   ) =>
       EditorCubit(
-        getLessonById: getLessonById,
-        saveLesson: saveLesson,
+        getNoteById: getNoteById,
+        saveNote: saveNote,
         converter: converter,
         autoSavePrefs: autoSavePrefs,
       );

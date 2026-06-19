@@ -4,14 +4,14 @@ import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
-import 'package:notsmith/features/lessons/domain/entities/lesson.dart';
-import 'package:notsmith/features/lessons/domain/entities/question.dart';
+import 'package:notsmith/features/notes/domain/entities/note.dart';
+import 'package:notsmith/features/notes/domain/entities/question.dart';
 
 class ImportService {
   static final ImportService instance = ImportService._();
   ImportService._();
 
-  Future<Lesson> importNote(String nsmithPath) async {
+  Future<Note> importNote(String nsmithPath) async {
     final tempDir = await Directory.systemTemp.createTemp('notsmith_import_');
 
     try {
@@ -38,13 +38,13 @@ class ImportService {
       final jsonFile = File(p.join(tempDir.path, 'note.json'));
       if (!await jsonFile.exists()) {
         // Try legacy name
-        final legacyFile = File(p.join(tempDir.path, 'lesson.json'));
+        final legacyFile = File(p.join(tempDir.path, 'note.json'));
         if (!await legacyFile.exists()) {
           throw Exception('Invalid .nsmith file: note.json not found');
         }
       }
 
-      final jsonStr = await (jsonFile.existsSync() ? jsonFile : File(p.join(tempDir.path, 'lesson.json'))).readAsString();
+      final jsonStr = await (jsonFile.existsSync() ? jsonFile : File(p.join(tempDir.path, 'note.json'))).readAsString();
       final json = jsonDecode(jsonStr) as Map<String, dynamic>;
 
       // Validate version
@@ -111,14 +111,14 @@ class ImportService {
         }
       }
 
-      // Build Lesson entity
-      final lesson = Lesson(
+      // Build Note entity
+      final note = Note(
         id: noteId,
         title: json['title'] as String,
         contentMd: contentMd,
         coverImageSrc: json['coverImageSrc'] as String? ?? json['cover_image'] as String?,
         questions: questions,
-        mermaidCharts: (json['mermaidCharts'] as Map<String, dynamic>? ?? json['mermaid_charts'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as String)),
+        mermaidCharts: (json['mermaidCharts'] as Map<String, dynamic>? ?? json['mermaidCharts'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v as String)),
         assets: assets,
         tags: allTags,
         collectionIds: [],
@@ -131,7 +131,7 @@ class ImportService {
             : DateTime.now(),
       );
 
-      return lesson;
+      return note;
     } finally {
       // Cleanup temp
       await tempDir.delete(recursive: true);

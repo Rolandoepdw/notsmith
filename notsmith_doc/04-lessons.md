@@ -68,12 +68,12 @@ description: CRUD de lecciones, lectura interactiva, progreso
 Campo de búsqueda con soporte Obsidian-style:
 
 - Texto libre → busca en `title` y `content_md` (FTS5)
-- `#tag` → filtra por `lesson_tags`
+- `#tag` → filtra por `note_tags`
 - Combinación: `"capital #economía"` → texto + tag
 - Resultados en tiempo real mientras se escribe
 - Historial de búsquedas recientes (últimas 10)
 
-### Lesson Reader Page
+### note Reader Page
 
 Renderiza `content_md` parseando shortcodes:
 
@@ -112,7 +112,7 @@ Renderiza `content_md` parseando shortcodes:
 
 ## Cubits
 
-### `LessonsCubit`
+### `notesCubit`
 
 | State | Descripción |
 |---|---|
@@ -123,16 +123,16 @@ Renderiza `content_md` parseando shortcodes:
 
 | Método | Acción |
 |---|---|
-| `loadLessons()` | Carga todas las lecciones de SQLite |
+| `loadnotes()` | Carga todas las lecciones de SQLite |
 | `loadFavorites()` | Carga lecciones favoritas |
 | `loadByCollection(collectionId)` | Filtra por colección |
-| `deleteLesson(id)` | Elimina lección + assets + progreso |
+| `deletenote(id)` | Elimina lección + assets + progreso |
 | `toggleFavorite(id)` | Marca/desmarca favorito |
-| `addToCollection(lessonId, collectionId)` | Añade lección a colección |
-| `removeFromCollection(lessonId, collectionId)` | Quita lección de colección |
-| `addTag(lessonId, tag)` | Añade tag manual |
-| `removeTag(lessonId, tag)` | Quita tag |
-| `importLesson(path)` | Importa archivo `.nsmith` |
+| `addToCollection(noteId, collectionId)` | Añade lección a colección |
+| `removeFromCollection(noteId, collectionId)` | Quita lección de colección |
+| `addTag(noteId, tag)` | Añade tag manual |
+| `removeTag(noteId, tag)` | Quita tag |
+| `importnote(path)` | Importa archivo `.nsmith` |
 
 ### `CollectionsCubit`
 
@@ -166,7 +166,7 @@ Renderiza `content_md` parseando shortcodes:
 | `saveToHistory(query)` | Guarda en historial |
 | `getRecentSelections()` | Historial de búsquedas |
 
-### `LessonReaderCubit`
+### `noteReaderCubit`
 
 | State | Descripción |
 |---|---|
@@ -176,7 +176,7 @@ Renderiza `content_md` parseando shortcodes:
 
 | Método | Acción |
 |---|---|
-| `loadLesson(id)` | Carga lección + progreso guardado |
+| `loadnote(id)` | Carga lección + progreso guardado |
 | `answerQuestion(qId, answer)` | Registra respuesta, valida, actualiza progreso |
 | `updateReadingTime(seconds)` | Actualiza tiempo de lectura |
 | `markCompleted()` | Marca lección como completada |
@@ -257,7 +257,7 @@ Se registra en tabla `progress`:
 
 ## Tags (automáticos + manuales)
 
-**Automáticos:** Al guardar una lección, se parsea el `content_md` buscando `#tag` estilo Obsidian. Se extraen y guardan en `lesson_tags` con `source = 'auto'`.
+**Automáticos:** Al guardar una lección, se parsea el `content_md` buscando `#tag` estilo Obsidian. Se extraen y guardan en `note_tags` con `source = 'auto'`.
 
 **Manuales:** El usuario puede añadir/remover tags desde el editor o desde la pantalla de detalle de la lección. Se guardan con `source = 'manual'`.
 
