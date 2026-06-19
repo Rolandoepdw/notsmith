@@ -39,6 +39,7 @@ class EditorCubit extends Cubit<EditorFormState> {
   }
 
   void _onContentChanged() {
+    if (_controller == null) return;
     final delta = _controller!.document.toDelta();
     final md = _converter.deltaToMarkdown(delta);
     emit(state.copyWith(contentMd: md, isDirty: true));
