@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:notsmith/core/di/injection.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart';
@@ -48,6 +49,9 @@ class AppProviders extends StatelessWidget {
         ),
         Provider<AutoSavePreferences>(
           create: (_) => getIt<AutoSavePreferences>(),
+        ),
+        Provider<SharedPreferences>(
+          create: (_) => getIt<SharedPreferences>(),
         ),
       ],
       child: child,
