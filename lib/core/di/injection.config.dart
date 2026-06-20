@@ -18,6 +18,10 @@ import 'package:notsmith/core/di/modules/database_module.dart' as _i1065;
 import 'package:notsmith/core/di/modules/editor_module.dart' as _i67;
 import 'package:notsmith/core/di/modules/notes_module.dart' as _i26;
 import 'package:notsmith/core/services/autosave_preferences.dart' as _i149;
+import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart'
+    as _i367;
+import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart'
+    as _i926;
 import 'package:notsmith/features/auth/data/services/auth_service.dart'
     as _i297;
 import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart'
@@ -61,8 +65,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.singleton<_i297.AuthService>(() => authModule.authService);
     gh.singleton<_i303.DatabaseHelper>(() => databaseModule.databaseHelper);
     gh.singleton<_i455.MarkdownConverter>(() => editorModule.markdownConverter);
+    gh.singleton<_i367.AiService>(() => editorModule.aiService);
     gh.factory<_i863.AuthCubit>(
       () => authModule.authCubit(gh<_i297.AuthService>()),
+    );
+    gh.factory<_i926.AiCubit>(
+      () => editorModule.aiCubit(gh<_i367.AiService>()),
     );
     gh.factory<_i926.NoteLocalDataSource>(
       () => notesModule.noteLocalDataSource(gh<_i303.DatabaseHelper>()),
@@ -99,6 +107,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i185.ProgressRepository>(
       () => notesModule.progressRepository(gh<_i245.ProgressLocalDataSource>()),
     );
+    gh.factory<_i185.CollectionRepository>(
+      () => notesModule.collectionRepository(
+        gh<_i245.CollectionLocalDataSource>(),
+      ),
+    );
     gh.factory<_i185.NoteRepository>(
       () => notesModule.noteRepository(
         gh<_i926.NoteLocalDataSource>(),
@@ -108,11 +121,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i245.ProgressLocalDataSource>(),
         gh<_i245.FavoriteLocalDataSource>(),
         gh<_i245.TagLocalDataSource>(),
-      ),
-    );
-    gh.factory<_i185.CollectionRepository>(
-      () => notesModule.collectionRepository(
-        gh<_i245.CollectionLocalDataSource>(),
       ),
     );
     gh.factory<_i125.GetCollectionsUseCase>(
@@ -133,14 +141,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i125.SearchNotesUseCase>(
       () => notesModule.searchNotesUseCase(gh<_i185.NoteRepository>()),
     );
-    gh.factory<_i504.EditorCubit>(
-      () => editorModule.editorCubit(
-        gh<_i125.GetNoteByIdUseCase>(),
-        gh<_i125.SaveNoteUseCase>(),
-        gh<_i455.MarkdownConverter>(),
-        gh<_i149.AutoSavePreferences>(),
-      ),
-    );
     gh.factory<_i112.HomeCubit>(
       () => notesModule.homeCubit(
         gh<_i125.GetNotesUseCase>(),
@@ -155,6 +155,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i336.NoteReaderCubit>(
       () => notesModule.noteReaderCubit(gh<_i125.GetNoteByIdUseCase>()),
+    );
+    gh.factory<_i504.EditorCubit>(
+      () => editorModule.editorCubit(
+        gh<_i125.GetNoteByIdUseCase>(),
+        gh<_i125.SaveNoteUseCase>(),
+        gh<_i455.MarkdownConverter>(),
+        gh<_i149.AutoSavePreferences>(),
+      ),
     );
     return this;
   }

@@ -174,20 +174,26 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
   bool _isConfigured = false;
   bool _isTesting = false;
   String? _testResult;
+  String _selectedProvider = 'DeepSeek';
+  String _selectedModel = 'deepseek-chat';
 
   @override
   void initState() {
     super.initState();
-    _loadApiKey();
+    _loadSettings();
   }
 
-  void _loadApiKey() {
+  void _loadSettings() {
     final prefs = context.read<SharedPreferences>();
     final key = prefs.getString('ai_api_key');
+    final provider = prefs.getString('ai_provider');
+    final model = prefs.getString('ai_model');
     if (key != null && key.isNotEmpty) {
       _apiKeyController.text = key;
       _isConfigured = true;
     }
+    if (provider != null) _selectedProvider = provider;
+    if (model != null) _selectedModel = model;
   }
 
   @override
@@ -198,8 +204,17 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
 
   @override
   Widget build(BuildContext context) {
+    final currentProvider = AiProviders.getByName(_selectedProvider);
+    final models = currentProvider.models;
+    // Make sure selected model exists in current provider
+    if (models.every((m) => m.id != _selectedModel)) {
+      _selectedModel = models.first.id;
+    }
+
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Header
         ListTile(
           leading: const CircleAvatar(
             backgroundColor: Color(0xFF252525),
@@ -207,92 +222,217 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
           ),
           title: const Text('AI Assistant', style: TextStyle(color: Color(0xFFF5F5F5))),
           subtitle: Text(
-            _isConfigured ? 'Configured' : 'Not configured',
+            _isConfigured ? '$_selectedProvider · $_selectedModel' : 'Not configured',
             style: TextStyle(
               color: _isConfigured ? const Color(0xFF4CAF50) : const Color(0xFF9E9E9E),
               fontSize: 12,
             ),
           ),
           trailing: const Icon(Icons.chevron_right, color: Color(0xFF9E9E9E)),
-          onTap: () => _showAiSettingsDialog(context),
+          onTap: () => _showAiSettingsDialog(context, currentProvider, models),
         ),
       ],
     );
   }
 
-  void _showAiSettingsDialog(BuildContext context) {
+  void _showAiSettingsDialog(BuildContext context, AiProvider currentProvider, List<AiModel> models) {
+    // Use local state for the dialog so changes don't apply until saved
+    final apiKeyCtrl = TextEditingController(text: _apiKeyController.text);
+    String providerName = _selectedProvider;
+    String modelId = _selectedModel;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
-        title: const Text('AI Assistant', style: TextStyle(color: Color(0xFFF5F5F5))),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _apiKeyController,
-              decoration: const InputDecoration(
-                labelText: 'DeepSeek API Key',
-                labelStyle: TextStyle(color: Color(0xFF9E9E9E)),
-                hintText: 'sk-...',
-                hintStyle: TextStyle(color: Color(0xFF666666)),
-                enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF252525))),
-                focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFFE8754A))),
-              ),
-              style: const TextStyle(color: Color(0xFFF5F5F5)),
-              obscureText: true,
-            ),
-            if (_testResult != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _testResult!,
-                style: TextStyle(
-                  color: _testResult!.contains('OK') ? const Color(0xFF4CAF50) : const Color(0xFFFFB4AB),
-                  fontSize: 12,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final provider = AiProviders.getByName(providerName);
+          final providerModels = provider.models;
+          if (providerModels.every((m) => m.id != modelId)) {
+            modelId = providerModels.first.id;
+          }
+
+          return AlertDialog(
+            backgroundColor: const Color(0xFF1A1A1A),
+            title: const Text('AI Assistant', style: TextStyle(color: Color(0xFFF5F5F5))),
+            content: SizedBox(
+              width: 400,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Provider selector
+                    const Text('Provider', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
+                    const SizedBox(height: 4),
+                    DropdownButtonFormField<String>(
+                      value: providerName,
+                      dropdownColor: const Color(0xFF0D0D0D),
+                      style: const TextStyle(color: Color(0xFFF5F5F5)),
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                      items: AiProviders.all.map((p) {
+                        final isImplemented = p.name == 'DeepSeek';
+                        return DropdownMenuItem(
+                          value: p.name,
+                          child: Row(
+                            children: [
+                              Text(p.name, style: TextStyle(color: isImplemented ? const Color(0xFFF5F5F5) : const Color(0xFF666666))),
+                              if (!isImplemented) ...[
+                                const SizedBox(width: 8),
+                                Text('(coming soon)', style: TextStyle(color: Color(0xFF666666), fontSize: 11)),
+                              ],
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val == null) return;
+                        setDialogState(() {
+                          providerName = val;
+                          final newProvider = AiProviders.getByName(val);
+                          modelId = newProvider.models.first.id;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+
+                    // API Key
+                    const Text('API Key', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
+                    const SizedBox(height: 4),
+                    TextField(
+                      controller: apiKeyCtrl,
+                      decoration: InputDecoration(
+                        hintText: 'Enter your API key',
+                        hintStyle: const TextStyle(color: Color(0xFF666666)),
+                        border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            apiKeyCtrl.text.isNotEmpty ? Icons.visibility_off : Icons.visibility,
+                            color: const Color(0xFF9E9E9E),
+                            size: 18,
+                          ),
+                          onPressed: () => setDialogState(() {}),
+                        ),
+                      ),
+                      style: const TextStyle(color: Color(0xFFF5F5F5)),
+                      obscureText: true,
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Model selector
+                    const Text('Model', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
+                    const SizedBox(height: 4),
+                    DropdownButtonFormField<String>(
+                      value: modelId,
+                      dropdownColor: const Color(0xFF0D0D0D),
+                      style: const TextStyle(color: Color(0xFFF5F5F5)),
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                      items: providerModels.map((m) {
+                        return DropdownMenuItem(
+                          value: m.id,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  m.displayName,
+                                  style: const TextStyle(color: Color(0xFFF5F5F5)),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (m.isFree) ...[
+                                const SizedBox(width: 4),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: const Text('FREE', style: TextStyle(color: Color(0xFF4CAF50), fontSize: 9, fontWeight: FontWeight.w700)),
+                                ),
+                              ],
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setDialogState(() => modelId = val);
+                      },
+                    ),
+                    if (_testResult != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _testResult!,
+                        style: TextStyle(
+                          color: _testResult!.contains('OK') ? const Color(0xFF4CAF50) : const Color(0xFFFFB4AB),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: _isTesting ? null : () async {
+                  setDialogState(() => _isTesting = true);
+                  try {
+                    final service = AiService.instance;
+                    service.configure(apiKey: apiKeyCtrl.text.trim(), providerName: providerName, model: modelId);
+                    final ok = await service.testConnection();
+                    setDialogState(() {
+                      _testResult = ok ? '✓ Connection OK' : '✗ Connection failed. Check API key and model.';
+                      _isTesting = false;
+                    });
+                  } catch (e) {
+                    setDialogState(() {
+                      _testResult = '✗ Error: ${e.toString().replaceAll('Exception: ', '')}';
+                      _isTesting = false;
+                    });
+                  }
+                },
+                child: _isTesting
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Test', style: TextStyle(color: Color(0xFFE8754A))),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+              ),
+              TextButton(
+                onPressed: () {
+                  final key = apiKeyCtrl.text.trim();
+                  final prefs = context.read<SharedPreferences>();
+                  if (key.isNotEmpty) {
+                    prefs.setString('ai_api_key', key);
+                    prefs.setString('ai_provider', providerName);
+                    prefs.setString('ai_model', modelId);
+                    AiService.instance.configure(apiKey: key, providerName: providerName, model: modelId);
+                    setState(() {
+                      _isConfigured = true;
+                      _selectedProvider = providerName;
+                      _selectedModel = modelId;
+                    });
+                  }
+                  Navigator.pop(ctx);
+                },
+                child: const Text('Save', style: TextStyle(color: Color(0xFFE8754A))),
+              ),
             ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: _isTesting ? null : () async {
-              setState(() => _isTesting = true);
-              try {
-                AiService.instance.configure(apiKey: _apiKeyController.text.trim());
-                final ok = await AiService.instance.testConnection();
-                setState(() {
-                  _testResult = ok ? '✓ Connection OK' : '✗ Connection failed';
-                  _isTesting = false;
-                });
-              } catch (e) {
-                setState(() {
-                  _testResult = '✗ Error: $e';
-                  _isTesting = false;
-                });
-              }
-            },
-            child: _isTesting
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Test', style: TextStyle(color: Color(0xFFE8754A))),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
-          ),
-          TextButton(
-            onPressed: () {
-              final key = _apiKeyController.text.trim();
-              if (key.isNotEmpty) {
-                context.read<SharedPreferences>().setString('ai_api_key', key);
-                AiService.instance.configure(apiKey: key);
-                setState(() => _isConfigured = true);
-              }
-              Navigator.pop(ctx);
-            },
-            child: const Text('Save', style: TextStyle(color: Color(0xFFE8754A))),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
