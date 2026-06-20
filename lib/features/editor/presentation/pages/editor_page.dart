@@ -1,7 +1,11 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart' show QuillController, QuillEditor;
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
@@ -223,8 +227,38 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 
-  void _pickImage() {
-    // TODO: Implement image picker for shortcodes
+  void _pickImage() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+      );
+      if (result != null && result.files.single.path != null) {
+        final sourcePath = result.files.single.path!;
+        final fileName = p.basename(sourcePath);
+        final ext = p.extension(fileName);
+
+        // Copy image to note assets directory
+        final appDir = await getApplicationDocumentsDirectory();
+        final noteId = _cubit.state.noteId ?? 'temp';
+        final assetsDir = Directory(p.join(appDir.path, 'notes', noteId, 'assets', 'images'));
+        await assetsDir.create(recursive: true);
+
+        final uniqueName = '${DateTime.now().millisecondsSinceEpoch}$ext';
+        final destPath = p.join(assetsDir.path, uniqueName);
+        await File(sourcePath).copy(destPath);
+
+        // Insert shortcode at cursor position
+        final relativePath = 'assets/images/$uniqueName';
+        _cubit.insertShortcode('{{image:$relativePath}}');
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al importar imagen: $e')),
+        );
+      }
+    }
   }
 
   void _showAudioRecorder() {
@@ -234,7 +268,10 @@ class _EditorPageState extends State<EditorPage> {
       backgroundColor: Colors.transparent,
       builder: (_) => AudioRecorderModal(
         onAudioSaved: (path) {
-          // TODO: Insert audio shortcode
+          // Insert audio shortcode at cursor position
+          final fileName = p.basename(path);
+          final relativePath = 'assets/audio/$fileName';
+          _cubit.insertShortcode('{{audio:$relativePath}}');
         },
       ),
     );
@@ -249,8 +286,48 @@ class _EditorPageState extends State<EditorPage> {
       builder: (_) => AiPanel(
         currentContent: state.contentMd,
         onApplyChanges: (newContent) {
-          // TODO: Apply AI changes to editor
+          // Show dialog to choose: replace or append
+          _showAiApplyDialog(newContent);
         },
+      ),
+    );
+  }
+
+  void _showAiApplyDialog(String newContent) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: const Text('Aplicar cambios de IA', style: TextStyle(color: Color(0xFFF5F5F5))),
+        content: const Text(
+          '¿Cómo quieres aplicar los cambios?',
+          style: TextStyle(color: Color(0xFF9E9E9E)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _cubit.appendContent(newContent);
+            },
+            child: const Text('Añadir al final', style: TextStyle(color: Color(0xFF9E9E9E))),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _cubit.replaceContent(newContent);
+            },
+            child: const Text('Reemplazar todo', style: TextStyle(color: Color(0xFFFFB4AB))),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              // Insert at cursor position
+              _cubit.insertShortcode(newContent);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
+            child: const Text('Insertar en cursor', style: TextStyle(color: Color(0xFF0D0D0D))),
+          ),
+        ],
       ),
     );
   }

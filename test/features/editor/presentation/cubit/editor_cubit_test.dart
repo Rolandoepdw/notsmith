@@ -121,5 +121,30 @@ void main() {
       cubit.togglePreview();
       expect(cubit.state.isPreviewMode, false);
     });
+
+    test('insertShortcode inserts text at cursor position', () {
+      cubit.controller; // Initialize controller
+      cubit.insertShortcode('{{image:test.png}}');
+      final doc = cubit.controller.document;
+      final text = doc.toPlainText();
+      expect(text.contains('{{image:test.png}}'), true);
+    });
+
+    test('replaceContent replaces entire document', () {
+      cubit.controller; // Initialize controller
+      cubit.updateTitle('Test');
+      cubit.replaceContent('New AI content here');
+      final doc = cubit.controller.document;
+      final text = doc.toPlainText();
+      expect(text.contains('New AI content here'), true);
+    });
+
+    test('appendContent adds text at the end', () {
+      cubit.controller; // Initialize controller
+      cubit.appendContent('Appended text');
+      final doc = cubit.controller.document;
+      final text = doc.toPlainText();
+      expect(text.contains('Appended text'), true);
+    });
   });
 }

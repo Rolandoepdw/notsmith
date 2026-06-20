@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart'
-    show QuillController, Document, TextSelection;
+    show QuillController, Document, TextSelection, ChangeSource;
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
@@ -145,6 +145,34 @@ class EditorCubit extends Cubit<EditorFormState> {
     final tags = [...state.tags]..remove(tag);
     emit(state.copyWith(tags: tags, isDirty: true));
     _scheduleAutoSave();
+  }
+
+  /// Insert a shortcode at the current cursor position
+  void insertShortcode(String shortcode) {
+    if (_controller == null) return;
+    final selection = _controller!.selection;
+    _controller!.document.insert(selection.baseOffset, shortcode);
+    _controller!.updateSelection(
+      TextSelection.collapsed(offset: selection.baseOffset + shortcode.length),
+      ChangeSource.local,
+    );
+  }
+
+  /// Replace the entire content with new content (used by AI)
+  void replaceContent(String newContent) {
+    if (_controller == null) return;
+    _controller!.document = Document()..insert(0, newContent);
+    _controller!.updateSelection(
+      const TextSelection.collapsed(offset: 0),
+      ChangeSource.local,
+    );
+  }
+
+  /// Append content at the end (used by AI)
+  void appendContent(String content) {
+    if (_controller == null) return;
+    final length = _controller!.document.length;
+    _controller!.document.insert(length - 1, '\n\n$content');
   }
 
   void _scheduleAutoSave() {
