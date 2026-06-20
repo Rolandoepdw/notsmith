@@ -11,10 +11,4 @@
       <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
     </application>
   </compatibility>
-  <!-- File association for .nsmith files -->
-  <fileAssociation xmlns="urn:schemas-microsoft-com:asm.v3">
-    <fileExtension name=".nsmith" progId="Notsmith.Note" contentType="application/x-nsmith">
-      <verb id="open" command="Open with Notsmith" targetFile="runner.exe" argument="&quot;%1&quot;"/>
-    </fileExtension>
-  </fileAssociation>
 </assembly>
