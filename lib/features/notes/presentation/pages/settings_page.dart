@@ -236,7 +236,6 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
   }
 
   void _showAiSettingsDialog(BuildContext context, AiProvider currentProvider, List<AiModel> models) {
-    // Use local state for the dialog so changes don't apply until saved
     final apiKeyCtrl = TextEditingController(text: _apiKeyController.text);
     String providerName = _selectedProvider;
     String modelId = _selectedModel;
@@ -254,53 +253,53 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
           return AlertDialog(
             backgroundColor: const Color(0xFF1A1A1A),
             title: const Text('AI Assistant', style: TextStyle(color: Color(0xFFF5F5F5))),
-            content: SizedBox(
-              width: 400,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400, minWidth: 280),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Provider selector
                     const Text('Provider', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
                     const SizedBox(height: 4),
-                    DropdownButtonFormField<String>(
-                      value: providerName,
-                      dropdownColor: const Color(0xFF0D0D0D),
-                      style: const TextStyle(color: Color(0xFFF5F5F5)),
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
-                        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
-                        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      ),
-                      items: AiProviders.all.map((p) {
-                        final isImplemented = p.name == 'DeepSeek';
-                        return DropdownMenuItem(
-                          value: p.name,
-                          child: Row(
-                            children: [
-                              Text(p.name, style: TextStyle(color: isImplemented ? const Color(0xFFF5F5F5) : const Color(0xFF666666))),
-                              if (!isImplemented) ...[
-                                const SizedBox(width: 8),
-                                Text('(coming soon)', style: TextStyle(color: Color(0xFF666666), fontSize: 11)),
+                    SizedBox(
+                      height: 48,
+                      child: DropdownButtonFormField<String>(
+                        value: providerName,
+                        dropdownColor: const Color(0xFF0D0D0D),
+                        style: const TextStyle(color: Color(0xFFF5F5F5)),
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                          focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        items: AiProviders.all.map((p) {
+                          final isImplemented = p.name == 'DeepSeek';
+                          return DropdownMenuItem(
+                            value: p.name,
+                            child: Row(
+                              children: [
+                                Text(p.name, style: TextStyle(color: isImplemented ? const Color(0xFFF5F5F5) : const Color(0xFF666666))),
+                                if (!isImplemented) ...[
+                                  const SizedBox(width: 8),
+                                  Text('(coming soon)', style: TextStyle(color: Color(0xFF666666), fontSize: 11)),
+                                ],
                               ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val == null) return;
-                        setDialogState(() {
-                          providerName = val;
-                          final newProvider = AiProviders.getByName(val);
-                          modelId = newProvider.models.first.id;
-                        });
-                      },
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val == null) return;
+                          setDialogState(() {
+                            providerName = val;
+                            final newProvider = AiProviders.getByName(val);
+                            modelId = newProvider.models.first.id;
+                          });
+                        },
+                      ),
                     ),
                     const SizedBox(height: 12),
-
-                    // API Key
                     const Text('API Key', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
                     const SizedBox(height: 4),
                     TextField(
@@ -312,63 +311,56 @@ class _AiSettingsTileState extends State<_AiSettingsTile> {
                         enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
                         focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            apiKeyCtrl.text.isNotEmpty ? Icons.visibility_off : Icons.visibility,
-                            color: const Color(0xFF9E9E9E),
-                            size: 18,
-                          ),
-                          onPressed: () => setDialogState(() {}),
-                        ),
                       ),
                       style: const TextStyle(color: Color(0xFFF5F5F5)),
                       obscureText: true,
                     ),
                     const SizedBox(height: 12),
-
-                    // Model selector
                     const Text('Model', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
                     const SizedBox(height: 4),
-                    DropdownButtonFormField<String>(
-                      value: modelId,
-                      dropdownColor: const Color(0xFF0D0D0D),
-                      style: const TextStyle(color: Color(0xFFF5F5F5)),
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
-                        enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
-                        focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      ),
-                      items: providerModels.map((m) {
-                        return DropdownMenuItem(
-                          value: m.id,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  m.displayName,
-                                  style: const TextStyle(color: Color(0xFFF5F5F5)),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              if (m.isFree) ...[
-                                const SizedBox(width: 4),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(4),
+                    SizedBox(
+                      height: 48,
+                      child: DropdownButtonFormField<String>(
+                        value: modelId,
+                        dropdownColor: const Color(0xFF0D0D0D),
+                        style: const TextStyle(color: Color(0xFFF5F5F5)),
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+                          focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        items: providerModels.map((m) {
+                          return DropdownMenuItem(
+                            value: m.id,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    m.displayName,
+                                    style: const TextStyle(color: Color(0xFFF5F5F5)),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  child: const Text('FREE', style: TextStyle(color: Color(0xFF4CAF50), fontSize: 9, fontWeight: FontWeight.w700)),
                                 ),
+                                if (m.isFree) ...[
+                                  const SizedBox(width: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF4CAF50).withValues(alpha: 0.2),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: const Text('FREE', style: TextStyle(color: Color(0xFF4CAF50), fontSize: 9, fontWeight: FontWeight.w700)),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) setDialogState(() => modelId = val);
-                      },
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) setDialogState(() => modelId = val);
+                        },
+                      ),
                     ),
                     if (_testResult != null) ...[
                       const SizedBox(height: 8),
