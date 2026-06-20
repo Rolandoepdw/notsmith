@@ -2,6 +2,8 @@ import 'package:injectable/injectable.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
+import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart';
+import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 @module
@@ -12,6 +14,9 @@ abstract class EditorModule {
     converter.init();
     return converter;
   }
+
+  @singleton
+  AiService get aiService => AiService.instance;
 
   @injectable
   EditorCubit editorCubit(
@@ -26,4 +31,7 @@ abstract class EditorModule {
         converter: converter,
         autoSavePrefs: autoSavePrefs,
       );
+
+  @injectable
+  AiCubit aiCubit(AiService aiService) => AiCubit(aiService: aiService);
 }
