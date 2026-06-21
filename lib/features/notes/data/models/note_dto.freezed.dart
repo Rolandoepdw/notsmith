@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NoteDto {
 
- String get id; String get title; String get contentMd; String? get coverImageSrc; DateTime get createdAt; DateTime get updatedAt;
+ String get id; String get title; String get contentMd; String? get coverImageSrc; String? get assetsJson; String? get questionsJson; String? get mermaidChartsJson; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of NoteDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $NoteDtoCopyWith<NoteDto> get copyWith => _$NoteDtoCopyWithImpl<NoteDto>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoteDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImageSrc, coverImageSrc) || other.coverImageSrc == coverImageSrc)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NoteDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImageSrc, coverImageSrc) || other.coverImageSrc == coverImageSrc)&&(identical(other.assetsJson, assetsJson) || other.assetsJson == assetsJson)&&(identical(other.questionsJson, questionsJson) || other.questionsJson == questionsJson)&&(identical(other.mermaidChartsJson, mermaidChartsJson) || other.mermaidChartsJson == mermaidChartsJson)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,contentMd,coverImageSrc,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,title,contentMd,coverImageSrc,assetsJson,questionsJson,mermaidChartsJson,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'NoteDto(id: $id, title: $title, contentMd: $contentMd, coverImageSrc: $coverImageSrc, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'NoteDto(id: $id, title: $title, contentMd: $contentMd, coverImageSrc: $coverImageSrc, assetsJson: $assetsJson, questionsJson: $questionsJson, mermaidChartsJson: $mermaidChartsJson, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $NoteDtoCopyWith<$Res>  {
   factory $NoteDtoCopyWith(NoteDto value, $Res Function(NoteDto) _then) = _$NoteDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String contentMd, String? coverImageSrc, DateTime createdAt, DateTime updatedAt
+ String id, String title, String contentMd, String? coverImageSrc, String? assetsJson, String? questionsJson, String? mermaidChartsJson, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -65,12 +65,15 @@ class _$NoteDtoCopyWithImpl<$Res>
 
 /// Create a copy of NoteDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? contentMd = null,Object? coverImageSrc = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? contentMd = null,Object? coverImageSrc = freezed,Object? assetsJson = freezed,Object? questionsJson = freezed,Object? mermaidChartsJson = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,contentMd: null == contentMd ? _self.contentMd : contentMd // ignore: cast_nullable_to_non_nullable
 as String,coverImageSrc: freezed == coverImageSrc ? _self.coverImageSrc : coverImageSrc // ignore: cast_nullable_to_non_nullable
+as String?,assetsJson: freezed == assetsJson ? _self.assetsJson : assetsJson // ignore: cast_nullable_to_non_nullable
+as String?,questionsJson: freezed == questionsJson ? _self.questionsJson : questionsJson // ignore: cast_nullable_to_non_nullable
+as String?,mermaidChartsJson: freezed == mermaidChartsJson ? _self.mermaidChartsJson : mermaidChartsJson // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -158,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String contentMd,  String? coverImageSrc,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String contentMd,  String? coverImageSrc,  String? assetsJson,  String? questionsJson,  String? mermaidChartsJson,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NoteDto() when $default != null:
-return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.assetsJson,_that.questionsJson,_that.mermaidChartsJson,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -179,10 +182,10 @@ return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String contentMd,  String? coverImageSrc,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String contentMd,  String? coverImageSrc,  String? assetsJson,  String? questionsJson,  String? mermaidChartsJson,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _NoteDto():
-return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.assetsJson,_that.questionsJson,_that.mermaidChartsJson,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +202,10 @@ return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String contentMd,  String? coverImageSrc,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String contentMd,  String? coverImageSrc,  String? assetsJson,  String? questionsJson,  String? mermaidChartsJson,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _NoteDto() when $default != null:
-return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.assetsJson,_that.questionsJson,_that.mermaidChartsJson,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -214,13 +217,16 @@ return $default(_that.id,_that.title,_that.contentMd,_that.coverImageSrc,_that.c
 @JsonSerializable()
 
 class _NoteDto implements NoteDto {
-  const _NoteDto({required this.id, required this.title, required this.contentMd, this.coverImageSrc, required this.createdAt, required this.updatedAt});
+  const _NoteDto({required this.id, required this.title, required this.contentMd, this.coverImageSrc, this.assetsJson, this.questionsJson, this.mermaidChartsJson, required this.createdAt, required this.updatedAt});
   factory _NoteDto.fromJson(Map<String, dynamic> json) => _$NoteDtoFromJson(json);
 
 @override final  String id;
 @override final  String title;
 @override final  String contentMd;
 @override final  String? coverImageSrc;
+@override final  String? assetsJson;
+@override final  String? questionsJson;
+@override final  String? mermaidChartsJson;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 
@@ -237,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoteDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImageSrc, coverImageSrc) || other.coverImageSrc == coverImageSrc)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _NoteDto&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.contentMd, contentMd) || other.contentMd == contentMd)&&(identical(other.coverImageSrc, coverImageSrc) || other.coverImageSrc == coverImageSrc)&&(identical(other.assetsJson, assetsJson) || other.assetsJson == assetsJson)&&(identical(other.questionsJson, questionsJson) || other.questionsJson == questionsJson)&&(identical(other.mermaidChartsJson, mermaidChartsJson) || other.mermaidChartsJson == mermaidChartsJson)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,contentMd,coverImageSrc,createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,title,contentMd,coverImageSrc,assetsJson,questionsJson,mermaidChartsJson,createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'NoteDto(id: $id, title: $title, contentMd: $contentMd, coverImageSrc: $coverImageSrc, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'NoteDto(id: $id, title: $title, contentMd: $contentMd, coverImageSrc: $coverImageSrc, assetsJson: $assetsJson, questionsJson: $questionsJson, mermaidChartsJson: $mermaidChartsJson, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -257,7 +263,7 @@ abstract mixin class _$NoteDtoCopyWith<$Res> implements $NoteDtoCopyWith<$Res> {
   factory _$NoteDtoCopyWith(_NoteDto value, $Res Function(_NoteDto) _then) = __$NoteDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String contentMd, String? coverImageSrc, DateTime createdAt, DateTime updatedAt
+ String id, String title, String contentMd, String? coverImageSrc, String? assetsJson, String? questionsJson, String? mermaidChartsJson, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -274,12 +280,15 @@ class __$NoteDtoCopyWithImpl<$Res>
 
 /// Create a copy of NoteDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? contentMd = null,Object? coverImageSrc = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? contentMd = null,Object? coverImageSrc = freezed,Object? assetsJson = freezed,Object? questionsJson = freezed,Object? mermaidChartsJson = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_NoteDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,contentMd: null == contentMd ? _self.contentMd : contentMd // ignore: cast_nullable_to_non_nullable
 as String,coverImageSrc: freezed == coverImageSrc ? _self.coverImageSrc : coverImageSrc // ignore: cast_nullable_to_non_nullable
+as String?,assetsJson: freezed == assetsJson ? _self.assetsJson : assetsJson // ignore: cast_nullable_to_non_nullable
+as String?,questionsJson: freezed == questionsJson ? _self.questionsJson : questionsJson // ignore: cast_nullable_to_non_nullable
+as String?,mermaidChartsJson: freezed == mermaidChartsJson ? _self.mermaidChartsJson : mermaidChartsJson // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

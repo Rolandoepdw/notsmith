@@ -36,6 +36,9 @@ class DatabaseHelper {
         title TEXT NOT NULL,
         contentMd TEXT NOT NULL,
         coverImageSrc TEXT,
+        assetsJson TEXT,
+        questionsJson TEXT,
+        mermaidChartsJson TEXT,
         createdAt INTEGER NOT NULL,
         updatedAt INTEGER NOT NULL
       )

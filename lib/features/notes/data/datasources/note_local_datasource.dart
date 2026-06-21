@@ -58,6 +58,9 @@ class NoteLocalDataSource {
                 'title': note.title,
                 'contentMd': note.contentMd,
                 'coverImageSrc': note.coverImageSrc,
+                'assetsJson': note.assetsJson,
+                'questionsJson': note.questionsJson,
+                'mermaidChartsJson': note.mermaidChartsJson,
                 'createdAt': note.createdAt.millisecondsSinceEpoch,
                 'updatedAt': note.updatedAt.millisecondsSinceEpoch
             }, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -70,6 +73,9 @@ class NoteLocalDataSource {
                 'title': note.title,
                 'contentMd': note.contentMd,
                 'coverImageSrc': note.coverImageSrc,
+                'assetsJson': note.assetsJson,
+                'questionsJson': note.questionsJson,
+                'mermaidChartsJson': note.mermaidChartsJson,
                 'createdAt': note.createdAt.millisecondsSinceEpoch,
                 'updatedAt': note.updatedAt.millisecondsSinceEpoch
             }, where: 'id = ?', whereArgs: [note.id]);
