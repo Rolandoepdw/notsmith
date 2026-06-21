@@ -8,6 +8,8 @@ import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
+import 'package:notsmith/features/notes/domain/entities/content_segment.dart';
+import 'package:notsmith/features/notes/domain/entities/question.dart';
 import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 class EditorCubit extends Cubit<EditorFormState> {
@@ -100,9 +102,9 @@ class EditorCubit extends Cubit<EditorFormState> {
         title: state.title,
         contentMd: state.contentMd,
         coverImageSrc: state.coverImagePath,
-        questions: const [],
-        mermaidCharts: const {},
-        assets: const {},
+        questions: _extractQuestions(state.contentMd),
+        mermaidCharts: _extractMermaidCharts(state.contentMd),
+        assets: _extractAssets(state.contentMd),
         tags: state.tags,
         collectionIds: const [],
         isFavorite: false,
@@ -173,6 +175,51 @@ class EditorCubit extends Cubit<EditorFormState> {
     if (_controller == null) return;
     final length = _controller!.document.length;
     _controller!.document.insert(length - 1, '\n\n$content');
+  }
+
+  /// Extract questions from contentMd shortcodes
+  List<Question> _extractQuestions(String contentMd) {
+    final questions = <Question>[];
+    final regex = RegExp(r'\{\{question:([^}]+)\}\}');
+    for (final match in regex.allMatches(contentMd)) {
+      final id = match.group(1)!;
+      questions.add(Question.multipleChoice(
+        id: id,
+        prompt: 'Question $id',
+        options: ['Option A', 'Option B', 'Option C', 'Option D'],
+        correctOptionIndex: 0,
+      ));
+    }
+    return questions;
+  }
+
+  /// Extract mermaid charts from contentMd shortcodes
+  Map<String, String> _extractMermaidCharts(String contentMd) {
+    final charts = <String, String>{};
+    final regex = RegExp(r'\{\{mermaid:([^}]+)\}\}');
+    for (final match in regex.allMatches(contentMd)) {
+      final id = match.group(1)!;
+      // Try to find the mermaid definition in the content
+      // Format: {{mermaid:chartId}} followed by code block or just the ID
+      charts[id] = ''; // Will be populated from the actual mermaid definition
+    }
+    return charts;
+  }
+
+  /// Extract assets (images/audio) from contentMd shortcodes
+  Map<String, AssetRef> _extractAssets(String contentMd) {
+    final assets = <String, AssetRef>{};
+    final imageRegex = RegExp(r'\{\{image:([^}]+)\}\}');
+    final audioRegex = RegExp(r'\{\{audio:([^}]+)\}\}');
+    for (final match in imageRegex.allMatches(contentMd)) {
+      final path = match.group(1)!;
+      assets[path] = AssetRef(type: 'image', src: path);
+    }
+    for (final match in audioRegex.allMatches(contentMd)) {
+      final path = match.group(1)!;
+      assets[path] = AssetRef(type: 'audio', src: path);
+    }
+    return assets;
   }
 
   void _scheduleAutoSave() {

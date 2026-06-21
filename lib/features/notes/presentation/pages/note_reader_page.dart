@@ -92,7 +92,12 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
               Text(state.note!.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
               const SizedBox(height: 24),
               ...segments.map((segment) => segment.when(
-                text: (markdown) => MarkdownWidget(data: markdown, shrinkWrap: true, physics: const NeverScrollableScrollPhysics()),
+                text: (markdown) => MarkdownWidget(
+                  data: markdown,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  config: MarkdownConfig.darkConfig,
+                ),
                 question: (questionId) {
                   final question = state.note!.questions.firstWhere(
                     (q) => q.when(

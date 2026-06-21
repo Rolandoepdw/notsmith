@@ -2,7 +2,7 @@ import 'package:notsmith/features/notes/domain/entities/content_segment.dart';
 
 class ShortcodeParser {
   static final RegExp _regex = RegExp(
-    r'\{\{(question|mermaid|image|audio):(\w+)\}\}',
+    r'\{\{(question|mermaid|image|audio):([^}]+)\}\}',
   );
 
   static List<ContentSegment> parse(String contentMd) {
