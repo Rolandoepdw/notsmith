@@ -81,7 +81,10 @@ class EditorCubit extends Cubit<EditorFormState> {
     _controller?.removeListener(_onContentChanged);
     _controller = QuillController.basic();
     _controller!.addListener(_onContentChanged);
-    emit(const EditorFormState(status: EditorStatus.editing));
+    emit(EditorFormState(
+      status: EditorStatus.editing,
+      noteId: const Uuid().v4(),
+    ));
   }
 
   void updateTitle(String title) {
@@ -95,6 +98,8 @@ class EditorCubit extends Cubit<EditorFormState> {
 
   Future<void> save() async {
     if (state.title.isEmpty) return;
+    print('[EditorCubit] save: contentMd=${state.contentMd}');
+    print('[EditorCubit] save: assets extracted=${_extractAssets(state.contentMd).length}');
     emit(state.copyWith(status: EditorStatus.saving));
     try {
       final note = Note(
@@ -209,14 +214,18 @@ class EditorCubit extends Cubit<EditorFormState> {
   /// Extract assets (images/audio) from contentMd shortcodes
   Map<String, AssetRef> _extractAssets(String contentMd) {
     final assets = <String, AssetRef>{};
+    // Remove backslash escapes from Quill (e.g. \{\{ -> {{)
+    final cleanMd = contentMd.replaceAll('\\{', '{').replaceAll('\\}', '}');
     final imageRegex = RegExp(r'\{\{image:([^}]+)\}\}');
     final audioRegex = RegExp(r'\{\{audio:([^}]+)\}\}');
-    for (final match in imageRegex.allMatches(contentMd)) {
-      final path = match.group(1)!;
+    for (final match in imageRegex.allMatches(cleanMd)) {
+      final path = match.group(1)!.replaceAll('\\', '');
+      print('[extractAssets] found image: $path');
       assets[path] = AssetRef(type: 'image', src: path);
     }
-    for (final match in audioRegex.allMatches(contentMd)) {
-      final path = match.group(1)!;
+    for (final match in audioRegex.allMatches(cleanMd)) {
+      final path = match.group(1)!.replaceAll('\\', '');
+      print('[extractAssets] found audio: $path');
       assets[path] = AssetRef(type: 'audio', src: path);
     }
     return assets;

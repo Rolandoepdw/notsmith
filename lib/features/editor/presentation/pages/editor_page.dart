@@ -246,7 +246,9 @@ class _EditorPageState extends State<EditorPage> {
 
         final uniqueName = '${DateTime.now().millisecondsSinceEpoch}$ext';
         final destPath = p.join(assetsDir.path, uniqueName);
+        print('[Editor] Saving image to: $destPath');
         await File(sourcePath).copy(destPath);
+        print('[Editor] Image saved: ${File(destPath).existsSync()}');
 
         // Insert shortcode at cursor position
         final relativePath = 'assets/images/$uniqueName';

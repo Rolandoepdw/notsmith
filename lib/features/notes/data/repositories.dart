@@ -51,6 +51,7 @@ class NoteRepositoryImpl implements NoteRepository {
     var note = dto.toEntity();
     // Load assets from assets table
     final assetDtos = await _assetDs.getByNoteId(id);
+    print('[Repo] getById $id: loaded ${assetDtos.length} assets');
     if (assetDtos.isNotEmpty) {
       final assets = <String, AssetRef>{};
       for (final a in assetDtos) {
@@ -93,6 +94,7 @@ class NoteRepositoryImpl implements NoteRepository {
 
   @override
   Future<void> save(Note note) async {
+    print('[Repo] save note ${note.id}, assets=${note.assets.length}, contentMd=${note.contentMd.substring(0, note.contentMd.length.clamp(0, 100))}');
     final dto = NoteDto(
       id: note.id,
       title: note.title,
@@ -106,6 +108,7 @@ class NoteRepositoryImpl implements NoteRepository {
     await _assetDs.deleteByNoteId(note.id);
     for (final entry in note.assets.entries) {
       final asset = entry.value;
+      print('[Repo] saving asset: id=${entry.key}, type=${asset.type}, src=${asset.src}');
       await _assetDs.insert(AssetDto(
         id: entry.key,
         noteId: note.id,

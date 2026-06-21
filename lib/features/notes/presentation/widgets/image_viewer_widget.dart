@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 
 class ImageViewerWidget extends StatelessWidget {
   final String assetId;
   final String src;
   final String? alt;
   final String? caption;
+  final String? noteId;
 
   const ImageViewerWidget({
     super.key,
@@ -14,13 +16,11 @@ class ImageViewerWidget extends StatelessWidget {
     required this.src,
     this.alt,
     this.caption,
+    this.noteId,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Resolve relative path to absolute
-    final Future<String> absolutePath = _resolvePath(src);
-
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
@@ -32,23 +32,7 @@ class ImageViewerWidget extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-            child: FutureBuilder<String>(
-              future: absolutePath,
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return Container(height: 150, color: const Color(0xFF1A1A1A),
-                    child: const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A))));
-                }
-                final file = File(snapshot.data!);
-                if (!file.existsSync()) {
-                  return Container(height: 150, color: const Color(0xFF1A1A1A),
-                    child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48)));
-                }
-                return Image.file(file, width: double.infinity, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(height: 150, color: const Color(0xFF1A1A1A),
-                    child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48))));
-              },
-            ),
+            child: _buildImage(),
           ),
           if (caption != null)
             Padding(
@@ -60,21 +44,62 @@ class ImageViewerWidget extends StatelessWidget {
     );
   }
 
-  Future<String> _resolvePath(String src) async {
-    if (src.startsWith('/')) return src; // Already absolute
-    // Relative path like "assets/images/xxx.png"
-    // Need to find the note directory
-    final appDir = await getApplicationDocumentsDirectory();
-    // Try to find the file in notes directory
-    final notesDir = Directory('${appDir.path}/notes');
-    if (await notesDir.exists()) {
-      // Search for the file in all note directories
-      final entities = await notesDir.list(recursive: true).toList();
-      for (final entity in entities) {
-        if (entity.path.endsWith(src)) return entity.path;
+  Widget _buildImage() {
+    if (src.startsWith('/')) {
+      return _imageFromFile(File(src));
+    }
+    return FutureBuilder<String>(
+      future: _resolvePath(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Container(height: 150, color: const Color(0xFF1A1A1A),
+            child: const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A))));
+        }
+        return _imageFromFile(File(snapshot.data!));
+      },
+    );
+  }
+
+  Widget _imageFromFile(File file) {
+    if (!file.existsSync()) {
+      return Container(height: 150, color: const Color(0xFF1A1A1A),
+        child: const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.broken_image, color: Color(0xFF616161), size: 48),
+          SizedBox(height: 8),
+          Text('Image not found', style: TextStyle(color: Color(0xFF616161), fontSize: 12)),
+        ])));
+    }
+    return Image.file(file, width: double.infinity, fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(height: 150, color: const Color(0xFF1A1A1A),
+        child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48))));
+  }
+
+  Future<String> _resolvePath() async {
+    print('[ImageViewer] resolving: src=$src, noteId=$noteId');
+    // If noteId is provided, construct the exact path
+    if (noteId != null && noteId!.isNotEmpty) {
+      final appDir = await getApplicationDocumentsDirectory();
+      final filename = p.basename(src);
+      print('[ImageViewer] filename=$filename');
+      final possiblePaths = [
+        p.join(appDir.path, 'notes', noteId!, 'assets', 'images', filename),
+        p.join(appDir.path, 'notes', noteId!, 'assets', 'audio', filename),
+      ];
+      for (final path in possiblePaths) {
+        print('[ImageViewer] checking: $path, exists=${File(path).existsSync()}');
+        if (File(path).existsSync()) return path;
       }
     }
-    // Fallback: try app documents directory
-    return '${appDir.path}/$src';
+    // Fallback: search recursively
+    final appDir = await getApplicationDocumentsDirectory();
+    final notesDir = Directory(p.join(appDir.path, 'notes'));
+    if (await notesDir.exists()) {
+      try {
+        await for (final entity in notesDir.list(recursive: true)) {
+          if (entity.path.endsWith(src)) return entity.path;
+        }
+      } catch (_) {}
+    }
+    return p.join(appDir.path, src);
   }
 }

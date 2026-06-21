@@ -18,7 +18,10 @@ class GetNoteByIdUseCase {
 class SaveNoteUseCase {
   final NoteRepository _repo;
   SaveNoteUseCase(this._repo);
-  Future<void> call(Note note) => _repo.save(note);
+  Future<void> call(Note note) async {
+    print('[SaveNoteUseCase] calling repo.save with ${note.assets.length} assets');
+    await _repo.save(note);
+  }
 }
 
 class DeleteNoteUseCase {

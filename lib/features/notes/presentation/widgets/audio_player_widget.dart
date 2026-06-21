@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class AudioPlayerWidget extends StatefulWidget {
   final String assetId;
   final String src;
+  final String? noteId;
 
   const AudioPlayerWidget({
     super.key,
     required this.assetId,
     required this.src,
+    this.noteId,
   });
 
   @override

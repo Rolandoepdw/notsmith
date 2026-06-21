@@ -81,6 +81,16 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
     }
 
     final segments = ShortcodeParser.parse(state.note!.contentMd);
+    print('[Reader] segments: ${segments.length}');
+    for (final s in segments) {
+      s.when(
+        text: (md) => print('[Reader] text segment: ${md.substring(0, md.length.clamp(0, 50))}'),
+        question: (id) => print('[Reader] question segment: $id'),
+        mermaid: (id) => print('[Reader] mermaid segment: $id'),
+        image: (id) => print('[Reader] image segment: $id'),
+        audio: (id) => print('[Reader] audio segment: $id'),
+      );
+    }
 
     return Stack(
       children: [
@@ -112,12 +122,23 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
                 image: (assetId) {
                   final asset = state.note!.assets[assetId];
                   if (asset == null) return const SizedBox.shrink();
-                  return ImageViewerWidget(assetId: assetId, src: asset.src, alt: asset.alt, caption: asset.caption);
+                  print('[Reader] rendering image: assetId=$assetId, noteId=${state.note!.id}');
+                  return ImageViewerWidget(
+                    assetId: assetId,
+                    src: asset.src,
+                    alt: asset.alt,
+                    caption: asset.caption,
+                    noteId: state.note!.id,
+                  );
                 },
                 audio: (assetId) {
                   final asset = state.note!.assets[assetId];
                   if (asset == null) return const SizedBox.shrink();
-                  return AudioPlayerWidget(assetId: assetId, src: asset.src);
+                  return AudioPlayerWidget(
+                    assetId: assetId,
+                    src: asset.src,
+                    noteId: state.note!.id,
+                  );
                 },
               )),
               const SizedBox(height: 80),
