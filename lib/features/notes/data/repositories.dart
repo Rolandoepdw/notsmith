@@ -1,12 +1,16 @@
 import 'package:notsmith/features/notes/data/datasources/note_local_datasource.dart';
 import 'package:notsmith/features/notes/data/datasources/notes_local_datasource.dart';
 import 'package:notsmith/features/notes/data/datasources/question_local_datasource.dart';
+import 'package:notsmith/features/notes/data/models/asset_dto.dart';
 import 'package:notsmith/features/notes/data/models/collection_dto.dart';
+import 'package:notsmith/features/notes/data/models/mermaid_chart_dto.dart';
 import 'package:notsmith/features/notes/data/models/note_dto.dart';
 import 'package:notsmith/features/notes/data/models/progress_dto.dart';
+import 'package:notsmith/features/notes/data/models/question_dto.dart';
 import 'package:notsmith/features/notes/domain/entities/collection.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
 import 'package:notsmith/features/notes/domain/entities/progress.dart';
+import 'package:notsmith/features/notes/domain/entities/question.dart';
 import 'package:notsmith/features/notes/domain/repositories.dart';
 
 class NoteRepositoryImpl implements NoteRepository {
@@ -44,7 +48,29 @@ class NoteRepositoryImpl implements NoteRepository {
   Future<Note?> getById(String id) async {
     final dto = await _noteDs.getById(id);
     if (dto == null) return null;
-    return dto.toEntity();
+    var note = dto.toEntity();
+    // Load assets from assets table
+    final assetDtos = await _assetDs.getByNoteId(id);
+    if (assetDtos.isNotEmpty) {
+      final assets = <String, AssetRef>{};
+      for (final a in assetDtos) {
+        assets[a.id] = AssetRef(type: a.type, src: a.src, alt: a.alt, caption: a.caption);
+      }
+      note = note.copyWith(assets: assets);
+    }
+    // Load questions from questions table
+    final questionDtos = await _questionDs.getByNoteId(id);
+    if (questionDtos.isNotEmpty) {
+      note = note.copyWith(questions: questionDtos.map((d) => d.toEntity()).toList());
+    }
+    // Load mermaid charts from mermaid_charts table
+    final mermaidDtos = await _mermaidDs.getByNoteId(id);
+    if (mermaidDtos.isNotEmpty) {
+      final charts = <String, String>{};
+      for (final m in mermaidDtos) { charts[m.id] = m.definition; }
+      note = note.copyWith(mermaidCharts: charts);
+    }
+    return note;
   }
 
   @override
@@ -76,6 +102,48 @@ class NoteRepositoryImpl implements NoteRepository {
       updatedAt: DateTime.now(),
     );
     await _noteDs.insert(dto);
+    // Save assets
+    await _assetDs.deleteByNoteId(note.id);
+    for (final entry in note.assets.entries) {
+      final asset = entry.value;
+      await _assetDs.insert(AssetDto(
+        id: entry.key,
+        noteId: note.id,
+        type: asset.type,
+        src: asset.src,
+        alt: asset.alt,
+        caption: asset.caption,
+      ));
+    }
+    // Save questions
+    await _questionDs.deleteByNoteId(note.id);
+    for (final q in note.questions) {
+      q.when(
+        multipleChoice: (id, prompt, options, correctIdx, expCorrect, expIncorrect) {
+          _questionDs.insert(QuestionDto(
+            id: id, noteId: note.id, type: 'multipleChoice',
+            prompt: prompt, options: options.join('|'), correctAnswer: correctIdx.toString(),
+            explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
+          ));
+        },
+        trueFalse: (id, prompt, correctAnswer, expCorrect, expIncorrect) {
+          _questionDs.insert(QuestionDto(
+            id: id, noteId: note.id, type: 'trueFalse',
+            prompt: prompt, correctAnswer: correctAnswer.toString(),
+            explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
+          ));
+        },
+      );
+    }
+    // Save mermaid charts
+    await _mermaidDs.deleteByNoteId(note.id);
+    for (final entry in note.mermaidCharts.entries) {
+      await _mermaidDs.insert(MermaidChartDto(
+        id: entry.key,
+        noteId: note.id,
+        definition: entry.value,
+      ));
+    }
   }
 
   @override
