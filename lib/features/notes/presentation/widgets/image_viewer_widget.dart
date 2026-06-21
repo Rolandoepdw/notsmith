@@ -69,9 +69,12 @@ class ImageViewerWidget extends StatelessWidget {
           Text('Image not found', style: TextStyle(color: Color(0xFF616161), fontSize: 12)),
         ])));
     }
-    return Image.file(file, width: double.infinity, fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(height: 150, color: const Color(0xFF1A1A1A),
-        child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48))));
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 300),
+      child: Image.file(file, width: double.infinity, fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => Container(height: 150, color: const Color(0xFF1A1A1A),
+          child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48)))),
+    );
   }
 
   Future<String> _resolvePath() async {

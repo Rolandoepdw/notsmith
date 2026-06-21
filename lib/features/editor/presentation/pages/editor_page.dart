@@ -269,6 +269,7 @@ class _EditorPageState extends State<EditorPage> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => AudioRecorderModal(
+        noteId: _cubit.state.noteId,
         onAudioSaved: (path) {
           // Insert audio shortcode at cursor position
           final fileName = p.basename(path);

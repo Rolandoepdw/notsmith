@@ -8,8 +8,9 @@ import 'package:notsmith/core/services/permissions_service.dart';
 
 class AudioRecorderModal extends StatefulWidget {
   final Function(String filePath) onAudioSaved;
+  final String? noteId;
 
-  const AudioRecorderModal({super.key, required this.onAudioSaved});
+  const AudioRecorderModal({super.key, required this.onAudioSaved, this.noteId});
 
   @override
   State<AudioRecorderModal> createState() => _AudioRecorderModalState();
@@ -134,7 +135,12 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
         if (await _recorder.hasPermission()) {
           final dir = await getApplicationDocumentsDirectory();
           final timestamp = DateTime.now().millisecondsSinceEpoch;
-          _recordingPath = p.join(dir.path, 'audio', 'recording_$timestamp.m4a');
+          // Save in note-specific directory if noteId is provided
+          if (widget.noteId != null && widget.noteId!.isNotEmpty) {
+            _recordingPath = p.join(dir.path, 'notes', widget.noteId!, 'assets', 'audio', 'recording_$timestamp.m4a');
+          } else {
+            _recordingPath = p.join(dir.path, 'audio', 'recording_$timestamp.m4a');
+          }
 
           // Create directory if it doesn't exist
           await Directory(p.dirname(_recordingPath!)).create(recursive: true);
