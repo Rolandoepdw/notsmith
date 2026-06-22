@@ -40,7 +40,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       if (!widget.src.startsWith('/')) {
         filePath = await _resolvePath();
       }
-      
+
       final file = File(filePath);
       if (!file.existsSync()) {
         setState(() { _isLoading = false; _error = 'Audio not found'; });
@@ -49,7 +49,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
 
       await _player.setFilePath(filePath);
       _player.durationStream.listen((d) {
-        if (mounted) setState(() => _duration = d ?? Duration.zero);
+        if (mounted && d != null) setState(() => _duration = d);
       });
       _player.positionStream.listen((pos) {
         if (mounted) setState(() => _position = pos);
@@ -57,46 +57,38 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       _player.playerStateStream.listen((state) {
         if (mounted) setState(() => _isPlaying = state.playing);
       });
-      
+
       setState(() => _isLoading = false);
     } catch (e) {
       print('[AudioPlayer] error: $e');
-      setState(() { _isLoading = false; _error = 'Error loading audio'; });
+      if (mounted) setState(() { _isLoading = false; _error = 'Error loading audio'; });
     }
   }
 
   Future<String> _resolvePath() async {
     final filename = p.basename(widget.src);
-    
-    // If noteId provided, try exact paths
+
     if (widget.noteId != null && widget.noteId!.isNotEmpty) {
       final appDir = await getApplicationDocumentsDirectory();
       final paths = [
         p.join(appDir.path, 'notes', widget.noteId!, 'assets', 'audio', filename),
         p.join(appDir.path, 'notes', widget.noteId!, 'assets', 'images', filename),
-        p.join(appDir.path, 'notes', widget.noteId!, filename),
       ];
       for (final path in paths) {
-        print('[AudioPlayer] checking: $path, exists=${File(path).existsSync()}');
         if (File(path).existsSync()) return path;
       }
     }
-    
-    // Search recursively in notes directory
+
     final appDir = await getApplicationDocumentsDirectory();
     final notesDir = Directory(p.join(appDir.path, 'notes'));
     if (await notesDir.exists()) {
       try {
         await for (final entity in notesDir.list(recursive: true)) {
-          if (entity.path.endsWith(filename)) {
-            print('[AudioPlayer] found at: ${entity.path}');
-            return entity.path;
-          }
+          if (entity.path.endsWith(filename)) return entity.path;
         }
       } catch (_) {}
     }
-    
-    // Fallback
+
     return p.join(appDir.path, widget.src);
   }
 
