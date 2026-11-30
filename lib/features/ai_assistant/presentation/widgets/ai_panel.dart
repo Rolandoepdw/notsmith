@@ -57,26 +57,17 @@ class _AiPanelState extends State<AiPanel> {
           // Header
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: const Row(
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.smart_toy, color: Color(0xFFE8754A), size: 20),
-                    SizedBox(width: 8),
-                    Text(
-                      'Notsmith AI',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFF5F5F5),
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Color(0xFF9E9E9E)),
-                  onPressed: () => Navigator.pop(context),
+                Icon(Icons.smart_toy, color: Color(0xFFE8754A), size: 20),
+                SizedBox(width: 8),
+                Text(
+                  'Notsmith AI',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF5F5F5),
+                  ),
                 ),
               ],
             ),
@@ -139,7 +130,7 @@ class _AiPanelState extends State<AiPanel> {
                 ),
               ),
               style: const TextStyle(color: Color(0xFFF5F5F5)),
-              maxLines: 2,
+              maxLines: 1,
               textInputAction: TextInputAction.send,
               onSubmitted: (text) {
                 if (text.isNotEmpty) _sendQuickPrompt(text);
@@ -160,9 +151,12 @@ class _AiPanelState extends State<AiPanel> {
               builder: (context, state) {
                 return state.when(
                   idle: () => const Center(
-                    child: Text(
-                      'Write a prompt or use a quick action',
-                      style: TextStyle(color: Color(0xFF616161)),
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Write a prompt or use a quick action',
+                        style: TextStyle(color: Color(0xFF616161)),
+                      ),
                     ),
                   ),
                   loading: () => const Center(
