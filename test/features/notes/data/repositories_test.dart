@@ -1,44 +1,44 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:notsmith/core/database/database_helper.dart';
 import 'package:notsmith/features/notes/data/datasources/note_local_datasource.dart';
 import 'package:notsmith/features/notes/data/datasources/notes_local_datasource.dart';
 import 'package:notsmith/features/notes/data/datasources/question_local_datasource.dart';
 import 'package:notsmith/features/notes/data/repositories.dart';
 import 'package:notsmith/features/notes/data/models/note_dto.dart';
+import 'package:notsmith/features/notes/data/models/progress_dto.dart';
 import 'package:notsmith/features/notes/domain/entities/collection.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
 import 'package:notsmith/features/notes/domain/entities/progress.dart';
-
-class FakeQuestionLocalDataSource extends Fake implements QuestionLocalDataSource {}
-class FakeMermaidLocalDataSource extends Fake implements MermaidLocalDataSource {}
-class FakeAssetLocalDataSource extends Fake implements AssetLocalDataSource {}
-class FakeTagLocalDataSource extends Fake implements TagLocalDataSource {}
 
 void main() {
   group('NoteRepositoryImpl', () {
     late DatabaseHelper dbHelper;
     late NoteRepositoryImpl repo;
+    late FavoriteLocalDataSource favoriteDs;
 
     setUpAll(() async {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
+      // Each test file gets its own in-memory database, avoiding locks
+      // when the suite runs in parallel.
+      await DatabaseHelper.instance.close();
+      DatabaseHelper.overridePath = ':memory:';
     });
 
     setUp(() async {
       dbHelper = DatabaseHelper.instance;
       final noteDs = NoteLocalDataSource(dbHelper);
-      final favoriteDs = FavoriteLocalDataSource(dbHelper);
+      favoriteDs = FavoriteLocalDataSource(dbHelper);
       final progressDs = ProgressLocalDataSource(dbHelper);
       repo = NoteRepositoryImpl(
         noteDs: noteDs,
-        questionDs: FakeQuestionLocalDataSource(),
-        mermaidDs: FakeMermaidLocalDataSource(),
-        assetDs: FakeAssetLocalDataSource(),
+        questionDs: QuestionLocalDataSource(dbHelper),
+        mermaidDs: MermaidLocalDataSource(dbHelper),
+        assetDs: AssetLocalDataSource(dbHelper),
         progressDs: progressDs,
         favoriteDs: favoriteDs,
-        tagDs: FakeTagLocalDataSource(),
+        tagDs: TagLocalDataSource(dbHelper),
       );
       final db = await dbHelper.database;
       await db.delete('notes');
@@ -46,6 +46,7 @@ void main() {
       await db.delete('noteCollections');
       await db.delete('favorites');
       await db.delete('progress');
+      await db.delete('noteTags');
     });
 
     tearDown(() async {
@@ -71,6 +72,72 @@ void main() {
       expect(result.length, 1);
       expect(result.first.id, '1');
       expect(result.first.title, 'Test Note');
+    });
+
+    test('getAll returns favorites, tags and progress', () async {
+      final note = Note(
+        id: 'relations',
+        title: 'With relations',
+        contentMd: '',
+        tags: const ['flutter', 'tests'],
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      );
+      await repo.save(note);
+      await favoriteDs.add('relations');
+      await ProgressLocalDataSource(dbHelper).insert(ProgressDto(
+        noteId: 'relations',
+        questionsAnswered: 2,
+        totalQuestions: 4,
+        completed: false,
+      ));
+
+      final result = await repo.getById('relations');
+
+      expect(result, isNotNull);
+      expect(result!.isFavorite, isTrue);
+      expect(result.tags, containsAll(['flutter', 'tests']));
+      expect(result.progress?.questionsAnswered, 2);
+    });
+
+    test('saving an existing note keeps its favorite', () async {
+      final note = Note(
+        id: 'kept',
+        title: 'Original',
+        contentMd: '',
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      );
+      await repo.save(note);
+      await favoriteDs.add('kept');
+
+      await repo.save(note.copyWith(title: 'Renamed'));
+      final result = await repo.getById('kept');
+
+      expect(result!.isFavorite, isTrue);
+      expect(result.title, 'Renamed');
+    });
+
+    test('delete cascades to favorites and tags', () async {
+      final note = Note(
+        id: 'cascade',
+        title: 'To delete',
+        contentMd: '',
+        tags: const ['tag'],
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      );
+      await repo.save(note);
+      await favoriteDs.add('cascade');
+
+      await repo.delete('cascade');
+
+      final db = await dbHelper.database;
+      final favorites = await db.query('favorites', where: 'noteId = ?', whereArgs: ['cascade']);
+      final tags = await db.query('noteTags', where: 'noteId = ?', whereArgs: ['cascade']);
+      expect(favorites, isEmpty);
+      expect(tags, isEmpty);
+      expect(await repo.getById('cascade'), isNull);
     });
 
     test('getById returns null when not found', () async {
@@ -254,6 +321,15 @@ void main() {
     });
 
     test('save and getByNoteId returns progress', () async {
+      // progress.noteId references notes(id) with ON DELETE CASCADE.
+      final noteDs = NoteLocalDataSource(dbHelper);
+      await noteDs.insert(NoteDto(
+        id: 'note-1',
+        title: 'Progress note',
+        contentMd: '',
+        createdAt: DateTime(2024, 1, 1),
+        updatedAt: DateTime(2024, 1, 1),
+      ));
       final progress = Progress(
         noteId: 'note-1',
         questionsAnswered: 5,

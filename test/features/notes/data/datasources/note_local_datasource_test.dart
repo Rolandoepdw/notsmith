@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:notsmith/core/database/database_helper.dart';
 import 'package:notsmith/features/notes/data/datasources/note_local_datasource.dart';
 import 'package:notsmith/features/notes/data/models/note_dto.dart';
@@ -13,6 +12,10 @@ void main() {
     setUpAll(() async {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
+      // Isolate this test file from the others: a shared on-disk database
+      // causes "database is locked" when the suite runs in parallel.
+      await DatabaseHelper.instance.close();
+      DatabaseHelper.overridePath = ':memory:';
     });
 
     setUp(() async {

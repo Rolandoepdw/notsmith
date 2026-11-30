@@ -7,6 +7,8 @@ import 'package:notsmith/features/notes/presentation/cubit/library_cubit.dart';
 
 class MockGetNotesUseCase extends Mock implements GetNotesUseCase {}
 class MockGetCollectionsUseCase extends Mock implements GetCollectionsUseCase {}
+class MockDeleteNoteUseCase extends Mock implements DeleteNoteUseCase {}
+class MockToggleFavoriteUseCase extends Mock implements ToggleFavoriteUseCase {}
 class NoteFake extends Fake implements Note {}
 class CollectionFake extends Fake implements Collection {}
 
@@ -14,6 +16,8 @@ void main() {
   group('LibraryCubit', () {
     late MockGetNotesUseCase mockGetNotes;
     late MockGetCollectionsUseCase mockGetCollections;
+    late MockDeleteNoteUseCase mockDeleteNote;
+    late MockToggleFavoriteUseCase mockToggleFavorite;
     late LibraryCubit cubit;
 
     setUpAll(() {
@@ -24,9 +28,13 @@ void main() {
     setUp(() {
       mockGetNotes = MockGetNotesUseCase();
       mockGetCollections = MockGetCollectionsUseCase();
+      mockDeleteNote = MockDeleteNoteUseCase();
+      mockToggleFavorite = MockToggleFavoriteUseCase();
       cubit = LibraryCubit(
         getNotes: mockGetNotes,
         getCollections: mockGetCollections,
+        deleteNote: mockDeleteNote,
+        toggleFavorite: mockToggleFavorite,
       );
     });
 
@@ -38,6 +46,32 @@ void main() {
       expect(cubit.state.status, LibraryStatus.initial);
       expect(cubit.state.notes, isEmpty);
       expect(cubit.state.collections, isEmpty);
+    });
+
+    group('mutations', () {
+      test('toggleFavorite calls the use case and reloads', () async {
+        when(() => mockToggleFavorite('1')).thenAnswer((_) async {});
+        when(() => mockGetNotes()).thenAnswer((_) async => []);
+        when(() => mockGetCollections()).thenAnswer((_) async => []);
+
+        await cubit.toggleFavorite('1');
+
+        verify(() => mockToggleFavorite('1')).called(1);
+        verify(() => mockGetNotes()).called(1);
+        expect(cubit.state.status, LibraryStatus.success);
+      });
+
+      test('deleteNote calls the use case and reloads', () async {
+        when(() => mockDeleteNote('1')).thenAnswer((_) async {});
+        when(() => mockGetNotes()).thenAnswer((_) async => []);
+        when(() => mockGetCollections()).thenAnswer((_) async => []);
+
+        await cubit.deleteNote('1');
+
+        verify(() => mockDeleteNote('1')).called(1);
+        verify(() => mockGetNotes()).called(1);
+        expect(cubit.state.status, LibraryStatus.success);
+      });
     });
 
     group('load', () {

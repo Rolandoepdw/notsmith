@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class MockGetNoteByIdUseCase extends Mock implements GetNoteByIdUseCase {}
 class MockSaveNoteUseCase extends Mock implements SaveNoteUseCase {}
+class MockDeleteNoteUseCase extends Mock implements DeleteNoteUseCase {}
 class MockMarkdownConverter extends Mock implements MarkdownConverter {}
 
 class NoteFake extends Fake implements Note {}
@@ -19,6 +20,7 @@ void main() {
   group('EditorCubit', () {
     late MockGetNoteByIdUseCase mockGetNoteById;
     late MockSaveNoteUseCase mockSaveNote;
+    late MockDeleteNoteUseCase mockDeleteNote;
     late MockMarkdownConverter mockConverter;
     late AutoSavePreferences autoSavePrefs;
     late EditorCubit cubit;
@@ -35,6 +37,7 @@ void main() {
 
       mockGetNoteById = MockGetNoteByIdUseCase();
       mockSaveNote = MockSaveNoteUseCase();
+      mockDeleteNote = MockDeleteNoteUseCase();
       mockConverter = MockMarkdownConverter();
 
       when(() => mockConverter.markdownToDelta(any())).thenReturn(Delta());
@@ -43,6 +46,7 @@ void main() {
       cubit = EditorCubit(
         getNoteById: mockGetNoteById,
         saveNote: mockSaveNote,
+        deleteNote: mockDeleteNote,
         converter: mockConverter,
         autoSavePrefs: autoSavePrefs,
       );
@@ -137,6 +141,16 @@ void main() {
       final doc = cubit.controller.document;
       final text = doc.toPlainText();
       expect(text.contains('New AI content here'), true);
+    });
+
+    test('deleteNote deletes the current note', () async {
+      cubit.newNote();
+      final noteId = cubit.state.noteId!;
+      when(() => mockDeleteNote(noteId)).thenAnswer((_) async {});
+
+      await cubit.deleteNote();
+
+      verify(() => mockDeleteNote(noteId)).called(1);
     });
 
     test('appendContent adds text at the end', () {
