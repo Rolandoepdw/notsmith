@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:notsmith/core/di/injection.dart';
 import 'package:notsmith/core/providers/app_providers.dart';
@@ -34,12 +33,9 @@ void main(List<String> args) async {
 
   await configureDependencies();
 
-  // Configure AI service with saved API key
+  // Restore the AI provider, key and model saved from Settings.
   final prefs = await SharedPreferences.getInstance();
-  final aiApiKey = prefs.getString('ai_api_key');
-  if (aiApiKey != null && aiApiKey.isNotEmpty) {
-    AiService.instance.configure(apiKey: aiApiKey);
-  }
+  await AiService.instance.loadFromPrefs(prefs);
 
   runApp(const NotsmithApp());
 }
@@ -55,6 +51,7 @@ class NotsmithApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         routerConfig: AppRouter.router,
+        locale: const Locale('en'),
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
