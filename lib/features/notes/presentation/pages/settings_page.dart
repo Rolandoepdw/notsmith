@@ -63,8 +63,8 @@ class SettingsPage extends StatelessWidget {
               // Logout
               if (authState.maybeWhen(authenticated: (_) => true, orElse: () => false))
                 ListTile(
-                  leading: const Icon(Icons.logout, color: Color(0xFFFFB4AB)),
-                  title: const Text('Log Out', style: TextStyle(color: Color(0xFFFFB4AB))),
+                  leading: const Icon(Icons.logout, color: Color(0xFFE8754A)),
+                  title: const Text('Log Out', style: TextStyle(color: Color(0xFFE8754A))),
                   onTap: () => context.read<AuthCubit>().signOut(),
                 )
               else
@@ -129,17 +129,17 @@ class _AutoSaveSettingsTileState extends State<_AutoSaveSettingsTile> {
             setState(() => _enabled = value);
             _prefs.setEnabled(value);
           },
-          title: const Text('Auto-guardado', style: TextStyle(color: Color(0xFFF5F5F5))),
+          title: const Text('Auto-save', style: TextStyle(color: Color(0xFFF5F5F5))),
           subtitle: Text(
-            _enabled ? 'Cada $_interval segundos' : 'Desactivado',
+            _enabled ? 'Every $_interval seconds' : 'Disabled',
             style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12),
           ),
-          activeColor: const Color(0xFFE8754A),
+          activeThumbColor: const Color(0xFFE8754A),
         ),
         if (_enabled)
           ListTile(
-            title: const Text('Tiempo de auto-guardado', style: TextStyle(color: Color(0xFFF5F5F5))),
-            subtitle: Text('$_interval segundos', style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
+            title: const Text('Auto-save interval', style: TextStyle(color: Color(0xFFF5F5F5))),
+            subtitle: Text('$_interval seconds', style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
             trailing: DropdownButton<int>(
               value: _interval,
               dropdownColor: const Color(0xFF1A1A1A),

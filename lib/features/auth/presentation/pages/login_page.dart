@@ -24,7 +24,7 @@ class LoginPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo
-                  const Text('🔨', style: TextStyle(fontSize: 64)),
+                  const Icon(Icons.hardware, size: 64, color: Color(0xFFE8754A)),
                   const SizedBox(height: 16),
                   const Text(
                     'Notsmith',
@@ -37,7 +37,7 @@ class LoginPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Forja tus lecciones',
+                    'Forge your lessons',
                     style: TextStyle(fontSize: 16, color: Color(0xFF616161)),
                   ),
                   const SizedBox(height: 48),
@@ -59,7 +59,7 @@ class LoginPage extends StatelessWidget {
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Icon(Icons.login),
-                          label: Text(isLoading ? 'Conectando...' : 'Continuar con Google'),
+                          label: Text(isLoading ? 'Connecting...' : 'Continue with Google'),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFE8754A),
                             foregroundColor: const Color(0xFF0D0D0D),
@@ -73,7 +73,7 @@ class LoginPage extends StatelessWidget {
                   TextButton(
                     onPressed: () => context.go('/'),
                     child: const Text(
-                      'Usar sin cuenta',
+                      'Continue without an account',
                       style: TextStyle(color: Color(0xFF616161)),
                     ),
                   ),

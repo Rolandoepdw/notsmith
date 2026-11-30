@@ -92,7 +92,8 @@ ${widget.definition}
               children: [
                 Row(
                   children: [
-                    const Text('📊', style: TextStyle(fontSize: 16)),
+                    const Icon(Icons.account_tree_outlined,
+                        size: 16, color: Color(0xFFE8754A)),
                     const SizedBox(width: 8),
                     Text(
                       'Diagram',

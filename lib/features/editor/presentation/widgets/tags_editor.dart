@@ -64,7 +64,7 @@ class _TagsEditorState extends State<TagsEditor> {
             controller: _controller,
             decoration: const InputDecoration(
               labelText: 'Tags',
-              hintText: 'Escribe un tag y presiona Enter',
+              hintText: 'Type a tag and press Enter',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.tag, color: Color(0xFF9E9E9E)),
             ),
@@ -74,7 +74,7 @@ class _TagsEditorState extends State<TagsEditor> {
           const SizedBox(height: 12),
           // Current tags
           if (_tags.isNotEmpty) ...[
-            const Text('Tags actuales:', style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
+            const Text('Current tags:', style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -93,7 +93,7 @@ class _TagsEditorState extends State<TagsEditor> {
           // Suggested tags
           if (availableSuggestions.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text('Sugeridos del contenido:', style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
+            const Text('Suggested from content:', style: TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,

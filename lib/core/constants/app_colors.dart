@@ -18,8 +18,8 @@ abstract class AppColors {
   static const Color forgeEmpty = Color(0xFF616161);
 
   // Semantic
-  static const Color forgeSuccess = Color(0xFF41E185);
-  static const Color forgeError = Color(0xFFFFB4AB);
+  static const Color forgeSuccess = Color(0xFFE8754A);
+  static const Color forgeError = Color(0xFFFFB59B);
 
   // Outline
   static const Color forgeOutline = Color(0xFFA58B83);
@@ -38,11 +38,11 @@ abstract class AppColors {
   static const Color outline = Color(0xFFA58B83);
   static const Color outlineVariant = Color(0xFF57423B);
 
-  // Secondary
-  static const Color secondary = Color(0xFF41E185);
-  static const Color secondaryContainer = Color(0xFF06C46C);
+  // Secondary (neutral steel — keeps the palette monochromatic)
+  static const Color secondary = Color(0xFFC8C6C8);
+  static const Color secondaryContainer = Color(0xFF474649);
 
-  // Tertiary
-  static const Color tertiary = Color(0xFFFFB3AE);
-  static const Color tertiaryContainer = Color(0xFFFF605D);
+  // Tertiary (neutral steel)
+  static const Color tertiary = Color(0xFFC6C6CF);
+  static const Color tertiaryContainer = Color(0xFF95959E);
 }

@@ -55,7 +55,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Grabar Audio', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
+                      const Text('Record Audio', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
                       IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
                     ],
                   ),
@@ -69,7 +69,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: _isRecording ? const Color(0xFFFFB4AB) : const Color(0xFF252525),
+                            color: _isRecording ? const Color(0xFFE8754A) : const Color(0xFF252525),
                             shape: BoxShape.circle,
                           ),
                           child: IconButton(
@@ -80,7 +80,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                         const SizedBox(height: 16),
                         Text(_formatDuration(_duration), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5), fontFamily: 'JetBrainsMono')),
                         const SizedBox(height: 8),
-                        Text(_isRecording ? 'Grabando...' : (_hasRecording ? 'Grabación completada' : 'Toca para grabar'), style: const TextStyle(fontSize: 14, color: Color(0xFF9E9E9E))),
+                        Text(_isRecording ? 'Recording...' : (_hasRecording ? 'Recording complete' : 'Tap to record'), style: const TextStyle(fontSize: 14, color: Color(0xFF9E9E9E))),
                         if (_hasRecording) ...[
                           const SizedBox(height: 24),
                           Row(
@@ -104,11 +104,11 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+                      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
                       const SizedBox(width: 12),
                       ElevatedButton(
                         onPressed: _hasRecording ? _saveRecording : null,
-                        child: const Text('Guardar'),
+                        child: const Text('Save'),
                       ),
                     ],
                   ),
@@ -126,7 +126,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
       final hasPermission = await PermissionsService.requestMicrophonePermission();
       if (!hasPermission) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permiso de micrófono denegado')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Microphone permission denied')));
         }
         return;
       }
@@ -167,7 +167,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al iniciar grabación: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to start recording: $e')));
         }
       }
     } else {
@@ -180,7 +180,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
         });
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error al detener grabación: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to stop recording: $e')));
         }
       }
     }
@@ -191,7 +191,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
       // Use the audio player widget to play the preview
       // For now, just show a snackbar
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reproduciendo preview...')),
+        const SnackBar(content: Text('Playing preview...')),
       );
       // TODO: Implement audio playback with audioplayers or similar
     }

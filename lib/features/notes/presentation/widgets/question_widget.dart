@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:notsmith/features/notes/domain/entities/question.dart';
-import 'package:notsmith/shared/animations/feedback_animations.dart';
 
 class QuestionWidget extends StatefulWidget {
   final Question question;
@@ -32,7 +31,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: _answered
-              ? (_isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB))
+              ? (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B))
               : const Color(0xFF252525),
           width: 1,
         ),
@@ -43,10 +42,10 @@ class _QuestionWidgetState extends State<QuestionWidget> {
           // Question header
           Row(
             children: [
-              const Text('❓', style: TextStyle(fontSize: 20)),
+              const Icon(Icons.help_outline, size: 18, color: Color(0xFFE8754A)),
               const SizedBox(width: 8),
               Text(
-                'PREGUNTA',
+                'QUESTION',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -87,11 +86,11 @@ class _QuestionWidgetState extends State<QuestionWidget> {
           Color? borderColor;
           Color? bgColor;
           if (_answered && isSelected) {
-            borderColor = _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB);
-            bgColor = (_isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB)).withOpacity(0.1);
+            borderColor = _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B);
+            bgColor = (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B)).withValues(alpha: 0.1);
           } else if (_answered && isCorrectOption) {
-            borderColor = const Color(0xFF41E185);
-            bgColor = const Color(0xFF41E185).withOpacity(0.1);
+            borderColor = const Color(0xFFE8754A);
+            bgColor = const Color(0xFFE8754A).withValues(alpha: 0.1);
           }
 
           return Padding(
@@ -128,25 +127,25 @@ class _QuestionWidgetState extends State<QuestionWidget> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: (_isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB)).withOpacity(0.1),
+              color: (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B)).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
                 Icon(
                   _isCorrect ? Icons.check_circle : Icons.cancel,
-                  color: _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB),
+                  color: _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B),
                   size: 20,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _isCorrect
-                        ? (explCorrect ?? '¡Correcto!')
-                        : (explIncorrect ?? 'Incorrecto. Intenta de nuevo.'),
+                        ? (explCorrect ?? 'Correct!')
+                        : (explIncorrect ?? 'Incorrect. Try again.'),
                     style: TextStyle(
                       fontSize: 14,
-                      color: _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB),
+                      color: _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B),
                     ),
                   ),
                 ),
@@ -170,11 +169,11 @@ class _QuestionWidgetState extends State<QuestionWidget> {
         Row(
           children: [
             Expanded(
-              child: _buildTrueFalseButton('Verdadero', true, correctAnswer, explCorrect, explIncorrect),
+              child: _buildTrueFalseButton('True', true, correctAnswer, explCorrect, explIncorrect),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: _buildTrueFalseButton('Falso', false, correctAnswer, explCorrect, explIncorrect),
+              child: _buildTrueFalseButton('False', false, correctAnswer, explCorrect, explIncorrect),
             ),
           ],
         ),
@@ -183,25 +182,25 @@ class _QuestionWidgetState extends State<QuestionWidget> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: (_isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB)).withOpacity(0.1),
+              color: (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B)).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
               children: [
                 Icon(
                   _isCorrect ? Icons.check_circle : Icons.cancel,
-                  color: _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB),
+                  color: _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B),
                   size: 20,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _isCorrect
-                        ? (explCorrect ?? '¡Correcto!')
-                        : (explIncorrect ?? 'Incorrecto. Intenta de nuevo.'),
+                        ? (explCorrect ?? 'Correct!')
+                        : (explIncorrect ?? 'Incorrect. Try again.'),
                     style: TextStyle(
                       fontSize: 14,
-                      color: _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB),
+                      color: _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B),
                     ),
                   ),
                 ),
@@ -220,11 +219,11 @@ class _QuestionWidgetState extends State<QuestionWidget> {
     Color? borderColor;
     Color? bgColor;
     if (_answered && isSelected) {
-      borderColor = _isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB);
-      bgColor = (_isCorrect ? const Color(0xFF41E185) : const Color(0xFFFFB4AB)).withOpacity(0.2);
+      borderColor = _isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B);
+      bgColor = (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B)).withValues(alpha: 0.2);
     } else if (_answered && isCorrectValue) {
-      borderColor = const Color(0xFF41E185);
-      bgColor = const Color(0xFF41E185).withOpacity(0.1);
+      borderColor = const Color(0xFFE8754A);
+      bgColor = const Color(0xFFE8754A).withValues(alpha: 0.1);
     }
 
     return InkWell(
@@ -258,8 +257,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
       _isCorrect = selected == correctIndex;
     });
     widget.onAnswered(widget.question.when(
-      multipleChoice: (id, _, __, ___, ____, _____) => id,
-      trueFalse: (id, _, __, ___, ____) => id,
+      multipleChoice: (id, _, _, _, _, _) => id,
+      trueFalse: (id, _, _, _, _) => id,
     ), selected);
   }
 
@@ -270,8 +269,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
       _isCorrect = selected == correctAnswer;
     });
     widget.onAnswered(widget.question.when(
-      multipleChoice: (id, _, __, ___, ____, _____) => id,
-      trueFalse: (id, _, __, ___, ____) => id,
+      multipleChoice: (id, _, _, _, _, _) => id,
+      trueFalse: (id, _, _, _, _) => id,
     ), selected);
   }
 }

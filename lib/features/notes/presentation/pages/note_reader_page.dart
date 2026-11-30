@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:markdown_widget/markdown_widget.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:notsmith/features/notes/domain/entities/content_segment.dart';
 import 'package:notsmith/features/notes/domain/entities/question.dart';
 import 'package:notsmith/features/notes/domain/services/shortcode_parser.dart';
@@ -74,7 +74,7 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
       return const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A)));
     }
     if (state.status == ReaderStatus.error) {
-      return Center(child: Text('Error: ${state.error}', style: const TextStyle(color: Color(0xFFFFB4AB))));
+      return Center(child: Text('Error: ${state.error}', style: const TextStyle(color: Color(0xFFFFB59B))));
     }
     if (state.note == null) {
       return const Center(child: Text('Note not found'));
@@ -102,17 +102,23 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
               Text(state.note!.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
               const SizedBox(height: 24),
               ...segments.map((segment) => segment.when(
-                text: (markdown) => MarkdownWidget(
+                text: (markdown) => MarkdownBody(
                   data: markdown,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  config: MarkdownConfig.darkConfig,
+                  styleSheet: MarkdownStyleSheet(
+                    p: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 16, height: 1.6),
+                    h1: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 24, fontWeight: FontWeight.w700),
+                    h2: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 20, fontWeight: FontWeight.w600),
+                    h3: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 18, fontWeight: FontWeight.w600),
+                    code: const TextStyle(color: Color(0xFFE8754A), backgroundColor: Color(0xFF252525), fontFamily: 'JetBrainsMono'),
+                    blockquote: const TextStyle(color: Color(0xFF9E9E9E), fontStyle: FontStyle.italic),
+                    a: const TextStyle(color: Color(0xFFE8754A)),
+                  ),
                 ),
                 question: (questionId) {
                   final question = state.note!.questions.firstWhere(
                     (q) => q.when(
-                      multipleChoice: (id, _, __, ___, ____, _____) => id == questionId,
-                      trueFalse: (id, _, __, ___, ____) => id == questionId,
+                      multipleChoice: (id, _, _, _, _, _) => id == questionId,
+                      trueFalse: (id, _, _, _, _) => id == questionId,
                     ),
                     orElse: () => const Question.multipleChoice(id: '', prompt: 'Question not found', options: [], correctOptionIndex: 0),
                   );
@@ -160,7 +166,7 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
         children: [
           Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(2), child: LinearProgressIndicator(value: progress, backgroundColor: const Color(0xFF252525), valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE8754A)), minHeight: 4))),
           const SizedBox(width: 12),
-          Text('${state.answers.length} de ${state.totalQuestions} preguntas', style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
+          Text('${state.answers.length} of ${state.totalQuestions} questions', style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
         ],
       ),
     );
@@ -177,16 +183,16 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('🎉', style: TextStyle(fontSize: 64)),
+              const Icon(Icons.workspace_premium, size: 64, color: Color(0xFFE8754A)),
               const SizedBox(height: 16),
-              const Text('¡Lección Completada!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
+              const Text('Lesson complete!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
               const SizedBox(height: 8),
-              Text('${state.answers.length}/${state.totalQuestions} correctas', style: const TextStyle(fontSize: 18, color: Color(0xFFE8754A))),
+              Text('${state.answers.length}/${state.totalQuestions} correct', style: const TextStyle(fontSize: 18, color: Color(0xFFE8754A))),
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () => context.go('/'),
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A), foregroundColor: const Color(0xFF0D0D0D), minimumSize: const Size(200, 48)),
-                child: const Text('Volver al inicio', style: TextStyle(fontWeight: FontWeight.w600)),
+                child: const Text('Back to home', style: TextStyle(fontWeight: FontWeight.w600)),
               ),
             ],
           ),

@@ -98,7 +98,8 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
                     children: [
                       // Type dropdown
                       DropdownButtonFormField<String>(
-                        value: _type,
+                        key: ValueKey(_type),
+                        initialValue: _type,
                         decoration: const InputDecoration(
                           labelText: 'Type',
                           border: OutlineInputBorder(),
@@ -124,29 +125,37 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
                       if (_type == 'multiple_choice') ...[
                         const Text('Options:', style: TextStyle(fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
-                        for (int i = 0; i < _optionsControllers.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Radio<int>(
-                                  value: i,
-                                  groupValue: _correctIndex,
-                                  onChanged: (v) => setState(() => _correctIndex = v!),
-                                  activeColor: const Color(0xFFE8754A),
-                                ),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _optionsControllers[i],
-                                    decoration: InputDecoration(
-                                      labelText: 'Option ${i + 1}',
-                                      border: const OutlineInputBorder(),
-                                    ),
+                        RadioGroup<int>(
+                          groupValue: _correctIndex,
+                          onChanged: (v) {
+                            if (v != null) setState(() => _correctIndex = v);
+                          },
+                          child: Column(
+                            children: [
+                              for (int i = 0; i < _optionsControllers.length; i++)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Row(
+                                    children: [
+                                      Radio<int>(
+                                        value: i,
+                                        activeColor: const Color(0xFFE8754A),
+                                      ),
+                                      Expanded(
+                                        child: TextField(
+                                          controller: _optionsControllers[i],
+                                          decoration: InputDecoration(
+                                            labelText: 'Option ${i + 1}',
+                                            border: const OutlineInputBorder(),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
+                        ),
                         TextButton.icon(
                           onPressed: () {
                             setState(() {
@@ -168,7 +177,7 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
                               child: ChoiceChip(
                                 label: const Text('True'),
                                 selected: _correctIndex == 0,
-                                selectedColor: const Color(0xFF41E185),
+                                selectedColor: const Color(0xFFE8754A),
                                 onSelected: (_) => setState(() => _correctIndex = 0),
                               ),
                             ),
@@ -177,7 +186,7 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
                               child: ChoiceChip(
                                 label: const Text('False'),
                                 selected: _correctIndex == 1,
-                                selectedColor: const Color(0xFFFFB4AB),
+                                selectedColor: const Color(0xFFFFB59B),
                                 onSelected: (_) => setState(() => _correctIndex = 1),
                               ),
                             ),

@@ -64,7 +64,7 @@ class CoverImagePicker extends StatelessWidget {
                     children: [
                       Icon(Icons.add_photo_alternate, size: 32, color: Color(0xFF616161)),
                       SizedBox(height: 8),
-                      Text('Añadir imagen de portada', style: TextStyle(color: Color(0xFF616161), fontSize: 12)),
+                      Text('Add cover image', style: TextStyle(color: Color(0xFF616161), fontSize: 12)),
                     ],
                   ),
           ),

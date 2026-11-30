@@ -127,9 +127,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
           border: Border.all(color: const Color(0xFF252525)),
         ),
         child: Row(children: [
-          const Icon(Icons.error_outline, color: Color(0xFFFFB4AB), size: 24),
+          const Icon(Icons.error_outline, color: Color(0xFFFFB59B), size: 24),
           const SizedBox(width: 8),
-          Text(_error!, style: const TextStyle(color: Color(0xFFFFB4AB), fontSize: 12)),
+          Text(_error!, style: const TextStyle(color: Color(0xFFFFB59B), fontSize: 12)),
         ]),
       );
     }

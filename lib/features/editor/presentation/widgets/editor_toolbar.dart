@@ -67,28 +67,28 @@ class EditorToolbar extends StatelessWidget {
               children: [
                 _ToolbarButton(
                   icon: Icons.help_center,
-                  tooltip: 'Pregunta',
+                  tooltip: 'Question',
                   onPressed: onInsertQuestion,
                 ),
                 _ToolbarButton(
                   icon: Icons.schema,
-                  tooltip: 'Diagrama Mermaid',
+                  tooltip: 'Mermaid diagram',
                   onPressed: onInsertMermaid,
                 ),
                 _ToolbarButton(
                   icon: Icons.image,
-                  tooltip: 'Insertar imagen',
+                  tooltip: 'Insert image',
                   onPressed: onInsertImage,
                 ),
                 _ToolbarButton(
                   icon: Icons.mic,
-                  tooltip: 'Grabar audio',
+                  tooltip: 'Record audio',
                   onPressed: onInsertAudio,
                 ),
                 const Spacer(),
                 _ToolbarButton(
                   icon: Icons.smart_toy,
-                  tooltip: 'Asistente IA',
+                  tooltip: 'AI assistant',
                   onPressed: onOpenAi,
                   highlight: true,
                 ),

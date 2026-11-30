@@ -53,7 +53,7 @@ class _CorrectAnswerFeedbackState extends State<CorrectAnswerFeedback>
           child: Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: const Color(0xFF41E185).withOpacity(_opacity.value),
+                color: const Color(0xFFE8754A).withValues(alpha: _opacity.value),
                 width: 2,
               ),
               borderRadius: BorderRadius.circular(8),
@@ -114,7 +114,7 @@ class _IncorrectAnswerFeedbackState extends State<IncorrectAnswerFeedback>
           child: Container(
             decoration: BoxDecoration(
               border: Border.all(
-                color: Color(0xFFFFB4AB).withOpacity(1 - _controller.value),
+                color: Color(0xFFFFB59B).withValues(alpha: 1 - _controller.value),
                 width: 2,
               ),
               borderRadius: BorderRadius.circular(8),
