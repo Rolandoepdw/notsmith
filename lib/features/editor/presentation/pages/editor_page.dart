@@ -89,7 +89,9 @@ class _EditorPageState extends State<EditorPage> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.save, color: Color(0xFFE8754A)),
-                      onPressed: state.isDirty ? () => _onSavePressed(context) : null,
+                      onPressed: state.isDirty
+                          ? () => _onSavePressed(context)
+                          : null,
                       tooltip: 'Save',
                     ),
                     IconButton(
@@ -123,107 +125,115 @@ class _EditorPageState extends State<EditorPage> {
                 },
               ),
             ),
-            _buildStatusBar(),
+            _buildStatusBar(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildStatusBar() {
+  Widget _buildStatusBar(BuildContext context) {
+    // Let the bar background reach the system navigation area while keeping
+    // its content above the Android/iOS bottom inset.
+    final bottomInset = MediaQuery.of(context).padding.bottom;
     return Container(
-      height: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: const BoxDecoration(
         color: Color(0xFF111111),
         border: Border(top: BorderSide(color: Color(0xFF252525))),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: AnimatedBuilder(
-              animation: _cubit.controller,
-              builder: (context, _) {
-                final plain = _cubit.controller.document.toPlainText();
-                final text = plain.endsWith('\n')
-                    ? plain.substring(0, plain.length - 1)
-                    : plain;
-                final words = RegExp(r'\S+').allMatches(text).length;
-                final chars = text.length;
-                final offset = _cubit.controller.selection.baseOffset
-                    .clamp(0, plain.length)
-                    .toInt();
-                final before = plain.substring(0, offset);
-                final line = '\n'.allMatches(before).length + 1;
-                final column = offset - before.lastIndexOf('\n');
-                final minutes = (words / 200).ceil();
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SizedBox(
+        height: 26,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: AnimatedBuilder(
+                  animation: _cubit.controller,
+                  builder: (context, _) {
+                    final plain = _cubit.controller.document.toPlainText();
+                    final text = plain.endsWith('\n')
+                        ? plain.substring(0, plain.length - 1)
+                        : plain;
+                    final words = RegExp(r'\S+').allMatches(text).length;
+                    final chars = text.length;
+                    final offset = _cubit.controller.selection.baseOffset
+                        .clamp(0, plain.length)
+                        .toInt();
+                    final before = plain.substring(0, offset);
+                    final line = '\n'.allMatches(before).length + 1;
+                    final column = offset - before.lastIndexOf('\n');
+                    final minutes = (words / 200).ceil();
 
-                return Text(
-                  '$words words   ·   $chars chars   ·   Ln $line, Col $column'
-                  '${words > 0 ? '   ·   ~$minutes min read' : ''}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF9E9E9E),
-                    fontFamily: 'JetBrainsMono',
-                    letterSpacing: 0.2,
-                  ),
-                );
-              },
-            ),
-          ),
-          BlocBuilder<EditorCubit, EditorFormState>(
-            buildWhen: (previous, current) =>
-                previous.status != current.status ||
-                previous.isDirty != current.isDirty,
-            builder: (context, state) {
-              if (state.status == EditorStatus.saving) {
-                return const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 8,
-                      height: 8,
-                      child: CircularProgressIndicator(strokeWidth: 1.2),
-                    ),
-                    SizedBox(width: 6),
-                    Text(
-                      'Saving...',
-                      style: TextStyle(
+                    return Text(
+                      '$words words   ·   $chars chars   ·   Ln $line, Col $column'
+                      '${words > 0 ? '   ·   ~$minutes min read' : ''}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
                         fontSize: 10,
                         color: Color(0xFF9E9E9E),
+                        fontFamily: 'JetBrainsMono',
+                        letterSpacing: 0.2,
                       ),
-                    ),
-                  ],
-                );
-              }
-              if (state.status == EditorStatus.saved && !state.isDirty) {
-                return const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check, size: 12, color: Color(0xFFE8754A)),
-                    SizedBox(width: 4),
-                    Text(
-                      'Saved',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFFE8754A),
-                      ),
-                    ),
-                  ],
-                );
-              }
-              if (state.isDirty) {
-                return const Text(
-                  'Unsaved',
-                  style: TextStyle(fontSize: 10, color: Color(0xFF616161)),
-                );
-              }
-              return const SizedBox.shrink();
-            },
+                    );
+                  },
+                ),
+              ),
+              BlocBuilder<EditorCubit, EditorFormState>(
+                buildWhen: (previous, current) =>
+                    previous.status != current.status ||
+                    previous.isDirty != current.isDirty,
+                builder: (context, state) {
+                  if (state.status == EditorStatus.saving) {
+                    return const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 8,
+                          height: 8,
+                          child: CircularProgressIndicator(strokeWidth: 1.2),
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Saving...',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Color(0xFF9E9E9E),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  if (state.status == EditorStatus.saved && !state.isDirty) {
+                    return const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check, size: 12, color: Color(0xFFE8754A)),
+                        SizedBox(width: 4),
+                        Text(
+                          'Saved',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Color(0xFFE8754A),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  if (state.isDirty) {
+                    return const Text(
+                      'Unsaved',
+                      style: TextStyle(fontSize: 10, color: Color(0xFF616161)),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -243,7 +253,10 @@ class _EditorPageState extends State<EditorPage> {
             ? 'Start writing to see preview...'
             : state.contentMd,
         style: const TextStyle(
-            color: Color(0xFFF5F5F5), fontSize: 16, height: 1.6),
+          color: Color(0xFFF5F5F5),
+          fontSize: 16,
+          height: 1.6,
+        ),
       ),
     );
   }
@@ -280,7 +293,9 @@ class _EditorPageState extends State<EditorPage> {
         // Copy image to note assets directory
         final appDir = await getApplicationDocumentsDirectory();
         final noteId = _cubit.state.noteId ?? 'temp';
-        final assetsDir = Directory(p.join(appDir.path, 'notes', noteId, 'assets', 'images'));
+        final assetsDir = Directory(
+          p.join(appDir.path, 'notes', noteId, 'assets', 'images'),
+        );
         await assetsDir.create(recursive: true);
 
         final uniqueName = '${DateTime.now().millisecondsSinceEpoch}$ext';
@@ -295,9 +310,9 @@ class _EditorPageState extends State<EditorPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to import image: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to import image: $e')));
       }
     }
   }
@@ -340,7 +355,10 @@ class _EditorPageState extends State<EditorPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
-        title: const Text('Apply AI changes', style: TextStyle(color: Color(0xFFF5F5F5))),
+        title: const Text(
+          'Apply AI changes',
+          style: TextStyle(color: Color(0xFFF5F5F5)),
+        ),
         content: const Text(
           'How would you like to apply the changes?',
           style: TextStyle(color: Color(0xFF9E9E9E)),
@@ -351,14 +369,20 @@ class _EditorPageState extends State<EditorPage> {
               Navigator.pop(ctx);
               _cubit.appendContent(newContent);
             },
-            child: const Text('Append to end', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text(
+              'Append to end',
+              style: TextStyle(color: Color(0xFF9E9E9E)),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _cubit.replaceContent(newContent);
             },
-            child: const Text('Replace all', style: TextStyle(color: Color(0xFFE8754A))),
+            child: const Text(
+              'Replace all',
+              style: TextStyle(color: Color(0xFFE8754A)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -366,8 +390,13 @@ class _EditorPageState extends State<EditorPage> {
               // Insert at cursor position
               _cubit.insertShortcode(newContent);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
-            child: const Text('Insert at cursor', style: TextStyle(color: Color(0xFF0D0D0D))),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE8754A),
+            ),
+            child: const Text(
+              'Insert at cursor',
+              style: TextStyle(color: Color(0xFF0D0D0D)),
+            ),
           ),
         ],
       ),
@@ -428,7 +457,10 @@ class _EditorPageState extends State<EditorPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF9E9E9E)),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -439,8 +471,13 @@ class _EditorPageState extends State<EditorPage> {
                 _cubit.save();
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
-            child: const Text('Save', style: TextStyle(color: Color(0xFF0D0D0D))),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE8754A),
+            ),
+            child: const Text(
+              'Save',
+              style: TextStyle(color: Color(0xFF0D0D0D)),
+            ),
           ),
         ],
       ),
@@ -463,7 +500,8 @@ class _EditorPageState extends State<EditorPage> {
               color: Color(0xFF1A1A1A),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               border: Border(
-                  top: BorderSide(color: Color(0xFF252525), width: 1)),
+                top: BorderSide(color: Color(0xFF252525), width: 1),
+              ),
             ),
             child: ListView(
               controller: scrollController,
@@ -474,20 +512,27 @@ class _EditorPageState extends State<EditorPage> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: const Color(0xFF252525),
-                      borderRadius: BorderRadius.circular(2)),
+                    color: const Color(0xFF252525),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-                const Text('Options',
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFF5F5F5))),
+                const Text(
+                  'Options',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF5F5F5),
+                  ),
+                ),
                 const SizedBox(height: 16),
-                const Text('Note title',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFF5F5F5))),
+                const Text(
+                  'Note title',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF5F5F5),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 BlocBuilder<EditorCubit, EditorFormState>(
                   buildWhen: (previous, current) =>
@@ -503,15 +548,21 @@ class _EditorPageState extends State<EditorPage> {
                         fillColor: const Color(0xFF111111),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xFF252525)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF252525),
+                          ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xFF252525)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFF252525),
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xFFE8754A)),
+                          borderSide: const BorderSide(
+                            color: Color(0xFFE8754A),
+                          ),
                         ),
                       ),
                       onChanged: _cubit.updateTitle,
@@ -519,11 +570,14 @@ class _EditorPageState extends State<EditorPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text('Cover image',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFF5F5F5))),
+                const Text(
+                  'Cover image',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF5F5F5),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 BlocBuilder<EditorCubit, EditorFormState>(
                   buildWhen: (previous, current) =>
@@ -536,11 +590,14 @@ class _EditorPageState extends State<EditorPage> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text('Tags',
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFF5F5F5))),
+                const Text(
+                  'Tags',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF5F5F5),
+                  ),
+                ),
                 const SizedBox(height: 8),
                 BlocBuilder<EditorCubit, EditorFormState>(
                   buildWhen: (previous, current) =>
@@ -556,10 +613,16 @@ class _EditorPageState extends State<EditorPage> {
                 const Divider(color: Color(0xFF252525)),
                 const SizedBox(height: 8),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline, color: Color(0xFFE8754A)),
+                  leading: const Icon(
+                    Icons.delete_outline,
+                    color: Color(0xFFE8754A),
+                  ),
                   title: const Text(
                     'Delete note',
-                    style: TextStyle(color: Color(0xFFE8754A), fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: Color(0xFFE8754A),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   onTap: () {
                     Navigator.pop(context);
@@ -575,14 +638,20 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   void _showDeleteConfirmationDialog(BuildContext context) {
-    final title = _cubit.state.title.isEmpty ? 'this note' : '"${_cubit.state.title}"';
+    final title = _cubit.state.title.isEmpty
+        ? 'this note'
+        : '"${_cubit.state.title}"';
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
         title: const Text(
           'Delete note?',
-          style: TextStyle(color: Color(0xFFF5F5F5), fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            color: Color(0xFFF5F5F5),
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         content: Text(
           'Are you sure you want to delete $title? This action cannot be undone.',
@@ -591,7 +660,10 @@ class _EditorPageState extends State<EditorPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF9E9E9E)),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -610,8 +682,16 @@ class _EditorPageState extends State<EditorPage> {
                 router.go('/');
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
-            child: const Text('Delete', style: TextStyle(color: Color(0xFF0D0D0D), fontWeight: FontWeight.w600)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFE8754A),
+            ),
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: Color(0xFF0D0D0D),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
