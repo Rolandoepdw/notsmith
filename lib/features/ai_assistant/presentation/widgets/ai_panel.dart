@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart';
 
@@ -30,6 +31,10 @@ class _AiPanelState extends State<AiPanel> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AiService.instance.isConfigured) {
+      return _buildNotConfigured(context);
+    }
+
     return Container(
       height: MediaQuery.of(context).size.height * 0.5,
       decoration: const BoxDecoration(
@@ -84,19 +89,19 @@ class _AiPanelState extends State<AiPanel> {
               runSpacing: 8,
               children: [
                 _QuickChip(
-                  label: 'Generar preguntas',
+                  label: 'Generate questions',
                   onTap: () => _sendQuickPrompt('Generate 3 relevant multiple choice questions based on the note content.'),
                 ),
                 _QuickChip(
-                  label: 'Mejorar contenido',
+                  label: 'Improve content',
                   onTap: () => _sendQuickPrompt('Improve the clarity and quality of this note content.'),
                 ),
                 _QuickChip(
-                  label: 'Añadir diagrama',
+                  label: 'Add diagram',
                   onTap: () => _sendQuickPrompt('Suggest a Mermaid diagram that would help explain the concepts in this note.'),
                 ),
                 _QuickChip(
-                  label: 'Revisar calidad',
+                  label: 'Review quality',
                   onTap: () => _sendQuickPrompt('Review this note for pedagogical quality and suggest improvements.'),
                 ),
               ],
@@ -109,7 +114,7 @@ class _AiPanelState extends State<AiPanel> {
             child: TextField(
               controller: _promptController,
               decoration: InputDecoration(
-                hintText: 'Pregúntale a la IA...',
+                hintText: 'Ask the AI...',
                 hintStyle: const TextStyle(color: Color(0xFF616161)),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -156,7 +161,7 @@ class _AiPanelState extends State<AiPanel> {
                 return state.when(
                   idle: () => const Center(
                     child: Text(
-                      'Escribe un prompt o usa las acciones rápidas',
+                      'Write a prompt or use a quick action',
                       style: TextStyle(color: Color(0xFF616161)),
                     ),
                   ),
@@ -167,7 +172,7 @@ class _AiPanelState extends State<AiPanel> {
                         CircularProgressIndicator(color: Color(0xFFE8754A)),
                         SizedBox(height: 16),
                         Text(
-                          'Pensando...',
+                          'Thinking...',
                           style: TextStyle(color: Color(0xFF9E9E9E)),
                         ),
                       ],
@@ -198,13 +203,76 @@ class _AiPanelState extends State<AiPanel> {
                       padding: const EdgeInsets.all(16),
                       child: Text(
                         'Error: $error',
-                        style: const TextStyle(color: Color(0xFFFFB4AB)),
+                        style: const TextStyle(color: Color(0xFFFFB59B)),
                       ),
                     ),
                   ),
                 );
               },
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNotConfigured(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: const BoxDecoration(
+        color: Color(0xFF1A1A1A),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.smart_toy_outlined,
+              size: 48, color: Color(0xFFE8754A)),
+          const SizedBox(height: 12),
+          const Text(
+            'AI is not configured',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFFF5F5F5),
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Add an API key and pick a model in Settings to use the assistant.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Color(0xFF252525)),
+                  ),
+                  child: const Text('Cancel',
+                      style: TextStyle(color: Color(0xFF9E9E9E))),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () {
+                    final router = GoRouter.of(context);
+                    Navigator.pop(context);
+                    router.go('/settings');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFE8754A),
+                  ),
+                  child: const Text('Open settings',
+                      style: TextStyle(color: Color(0xFF0D0D0D))),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -235,9 +303,9 @@ class _AiPanelState extends State<AiPanel> {
                   context.read<AiCubit>().discardChanges();
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFFFB4AB)),
+                  side: const BorderSide(color: Color(0xFFFFB59B)),
                 ),
-                child: const Text('Descartar', style: TextStyle(color: Color(0xFFFFB4AB))),
+                child: const Text('Discard', style: TextStyle(color: Color(0xFFFFB59B))),
               ),
             ),
             const SizedBox(width: 12),
@@ -249,9 +317,9 @@ class _AiPanelState extends State<AiPanel> {
                   context.read<AiCubit>().applyChanges();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF41E185),
+                  backgroundColor: const Color(0xFFE8754A),
                 ),
-                child: const Text('Aplicar', style: TextStyle(color: Color(0xFF0D0D0D))),
+                child: const Text('Apply', style: TextStyle(color: Color(0xFF0D0D0D))),
               ),
             ),
           ],

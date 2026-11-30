@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:dio/dio.dart';
 import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 
 class AiSettingsWidget extends StatefulWidget {
@@ -15,6 +14,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
   bool _expanded = false;
   bool _isLoadingModels = false;
   String? _testResult;
+  String? _modelsError;
   bool _isTesting = false;
   String _activeProvider = 'OpenRouter';
   final Map<String, _ProviderConfig> _configs = {};
@@ -30,7 +30,10 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
 
   void _loadAll() {
     final prefs = context.read<SharedPreferences>();
-    _activeProvider = prefs.getString('ai_provider') ?? 'OpenRouter';
+    final savedProvider = prefs.getString('ai_provider');
+    _activeProvider = AiProviders.all.any((p) => p.name == savedProvider)
+        ? savedProvider!
+        : 'OpenRouter';
     for (final p in AiProviders.all) {
       final key = prefs.getString('ai_key_${p.name}') ?? '';
       final model = prefs.getString('ai_model_${p.name}') ?? '';
@@ -38,6 +41,12 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
       _apiKeyControllers[p.name] = TextEditingController(text: key);
     }
     _initialized = true;
+    final active = _configs[_activeProvider]!;
+    AiService.instance.configure(
+      apiKey: active.apiKey,
+      providerName: _activeProvider,
+      model: active.model,
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _fetchModels(_activeProvider));
   }
 
@@ -48,46 +57,22 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
   }
 
   Future<void> _fetchModels(String provider) async {
-    setState(() => _isLoadingModels = true);
+    if (!mounted) return;
+    final config = _configs[provider]!;
+    if (config.apiKey.isEmpty && provider == 'Google Gemini') {
+      setState(() {
+        _providerModels[provider] = [];
+        _modelsError = 'Enter an API key to load Gemini models.';
+      });
+      return;
+    }
+    setState(() {
+      _isLoadingModels = true;
+      _modelsError = null;
+    });
     try {
-      final config = _configs[provider]!;
-      final providerImpl = AiProviders.getByName(provider);
-      // Fetch models with the provider's own API key
-      List<AiModel> models;
-      if (providerImpl is GeminiProvider) {
-        // Gemini needs API key in query param
-        final key = config.apiKey;
-        if (key.isEmpty) { models = []; }
-        else {
-          final r = await Dio().get('${providerImpl.baseUrl}/models?key=$key',
-            options: Options(sendTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 10)));
-          if (r.statusCode == 200 && r.data != null) {
-            final list = (r.data['models'] as List?) ?? [];
-            models = list.map((m) {
-              final name = m['name'] as String? ?? '';
-              final id = name.startsWith('models/') ? name.substring(7) : name;
-              final ctx = m['inputTokenLimit'] as int? ?? 0;
-              return AiModel(id: id, displayName: m['displayName'] as String? ?? id,
-                isFree: id.contains('flash') && !id.contains('pro'), description: ctx > 0 ? '${(ctx/1000).round()}K ctx' : null);
-            }).toList();
-          } else { models = []; }
-        }
-      } else if (providerImpl is DeepSeekProvider) {
-        final key = config.apiKey;
-        final headers = <String, String>{'Accept': 'application/json'};
-        if (key.isNotEmpty) headers['Authorization'] = 'Bearer $key';
-        final r = await Dio().get('${providerImpl.baseUrl}/models',
-          options: Options(headers: headers, sendTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 10)));
-        if (r.statusCode == 200 && r.data != null) {
-          final list = (r.data['data'] as List?) ?? [];
-          models = list.map((m) => AiModel(id: m['id'] as String? ?? '', displayName: m['id'] as String? ?? '', isFree: false)).toList();
-        } else { models = []; }
-      } else {
-        // OpenRouter and others - use service
-        AiService.instance.setProvider(providerImpl);
-        AiService.instance.configure(apiKey: config.apiKey, providerName: provider, model: config.model);
-        models = await AiService.instance.fetchModels();
-      }
+      final models = await AiProviders.getByName(provider).fetchModels(config.apiKey);
+      if (!mounted) return;
       // Auto-select: saved > first free > first
       String selected;
       if (config.model.isNotEmpty && models.any((m) => m.id == config.model)) {
@@ -97,14 +82,27 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
       } else {
         selected = models.isNotEmpty ? models.first.id : '';
       }
-      if (selected.isNotEmpty) {
+      if (selected.isNotEmpty && selected != config.model) {
         _configs[provider] = config.copyWith(model: selected);
         _saveToPrefs(provider);
+      }
+      if (provider == _activeProvider) {
+        AiService.instance.configure(
+          apiKey: config.apiKey,
+          providerName: provider,
+          model: selected.isNotEmpty ? selected : config.model,
+        );
       }
       _providerModels[provider] = models;
       if (mounted) setState(() {});
     } catch (e) {
       debugPrint('[AI] fetchModels $provider: $e');
+      if (mounted) {
+        setState(() {
+          _providerModels[provider] = [];
+          _modelsError = e.toString().replaceFirst('Exception: ', '');
+        });
+      }
     } finally {
       if (mounted) setState(() => _isLoadingModels = false);
     }
@@ -113,8 +111,8 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
   void _saveToPrefs(String provider) {
     final prefs = context.read<SharedPreferences>();
     final config = _configs[provider]!;
-    prefs.setString('ai_key_${provider}', config.apiKey);
-    prefs.setString('ai_model_${provider}', config.model);
+    prefs.setString('ai_key_$provider', config.apiKey);
+    prefs.setString('ai_model_$provider', config.model);
     if (provider == _activeProvider) {
       prefs.setString('ai_provider', provider);
       prefs.setString('ai_model', config.model);
@@ -130,7 +128,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
     }
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     final provider = _activeProvider;
     final config = _configs[provider]!;
     final apiKey = _apiKeyControllers[provider]!.text.trim();
@@ -139,6 +137,8 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
     AiService.instance.configure(apiKey: apiKey, providerName: provider, model: config.model);
     setState(() => _expanded = false);
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$provider saved')));
+    // Refresh the model list with the key that was just saved.
+    await _fetchModels(provider);
   }
 
   @override
@@ -163,7 +163,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('AI Assistant', style: TextStyle(color: Color(0xFFF5F5F5), fontSize: 16, fontWeight: FontWeight.w600)),
                   Text(config.apiKey.isNotEmpty ? '$_activeProvider · ${config.model}' : 'Tap to configure',
-                    style: TextStyle(color: config.apiKey.isNotEmpty ? const Color(0xFF4CAF50) : const Color(0xFF9E9E9E), fontSize: 12), overflow: TextOverflow.ellipsis),
+                    style: TextStyle(color: config.apiKey.isNotEmpty ? const Color(0xFFE8754A) : const Color(0xFF9E9E9E), fontSize: 12), overflow: TextOverflow.ellipsis),
                 ])),
                 if (_isLoadingModels)
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE8754A)))
@@ -217,7 +217,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
                 const SizedBox(width: 8),
                 Expanded(child: Text(p.name, style: TextStyle(color: isActive ? const Color(0xFFE8754A) : const Color(0xFF9E9E9E)))),
                 if (cfg.apiKey.isNotEmpty)
-                  const Icon(Icons.check_circle, size: 14, color: Color(0xFF4CAF50)),
+                  const Icon(Icons.check_circle, size: 14, color: Color(0xFFE8754A)),
               ]),
             ),
           ),
@@ -238,7 +238,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
               Text(p.name, style: TextStyle(color: isActive ? const Color(0xFF0D0D0D) : const Color(0xFF9E9E9E), fontSize: 12)),
               if (_configs[p.name]!.apiKey.isNotEmpty) ...[
                 const SizedBox(width: 4),
-                Icon(Icons.check, size: 12, color: isActive ? const Color(0xFF0D0D0D) : const Color(0xFF4CAF50)),
+                Icon(Icons.check, size: 12, color: isActive ? const Color(0xFF0D0D0D) : const Color(0xFFE8754A)),
               ],
             ]),
             selected: isActive,
@@ -269,7 +269,8 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
       const Text('Model', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
       const SizedBox(height: 4),
       SizedBox(height: 44, child: DropdownButtonFormField<String>(
-        value: models.any((m) => m.id == config.model) ? config.model : null,
+        key: ValueKey('${_activeProvider}_${config.model}_${models.length}'),
+        initialValue: models.any((m) => m.id == config.model) ? config.model : null,
         dropdownColor: const Color(0xFF0D0D0D),
         isExpanded: true,
         style: const TextStyle(color: Color(0xFFF5F5F5), fontSize: 13),
@@ -292,9 +293,15 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
       if (models.isNotEmpty)
         Padding(padding: const EdgeInsets.only(top: 4),
           child: Text('${models.length} models · ${models.where((m) => m.isFree).length} free', style: const TextStyle(color: Color(0xFF666666), fontSize: 10))),
+      if (_modelsError != null)
+        Padding(padding: const EdgeInsets.only(top: 4),
+          child: Text(_modelsError!, style: const TextStyle(color: Color(0xFFFFB59B), fontSize: 11))),
+      if (models.isEmpty && _modelsError == null && !_isLoadingModels)
+        const Padding(padding: EdgeInsets.only(top: 4),
+          child: Text('No models loaded. Check the API key and tap Save.', style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 11))),
       if (_testResult != null) ...[
         const SizedBox(height: 8),
-        Text(_testResult!, style: TextStyle(color: _testResult!.contains('OK') ? const Color(0xFF4CAF50) : const Color(0xFFFFB4AB), fontSize: 12)),
+        Text(_testResult!, style: TextStyle(color: _testResult!.contains('OK') ? const Color(0xFFE8754A) : const Color(0xFFFFB59B), fontSize: 12)),
       ],
       const SizedBox(height: 16),
       Row(children: [
@@ -317,8 +324,10 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
     final config = _configs[_activeProvider]!;
     final apiKey = _apiKeyControllers[_activeProvider]!.text.trim();
     if (apiKey.isEmpty) { setState(() => _testResult = '✗ Enter API key'); return; }
+    if (config.model.isEmpty) { setState(() => _testResult = '✗ Select a model first'); return; }
     setState(() { _isTesting = true; _testResult = null; });
     try {
+      AiService.instance.setProvider(AiProviders.getByName(_activeProvider));
       AiService.instance.configure(apiKey: apiKey, providerName: _activeProvider, model: config.model);
       final ok = await AiService.instance.testConnection();
       setState(() { _testResult = ok ? '✓ $_activeProvider OK' : '✗ Failed'; _isTesting = false; });
@@ -327,8 +336,8 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
 
   Widget _freeBadge() => Container(
     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-    decoration: BoxDecoration(color: const Color(0xFF4CAF50).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(4)),
-    child: const Text('FREE', style: TextStyle(color: Color(0xFF4CAF50), fontSize: 9, fontWeight: FontWeight.w700)),
+    decoration: BoxDecoration(color: const Color(0xFFE8754A).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(4)),
+    child: const Text('FREE', style: TextStyle(color: Color(0xFFE8754A), fontSize: 9, fontWeight: FontWeight.w700)),
   );
 
   InputDecoration _dec({String? hint}) => InputDecoration(

@@ -1,11 +1,11 @@
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class AiProvider {
   String get name;
   String get baseUrl;
-  Future<List<AiModel>> fetchModels();
+  Future<List<AiModel>> fetchModels(String apiKey);
   Future<String> sendRequest({required String apiKey, required String model, required List<Map<String, String>> messages, int maxTokens = 2000, double temperature = 0.7});
   Future<bool> testConnection(String apiKey, String model) async {
     try {
@@ -27,24 +27,33 @@ class DeepSeekProvider extends AiProvider {
   @override String get name => 'DeepSeek';
   @override String get baseUrl => 'https://api.deepseek.com/v1';
   List<AiModel>? _cached;
+  String? _cachedKey;
 
-  @override Future<List<AiModel>> fetchModels() async {
-    if (_cached != null) return _cached!;
+  static final List<AiModel> _fallback = [
+    AiModel(id: 'deepseek-chat', displayName: 'DeepSeek Chat'),
+    AiModel(id: 'deepseek-reasoner', displayName: 'DeepSeek Reasoner'),
+  ];
+
+  @override Future<List<AiModel>> fetchModels(String apiKey) async {
+    if (_cached != null && _cachedKey == apiKey) return _cached!;
     try {
-      final apiKey = AiService.instance.apiKey;
       final headers = <String, String>{'Accept': 'application/json'};
-      if (apiKey != null && apiKey.isNotEmpty) headers['Authorization'] = 'Bearer $apiKey';
+      if (apiKey.isNotEmpty) headers['Authorization'] = 'Bearer $apiKey';
       final r = await Dio().get('$baseUrl/models', options: Options(headers: headers, sendTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 10)));
       if (r.statusCode == 200 && r.data != null) {
         final list = (r.data['data'] as List?) ?? [];
-        _cached = list.map((m) {
+        final models = list.map((m) {
           final id = m['id'] as String? ?? '';
           return AiModel(id: id, displayName: _fmt(id), isFree: false, description: m['owned_by'] as String?);
-        }).toList();
-        return _cached!;
+        }).where((m) => m.id.isNotEmpty).toList();
+        if (models.isNotEmpty) {
+          _cachedKey = apiKey;
+          _cached = models;
+          return models;
+        }
       }
     } catch (e) { debugPrint('[DeepSeek] $e'); }
-    return [];
+    return _fallback;
   }
 
   String _fmt(String id) => id.contains('reasoner') ? 'DeepSeek Reasoner' : id.contains('chat') ? 'DeepSeek Chat' : id.contains('coder') ? 'DeepSeek Coder' : id.split('-').map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}').join(' ');
@@ -62,11 +71,14 @@ class OpenRouterProvider extends AiProvider {
   @override String get name => 'OpenRouter';
   @override String get baseUrl => 'https://openrouter.ai/api/v1';
   List<AiModel>? _cached;
+  String? _cachedKey;
 
-  @override Future<List<AiModel>> fetchModels() async {
-    if (_cached != null) return _cached!;
+  @override Future<List<AiModel>> fetchModels(String apiKey) async {
+    if (_cached != null && _cachedKey == apiKey) return _cached!;
     try {
-      final r = await Dio().get('$baseUrl/models', options: Options(headers: {'Accept': 'application/json'}, sendTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 15)));
+      final headers = <String, String>{'Accept': 'application/json'};
+      if (apiKey.isNotEmpty) headers['Authorization'] = 'Bearer $apiKey';
+      final r = await Dio().get('$baseUrl/models', options: Options(headers: headers, sendTimeout: const Duration(seconds: 15), receiveTimeout: const Duration(seconds: 15)));
       if (r.statusCode == 200 && r.data != null) {
         final list = (r.data['data'] as List?) ?? [];
         _cached = list.map((m) {
@@ -78,12 +90,15 @@ class OpenRouterProvider extends AiProvider {
           final completionPrice = pricing['completion'] as String? ?? '0';
           final isFree = id.contains(':free') || (promptPrice == '0' && completionPrice == '0');
           return AiModel(id: id, displayName: name, isFree: isFree, description: ctx > 0 ? '${(ctx/1000).round()}K ctx' : null);
-        }).toList();
+        }).where((m) => m.id.isNotEmpty).toList();
         _cached!.sort((a, b) { if (a.isFree && !b.isFree) return -1; if (!a.isFree && b.isFree) return 1; return a.displayName.compareTo(b.displayName); });
-        return _cached!;
+        if (_cached!.isNotEmpty) {
+          _cachedKey = apiKey;
+          return _cached!;
+        }
       }
     } catch (e) { debugPrint('[OpenRouter] $e'); }
-    return [];
+    return [AiModel(id: 'openrouter/auto', displayName: 'OpenRouter Auto')];
   }
 
   @override Future<String> sendRequest({required String apiKey, required String model, required List<Map<String, String>> messages, int maxTokens = 2000, double temperature = 0.7}) async {
@@ -99,12 +114,18 @@ class GeminiProvider extends AiProvider {
   @override String get name => 'Google Gemini';
   @override String get baseUrl => 'https://generativelanguage.googleapis.com/v1beta';
   List<AiModel>? _cached;
+  String? _cachedKey;
 
-  @override Future<List<AiModel>> fetchModels() async {
-    if (_cached != null) return _cached!;
+  static final List<AiModel> _fallback = [
+    AiModel(id: 'gemini-2.0-flash', displayName: 'Gemini 2.0 Flash'),
+    AiModel(id: 'gemini-2.0-flash-lite', displayName: 'Gemini 2.0 Flash Lite'),
+  ];
+
+  @override Future<List<AiModel>> fetchModels(String apiKey) async {
+    if (_cached != null && _cachedKey == apiKey) return _cached!;
+    if (apiKey.isEmpty) return [];
     try {
-      final key = AiService.instance.apiKey;
-      if (key == null || key.isEmpty) return [];
+      final key = apiKey;
       final r = await Dio().get('$baseUrl/models?key=$key', options: Options(sendTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 10)));
       if (r.statusCode == 200 && r.data != null) {
         final list = (r.data['models'] as List?) ?? [];
@@ -113,12 +134,15 @@ class GeminiProvider extends AiProvider {
           final id = name.startsWith('models/') ? name.substring(7) : name;
           final ctx = m['inputTokenLimit'] as int? ?? 0;
           return AiModel(id: id, displayName: m['displayName'] as String? ?? id, isFree: id.contains('flash') && !id.contains('pro'), description: ctx > 0 ? '${(ctx/1000).round()}K ctx' : null);
-        }).toList();
+        }).where((m) => m.id.isNotEmpty).toList();
         _cached!.sort((a, b) { if (a.isFree && !b.isFree) return -1; if (!a.isFree && b.isFree) return 1; return a.displayName.compareTo(b.displayName); });
-        return _cached!;
+        if (_cached!.isNotEmpty) {
+          _cachedKey = apiKey;
+          return _cached!;
+        }
       }
     } catch (e) { debugPrint('[Gemini] $e'); }
-    return [];
+    return _fallback;
   }
 
   @override Future<String> sendRequest({required String apiKey, required String model, required List<Map<String, String>> messages, int maxTokens = 2000, double temperature = 0.7}) async {
@@ -143,11 +167,12 @@ class AiService {
 
   String? _apiKey;
   AiProvider _provider = AiProviders.openRouter;
-  String _model = 'Free Models Router';
+  String _model = '';
   List<AiModel>? _cachedModels;
 
   String? get apiKey => _apiKey;
-  bool get isConfigured => _apiKey != null && _apiKey!.isNotEmpty;
+  bool get isConfigured =>
+      _apiKey != null && _apiKey!.isNotEmpty && _model.isNotEmpty;
   AiProvider get provider => _provider;
   String get model => _model;
   void setProvider(AiProvider p) => _provider = p;
@@ -155,21 +180,48 @@ class AiService {
   List<AiModel> get availableModels => _cachedModels ?? [];
 
   void configure({required String apiKey, String? providerName, String? model}) {
-    _apiKey = apiKey;
+    _apiKey = apiKey.isEmpty ? null : apiKey;
     if (providerName != null) _provider = AiProviders.getByName(providerName);
     if (model != null) _model = model;
+    _cachedModels = null;
   }
 
-  Future<List<AiModel>> fetchModels() async { _cachedModels = await _provider.fetchModels(); return _cachedModels!; }
+  /// Restores the provider, key and model saved from the Settings screen.
+  Future<void> loadFromPrefs(SharedPreferences prefs) async {
+    final providerName = prefs.getString('ai_provider');
+    if (providerName != null) _provider = AiProviders.getByName(providerName);
+    final savedKey = prefs.getString('ai_key_${_provider.name}') ??
+        prefs.getString('ai_api_key') ??
+        '';
+    final savedModel = prefs.getString('ai_model_${_provider.name}') ??
+        prefs.getString('ai_model') ??
+        '';
+    configure(
+      apiKey: savedKey,
+      providerName: _provider.name,
+      model: savedModel,
+    );
+  }
+
+  Future<List<AiModel>> fetchModels() async {
+    _cachedModels = await _provider.fetchModels(_apiKey ?? '');
+    return _cachedModels!;
+  }
 
   Future<AiResponse> sendPrompt({required String prompt, required String currentContent}) async {
-    if (!isConfigured) throw Exception('AI not configured');
+    if (!isConfigured) {
+      throw Exception(
+          'AI is not configured. Add an API key and select a model in Settings.');
+    }
     final msgs = [{'role': 'system', 'content': 'You are an AI assistant for Notsmith. Help improve note content, generate questions, create diagrams. Respond in the same language.'}, {'role': 'user', 'content': 'Content:\n$currentContent\n\nRequest: $prompt'}];
     final content = await _provider.sendRequest(apiKey: _apiKey!, model: _model, messages: msgs);
     return AiResponse(content: content, changeDescription: 'AI suggestion');
   }
 
-  Future<bool> testConnection() async => _provider.testConnection(_apiKey!, _model);
+  Future<bool> testConnection() async {
+    if (!isConfigured) return false;
+    return _provider.testConnection(_apiKey!, _model);
+  }
 }
 
 @immutable
