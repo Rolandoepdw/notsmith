@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:uuid/uuid.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
 import 'package:notsmith/features/notes/domain/entities/question.dart';
 

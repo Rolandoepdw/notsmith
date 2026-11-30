@@ -33,7 +33,7 @@ class ImportExportCubit extends Cubit<ImportExportState> {
         return;
       }
       final path = result.files.single.path!;
-      final note = await ImportService.instance.importNote(path);
+      await ImportService.instance.importNote(path);
       emit(state.copyWith(
         status: ImportExportStatus.success,
         filePath: path,

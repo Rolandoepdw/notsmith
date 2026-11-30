@@ -72,7 +72,7 @@ class ImageViewerWidget extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 300),
       child: Image.file(file, width: double.infinity, fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => Container(height: 150, color: const Color(0xFF1A1A1A),
+        errorBuilder: (_, _, _) => Container(height: 150, color: const Color(0xFF1A1A1A),
           child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48)))),
     );
   }

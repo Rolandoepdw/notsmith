@@ -54,8 +54,8 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
 
     final allAnswered = state.note?.questions.every((q) {
       final id = q.when(
-        multipleChoice: (id, _, __, ___, ____, _____) => id,
-        trueFalse: (id, _, __, ___, ____) => id,
+        multipleChoice: (id, _, _, _, _, _) => id,
+        trueFalse: (id, _, _, _, _) => id,
       );
       return answers.containsKey(id);
     }) ?? false;

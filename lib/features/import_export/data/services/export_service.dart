@@ -37,8 +37,8 @@ class ExportService {
             'prompt': prompt,
             'options': options,
             'correctOptionIndex': correctIndex,
-            if (explCorrect != null) 'explanationCorrect': explCorrect,
-            if (explIncorrect != null) 'explanationIncorrect': explIncorrect,
+            'explanationCorrect': ?explCorrect,
+            'explanationIncorrect': ?explIncorrect,
           };
         },
         trueFalse: (id, prompt, correctAnswer, explCorrect, explIncorrect) {
@@ -46,8 +46,8 @@ class ExportService {
             'type': 'true_false',
             'prompt': prompt,
             'correctAnswer': correctAnswer,
-            if (explCorrect != null) 'explanationCorrect': explCorrect,
-            if (explIncorrect != null) 'explanationIncorrect': explIncorrect,
+            'explanationCorrect': ?explCorrect,
+            'explanationIncorrect': ?explIncorrect,
           };
         },
       );
@@ -87,7 +87,6 @@ class ExportService {
     }
 
     final zipBytes = ZipEncoder().encode(archive);
-    if (zipBytes == null) throw Exception('Failed to create ZIP');
 
     // Write .nsmith file
     final documentsDir = await getApplicationDocumentsDirectory();

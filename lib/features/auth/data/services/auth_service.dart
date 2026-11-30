@@ -23,6 +23,7 @@ class AuthService {
       // ignore: avoid_print
       print('[AuthService] signOut error: $e\n$stackTrace');
       _currentUser = null;
+      return null;
     }
   }
 

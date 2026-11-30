@@ -1,14 +1,9 @@
-import 'dart:io';
 import 'package:googleapis/drive/v3.dart' as drive;
-import 'package:googleapis_auth/auth_io.dart';
 import 'package:notsmith/features/auth/data/services/auth_service.dart';
-import 'package:notsmith/features/import_export/data/services/export_service.dart';
 
 class BackupService {
   static final BackupService instance = BackupService._();
   BackupService._();
-
-  static const _backupFolderName = 'Notsmith Backups';
 
   /// Creates a local backup file (.nsmith) for the given note.
   /// TODO: Upload to Google Drive when OAuth2 is configured.

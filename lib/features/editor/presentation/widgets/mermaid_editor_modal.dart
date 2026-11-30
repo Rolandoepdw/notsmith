@@ -17,7 +17,6 @@ class MermaidEditorModal extends StatefulWidget {
 
 class _MermaidEditorModalState extends State<MermaidEditorModal> {
   final _codeController = TextEditingController();
-  String _previewError = '';
 
   @override
   void initState() {
