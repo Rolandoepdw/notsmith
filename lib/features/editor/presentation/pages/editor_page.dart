@@ -123,55 +123,114 @@ class _EditorPageState extends State<EditorPage> {
                 },
               ),
             ),
-            BlocBuilder<EditorCubit, EditorFormState>(
-              buildWhen: (previous, current) =>
-                  previous.status != current.status,
-              builder: (context, state) {
-                if (state.status == EditorStatus.saving) {
-                  return const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 12,
-                          height: 12,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        SizedBox(width: 8),
-                        Text('Saving...',
-                            style: TextStyle(color: Color(0xFF9E9E9E))),
-                      ],
-                    ),
-                  );
-                }
-                if (state.status == EditorStatus.saved) {
-                  return const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check,
-                            color: Color(0xFFE8754A), size: 16),
-                        SizedBox(width: 8),
-                        Text('Saved',
-                            style: TextStyle(color: Color(0xFFE8754A))),
-                      ],
-                    ),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+            _buildStatusBar(),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildStatusBar() {
+    return Container(
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: const BoxDecoration(
+        color: Color(0xFF111111),
+        border: Border(top: BorderSide(color: Color(0xFF252525))),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _cubit.controller,
+              builder: (context, _) {
+                final plain = _cubit.controller.document.toPlainText();
+                final text = plain.endsWith('\n')
+                    ? plain.substring(0, plain.length - 1)
+                    : plain;
+                final words = RegExp(r'\S+').allMatches(text).length;
+                final chars = text.length;
+                final offset = _cubit.controller.selection.baseOffset
+                    .clamp(0, plain.length)
+                    .toInt();
+                final before = plain.substring(0, offset);
+                final line = '\n'.allMatches(before).length + 1;
+                final column = offset - before.lastIndexOf('\n');
+                final minutes = (words / 200).ceil();
+
+                return Text(
+                  '$words words   ·   $chars chars   ·   Ln $line, Col $column'
+                  '${words > 0 ? '   ·   ~$minutes min read' : ''}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF9E9E9E),
+                    fontFamily: 'JetBrainsMono',
+                    letterSpacing: 0.2,
+                  ),
+                );
+              },
+            ),
+          ),
+          BlocBuilder<EditorCubit, EditorFormState>(
+            buildWhen: (previous, current) =>
+                previous.status != current.status ||
+                previous.isDirty != current.isDirty,
+            builder: (context, state) {
+              if (state.status == EditorStatus.saving) {
+                return const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 8,
+                      height: 8,
+                      child: CircularProgressIndicator(strokeWidth: 1.2),
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      'Saving...',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF9E9E9E),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              if (state.status == EditorStatus.saved && !state.isDirty) {
+                return const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check, size: 12, color: Color(0xFFE8754A)),
+                    SizedBox(width: 4),
+                    Text(
+                      'Saved',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFFE8754A),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              if (state.isDirty) {
+                return const Text(
+                  'Unsaved',
+                  style: TextStyle(fontSize: 10, color: Color(0xFF616161)),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEditor() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: QuillEditor.basic(controller: _cubit.controller),
     );
   }
