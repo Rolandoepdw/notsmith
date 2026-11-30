@@ -8,6 +8,9 @@ class DatabaseHelper {
 
   static Database? _database;
 
+  /// Optional path override used by tests (e.g. in-memory database).
+  static String? overridePath;
+
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDB();
@@ -18,12 +21,15 @@ class DatabaseHelper {
   static const String _dbName = 'notsmith.db';
 
   Future<Database> _initDB() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, _dbName);
+    final path = overridePath ?? join(await getDatabasesPath(), _dbName);
 
     return await openDatabase(
       path,
       version: _version,
+      onConfigure: (db) async {
+        // Required for the ON DELETE CASCADE rules to take effect.
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );

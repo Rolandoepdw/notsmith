@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/note.dart';
-import '../../domain/entities/content_segment.dart';
 
 part 'note_dto.freezed.dart';
 part 'note_dto.g.dart';

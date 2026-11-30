@@ -1,4 +1,3 @@
-import 'package:sqflite/sqflite.dart';
 import 'package:notsmith/core/database/database_helper.dart';
 import 'package:notsmith/features/notes/data/models/note_dto.dart';
 
@@ -53,17 +52,32 @@ class NoteLocalDataSource {
 
     Future<void> insert(NoteDto note) async {
         final db = await _db.database;
-        await db.insert('notes', {
-                'id': note.id,
-                'title': note.title,
-                'contentMd': note.contentMd,
-                'coverImageSrc': note.coverImageSrc,
-                'assetsJson': note.assetsJson,
-                'questionsJson': note.questionsJson,
-                'mermaidChartsJson': note.mermaidChartsJson,
-                'createdAt': note.createdAt.millisecondsSinceEpoch,
-                'updatedAt': note.updatedAt.millisecondsSinceEpoch
-            }, conflictAlgorithm: ConflictAlgorithm.replace);
+        // Upsert instead of INSERT OR REPLACE: REPLACE deletes the previous
+        // row, which would trigger ON DELETE CASCADE and wipe favorites,
+        // tags and progress every time a note is saved.
+        await db.rawInsert('''
+            INSERT INTO notes (id, title, contentMd, coverImageSrc, assetsJson,
+              questionsJson, mermaidChartsJson, createdAt, updatedAt)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              title = excluded.title,
+              contentMd = excluded.contentMd,
+              coverImageSrc = excluded.coverImageSrc,
+              assetsJson = excluded.assetsJson,
+              questionsJson = excluded.questionsJson,
+              mermaidChartsJson = excluded.mermaidChartsJson,
+              updatedAt = excluded.updatedAt
+        ''', [
+            note.id,
+            note.title,
+            note.contentMd,
+            note.coverImageSrc,
+            note.assetsJson,
+            note.questionsJson,
+            note.mermaidChartsJson,
+            note.createdAt.millisecondsSinceEpoch,
+            note.updatedAt.millisecondsSinceEpoch,
+        ]);
     }
 
     Future<void> update(NoteDto note) async {

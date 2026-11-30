@@ -107,7 +107,7 @@ class FavoriteLocalDataSource {
     await db.insert('favorites', {
       'noteId': noteId,
       'createdAt': DateTime.now().millisecondsSinceEpoch,
-    });
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> remove(String noteId) async {

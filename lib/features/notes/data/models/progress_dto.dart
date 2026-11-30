@@ -26,6 +26,7 @@ abstract class ProgressDto with _$ProgressDto {
         readingTimeSeconds: (json['readingTimeSeconds'] as num?)?.toInt() ?? 0,
       );
 
+  @override
   Map<String, dynamic> toJson() => {
         'noteId': noteId,
         'questionsAnswered': questionsAnswered,

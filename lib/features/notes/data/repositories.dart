@@ -41,7 +41,27 @@ class NoteRepositoryImpl implements NoteRepository {
   @override
   Future<List<Note>> getAll() async {
     final dtos = await _noteDs.getAll();
-    return dtos.map((d) => d.toEntity()).toList();
+    final favoriteIds = (await _favoriteDs.getFavoriteIds()).toSet();
+    final notes = <Note>[];
+    for (final dto in dtos) {
+      notes.add(await _hydrate(dto.toEntity(), favoriteIds: favoriteIds));
+    }
+    return notes;
+  }
+
+  /// Loads the relations that are stored in their own tables (favorites,
+  /// tags and progress) so the UI gets a complete note.
+  Future<Note> _hydrate(Note note, {Set<String>? favoriteIds}) async {
+    final isFavorite = favoriteIds != null
+        ? favoriteIds.contains(note.id)
+        : await _favoriteDs.isFavorite(note.id);
+    final tags = await _tagDs.getTagsByNoteId(note.id);
+    final progressDto = await _progressDs.getByNoteId(note.id);
+    return note.copyWith(
+      isFavorite: isFavorite,
+      tags: tags,
+      progress: progressDto?.toEntity(),
+    );
   }
 
   @override
@@ -71,25 +91,39 @@ class NoteRepositoryImpl implements NoteRepository {
       for (final m in mermaidDtos) { charts[m.id] = m.definition; }
       note = note.copyWith(mermaidCharts: charts);
     }
-    return note;
+    return _hydrate(note);
   }
 
   @override
   Future<List<Note>> getByCollection(String collectionId) async {
     final dtos = await _noteDs.getByCollection(collectionId);
-    return dtos.map((d) => d.toEntity()).toList();
+    final favoriteIds = (await _favoriteDs.getFavoriteIds()).toSet();
+    final notes = <Note>[];
+    for (final dto in dtos) {
+      notes.add(await _hydrate(dto.toEntity(), favoriteIds: favoriteIds));
+    }
+    return notes;
   }
 
   @override
   Future<List<Note>> getFavorites() async {
     final dtos = await _noteDs.getFavorites();
-    return dtos.map((d) => d.toEntity()).toList();
+    final notes = <Note>[];
+    for (final dto in dtos) {
+      notes.add(await _hydrate(dto.toEntity(), favoriteIds: {dto.id}));
+    }
+    return notes;
   }
 
   @override
   Future<List<Note>> search(String query) async {
     final dtos = await _noteDs.search(query);
-    return dtos.map((d) => d.toEntity()).toList();
+    final favoriteIds = (await _favoriteDs.getFavoriteIds()).toSet();
+    final notes = <Note>[];
+    for (final dto in dtos) {
+      notes.add(await _hydrate(dto.toEntity(), favoriteIds: favoriteIds));
+    }
+    return notes;
   }
 
   @override
@@ -120,24 +154,26 @@ class NoteRepositoryImpl implements NoteRepository {
     }
     // Save questions
     await _questionDs.deleteByNoteId(note.id);
+    final questionInserts = <Future<void>>[];
     for (final q in note.questions) {
       q.when(
         multipleChoice: (id, prompt, options, correctIdx, expCorrect, expIncorrect) {
-          _questionDs.insert(QuestionDto(
+          questionInserts.add(_questionDs.insert(QuestionDto(
             id: id, noteId: note.id, type: 'multipleChoice',
             prompt: prompt, options: options.join('|'), correctAnswer: correctIdx.toString(),
             explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
-          ));
+          )));
         },
         trueFalse: (id, prompt, correctAnswer, expCorrect, expIncorrect) {
-          _questionDs.insert(QuestionDto(
+          questionInserts.add(_questionDs.insert(QuestionDto(
             id: id, noteId: note.id, type: 'trueFalse',
             prompt: prompt, correctAnswer: correctAnswer.toString(),
             explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
-          ));
+          )));
         },
       );
     }
+    await Future.wait(questionInserts);
     // Save mermaid charts
     await _mermaidDs.deleteByNoteId(note.id);
     for (final entry in note.mermaidCharts.entries) {
@@ -146,6 +182,11 @@ class NoteRepositoryImpl implements NoteRepository {
         noteId: note.id,
         definition: entry.value,
       ));
+    }
+    // Save tags
+    await _tagDs.deleteByNoteId(note.id);
+    for (final tag in note.tags) {
+      await _tagDs.addTag(note.id, tag);
     }
   }
 
