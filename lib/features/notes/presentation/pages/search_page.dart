@@ -76,7 +76,7 @@ class _SearchPageState extends State<SearchPage> {
           controller: _searchController,
           autofocus: true,
           decoration: const InputDecoration(
-            hintText: 'Buscar... #tag',
+            hintText: 'Search... #tag',
             hintStyle: TextStyle(color: Color(0xFF616161)),
             border: InputBorder.none,
           ),
@@ -111,7 +111,7 @@ class _SearchPageState extends State<SearchPage> {
             Icon(Icons.search, size: 64, color: Color(0xFF252525)),
             SizedBox(height: 16),
             Text(
-              'Busca por título, contenido o #tag',
+              'Search by title, content or #tag',
               style: TextStyle(color: Color(0xFF616161)),
             ),
           ],
@@ -127,7 +127,7 @@ class _SearchPageState extends State<SearchPage> {
             Icon(Icons.search_off, size: 64, color: Color(0xFF252525)),
             SizedBox(height: 16),
             Text(
-              'No se encontraron resultados',
+              'No results found',
               style: TextStyle(color: Color(0xFF616161)),
             ),
           ],
@@ -140,15 +140,33 @@ class _SearchPageState extends State<SearchPage> {
       itemCount: _results.length,
       itemBuilder: (context, index) {
         final note = _results[index];
+        final progress = note.progress;
+        final percent = progress == null
+            ? 0
+            : progress.totalQuestions > 0
+                ? ((progress.questionsAnswered / progress.totalQuestions) * 100)
+                    .round()
+                    .clamp(0, 100)
+                    .toInt()
+                : (progress.completed ? 100 : 0);
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: NoteCard(
             id: note.id,
             title: note.title,
-            progress: note.progress?.questionsAnswered ?? 0,
+            progress: percent,
             isCompleted: note.progress?.completed ?? false,
             isFavorite: note.isFavorite,
             tags: note.tags,
+            keySuffix: 'search',
+            onDelete: () async {
+              await context.read<DeleteNoteUseCase>()(note.id);
+              await _search(_currentQuery);
+            },
+            onToggleFavorite: () async {
+              await context.read<ToggleFavoriteUseCase>()(note.id);
+              await _search(_currentQuery);
+            },
           ),
         );
       },

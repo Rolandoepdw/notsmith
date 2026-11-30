@@ -2,11 +2,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_quill/flutter_quill.dart' show QuillController, QuillEditor;
+import 'package:flutter_quill/flutter_quill.dart' show QuillEditor;
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
-import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_toolbar.dart';
@@ -29,13 +28,11 @@ class EditorPage extends StatefulWidget {
 class _EditorPageState extends State<EditorPage> {
   late final EditorCubit _cubit;
   final _titleController = TextEditingController();
-  late final AutoSavePreferences _autoSavePrefs;
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<EditorCubit>();
-    _autoSavePrefs = context.read<AutoSavePreferences>();
     if (widget.noteId != null) {
       _cubit.loadNote(widget.noteId!);
     } else {
@@ -92,7 +89,7 @@ class _EditorPageState extends State<EditorPage> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.save, color: Color(0xFFE8754A)),
-                      onPressed: state.isDirty ? _cubit.save : null,
+                      onPressed: state.isDirty ? () => _onSavePressed(context) : null,
                       tooltip: 'Save',
                     ),
                     IconButton(
@@ -114,23 +111,6 @@ class _EditorPageState extends State<EditorPage> {
               onInsertImage: () => _pickImage(),
               onInsertAudio: () => _showAudioRecorder(),
               onOpenAi: () => _showAiPanel(),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: TextField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  hintText: 'Note Title...',
-                  border: InputBorder.none,
-                  hintStyle: TextStyle(color: Color(0xFF616161)),
-                ),
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFFF5F5F5),
-                ),
-                onChanged: _cubit.updateTitle,
-              ),
             ),
             Expanded(
               child: BlocBuilder<EditorCubit, EditorFormState>(
@@ -159,7 +139,7 @@ class _EditorPageState extends State<EditorPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         SizedBox(width: 8),
-                        Text('Guardando...',
+                        Text('Saving...',
                             style: TextStyle(color: Color(0xFF9E9E9E))),
                       ],
                     ),
@@ -172,10 +152,10 @@ class _EditorPageState extends State<EditorPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.check,
-                            color: Color(0xFF41E185), size: 16),
+                            color: Color(0xFFE8754A), size: 16),
                         SizedBox(width: 8),
-                        Text('Guardado ✓',
-                            style: TextStyle(color: Color(0xFF41E185))),
+                        Text('Saved',
+                            style: TextStyle(color: Color(0xFFE8754A))),
                       ],
                     ),
                   );
@@ -257,7 +237,7 @@ class _EditorPageState extends State<EditorPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al importar imagen: $e')),
+          SnackBar(content: Text('Failed to import image: $e')),
         );
       }
     }
@@ -301,9 +281,9 @@ class _EditorPageState extends State<EditorPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1A1A1A),
-        title: const Text('Aplicar cambios de IA', style: TextStyle(color: Color(0xFFF5F5F5))),
+        title: const Text('Apply AI changes', style: TextStyle(color: Color(0xFFF5F5F5))),
         content: const Text(
-          '¿Cómo quieres aplicar los cambios?',
+          'How would you like to apply the changes?',
           style: TextStyle(color: Color(0xFF9E9E9E)),
         ),
         actions: [
@@ -312,14 +292,14 @@ class _EditorPageState extends State<EditorPage> {
               Navigator.pop(ctx);
               _cubit.appendContent(newContent);
             },
-            child: const Text('Añadir al final', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text('Append to end', style: TextStyle(color: Color(0xFF9E9E9E))),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _cubit.replaceContent(newContent);
             },
-            child: const Text('Reemplazar todo', style: TextStyle(color: Color(0xFFFFB4AB))),
+            child: const Text('Replace all', style: TextStyle(color: Color(0xFFE8754A))),
           ),
           ElevatedButton(
             onPressed: () {
@@ -328,7 +308,80 @@ class _EditorPageState extends State<EditorPage> {
               _cubit.insertShortcode(newContent);
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
-            child: const Text('Insertar en cursor', style: TextStyle(color: Color(0xFF0D0D0D))),
+            child: const Text('Insert at cursor', style: TextStyle(color: Color(0xFF0D0D0D))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onSavePressed(BuildContext context) {
+    if (_cubit.state.title.trim().isEmpty) {
+      _showTitleSaveDialog(context);
+    } else {
+      _cubit.save();
+    }
+  }
+
+  void _showTitleSaveDialog(BuildContext context) {
+    final dialogController = TextEditingController(text: _cubit.state.title);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: const Text(
+          'Save Note',
+          style: TextStyle(color: Color(0xFFF5F5F5), fontSize: 18),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Please enter a title for the note:',
+              style: TextStyle(color: Color(0xFF9E9E9E), fontSize: 14),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: dialogController,
+              autofocus: true,
+              style: const TextStyle(color: Color(0xFFF5F5F5)),
+              decoration: const InputDecoration(
+                hintText: 'Note name...',
+                hintStyle: TextStyle(color: Color(0xFF616161)),
+                enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFF252525)),
+                ),
+                focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Color(0xFFE8754A)),
+                ),
+              ),
+              onSubmitted: (val) {
+                if (val.trim().isNotEmpty) {
+                  _cubit.updateTitle(val.trim());
+                  Navigator.pop(ctx);
+                  _cubit.save();
+                }
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final val = dialogController.text.trim();
+              if (val.isNotEmpty) {
+                _cubit.updateTitle(val);
+                Navigator.pop(ctx);
+                _cubit.save();
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
+            child: const Text('Save', style: TextStyle(color: Color(0xFF0D0D0D))),
           ),
         ],
       ),
@@ -365,13 +418,49 @@ class _EditorPageState extends State<EditorPage> {
                       color: const Color(0xFF252525),
                       borderRadius: BorderRadius.circular(2)),
                 ),
-                const Text('Opciones',
+                const Text('Options',
                     style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFFF5F5F5))),
                 const SizedBox(height: 16),
-                const Text('Imagen de portada',
+                const Text('Note title',
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFF5F5F5))),
+                const SizedBox(height: 8),
+                BlocBuilder<EditorCubit, EditorFormState>(
+                  buildWhen: (previous, current) =>
+                      previous.title != current.title,
+                  builder: (context, state) {
+                    return TextField(
+                      controller: _titleController,
+                      style: const TextStyle(color: Color(0xFFF5F5F5)),
+                      decoration: InputDecoration(
+                        hintText: 'Untitled',
+                        hintStyle: const TextStyle(color: Color(0xFF616161)),
+                        filled: true,
+                        fillColor: const Color(0xFF111111),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFF252525)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFF252525)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFE8754A)),
+                        ),
+                      ),
+                      onChanged: _cubit.updateTitle,
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                const Text('Cover image',
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -404,10 +493,68 @@ class _EditorPageState extends State<EditorPage> {
                     );
                   },
                 ),
+                const SizedBox(height: 24),
+                const Divider(color: Color(0xFF252525)),
+                const SizedBox(height: 8),
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: Color(0xFFE8754A)),
+                  title: const Text(
+                    'Delete note',
+                    style: TextStyle(color: Color(0xFFE8754A), fontWeight: FontWeight.w600),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _showDeleteConfirmationDialog(context);
+                  },
+                ),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  void _showDeleteConfirmationDialog(BuildContext context) {
+    final title = _cubit.state.title.isEmpty ? 'this note' : '"${_cubit.state.title}"';
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A1A),
+        title: const Text(
+          'Delete note?',
+          style: TextStyle(color: Color(0xFFF5F5F5), fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'Are you sure you want to delete $title? This action cannot be undone.',
+          style: const TextStyle(color: Color(0xFF9E9E9E)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(context);
+              final router = GoRouter.of(context);
+              navigator.pop();
+              await _cubit.deleteNote();
+              if (!mounted) return;
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Note deleted')),
+              );
+              if (navigator.canPop()) {
+                navigator.pop();
+              } else {
+                router.go('/');
+              }
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE8754A)),
+            child: const Text('Delete', style: TextStyle(color: Color(0xFF0D0D0D), fontWeight: FontWeight.w600)),
+          ),
+        ],
       ),
     );
   }

@@ -22,12 +22,14 @@ abstract class EditorModule {
   EditorCubit editorCubit(
     GetNoteByIdUseCase getNoteById,
     SaveNoteUseCase saveNote,
+    DeleteNoteUseCase deleteNote,
     MarkdownConverter converter,
     AutoSavePreferences autoSavePrefs,
   ) =>
       EditorCubit(
         getNoteById: getNoteById,
         saveNote: saveNote,
+        deleteNote: deleteNote,
         converter: converter,
         autoSavePrefs: autoSavePrefs,
       );

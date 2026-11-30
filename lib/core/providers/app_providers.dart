@@ -11,7 +11,6 @@ import 'package:notsmith/features/notes/presentation/cubit/library_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/import_export/presentation/cubit/import_export_cubit.dart';
 import 'package:notsmith/features/ai_assistant/presentation/cubit/ai_cubit.dart';
-import 'package:notsmith/features/ai_assistant/data/services/ai_service.dart';
 import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 class AppProviders extends StatelessWidget {
@@ -46,6 +45,12 @@ class AppProviders extends StatelessWidget {
         ),
         Provider<SearchNotesUseCase>(
           create: (_) => getIt<SearchNotesUseCase>(),
+        ),
+        Provider<DeleteNoteUseCase>(
+          create: (_) => getIt<DeleteNoteUseCase>(),
+        ),
+        Provider<ToggleFavoriteUseCase>(
+          create: (_) => getIt<ToggleFavoriteUseCase>(),
         ),
         Provider<AutoSavePreferences>(
           create: (_) => getIt<AutoSavePreferences>(),

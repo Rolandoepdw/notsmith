@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart'
-    show QuillController, Document, TextSelection, ChangeSource;
+    show QuillController, Document, ChangeSource;
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
-import 'package:notsmith/features/notes/domain/entities/content_segment.dart';
 import 'package:notsmith/features/notes/domain/entities/question.dart';
 import 'package:notsmith/features/notes/domain/use_cases.dart';
 
 class EditorCubit extends Cubit<EditorFormState> {
   final GetNoteByIdUseCase _getNoteById;
   final SaveNoteUseCase _saveNote;
+  final DeleteNoteUseCase _deleteNote;
   final MarkdownConverter _converter;
   final AutoSavePreferences _autoSavePrefs;
 
@@ -24,10 +24,12 @@ class EditorCubit extends Cubit<EditorFormState> {
   EditorCubit({
     required GetNoteByIdUseCase getNoteById,
     required SaveNoteUseCase saveNote,
+    required DeleteNoteUseCase deleteNote,
     required MarkdownConverter converter,
     required AutoSavePreferences autoSavePrefs,
   })  : _getNoteById = getNoteById,
         _saveNote = saveNote,
+        _deleteNote = deleteNote,
         _converter = converter,
         _autoSavePrefs = autoSavePrefs,
         super(const EditorFormState());
@@ -127,6 +129,15 @@ class EditorCubit extends Cubit<EditorFormState> {
       print('[EditorCubit] save error: $e\n$stackTrace');
       emit(state.copyWith(status: EditorStatus.error, error: e.toString()));
     }
+  }
+
+  Future<void> deleteNote() async {
+    _autoSaveTimer?.cancel();
+    final id = state.noteId;
+    if (id != null) {
+      await _deleteNote(id);
+    }
+    emit(state.copyWith(noteId: null, isDirty: false));
   }
 
   void setCoverImage(String? path) {

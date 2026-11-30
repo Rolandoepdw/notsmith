@@ -145,12 +145,16 @@ extension GetItInjectableX on _i174.GetIt {
       () => notesModule.homeCubit(
         gh<_i125.GetNotesUseCase>(),
         gh<_i125.GetCollectionsUseCase>(),
+        gh<_i125.DeleteNoteUseCase>(),
+        gh<_i125.ToggleFavoriteUseCase>(),
       ),
     );
     gh.factory<_i279.LibraryCubit>(
       () => notesModule.libraryCubit(
         gh<_i125.GetNotesUseCase>(),
         gh<_i125.GetCollectionsUseCase>(),
+        gh<_i125.DeleteNoteUseCase>(),
+        gh<_i125.ToggleFavoriteUseCase>(),
       ),
     );
     gh.factory<_i336.NoteReaderCubit>(
@@ -160,6 +164,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => editorModule.editorCubit(
         gh<_i125.GetNoteByIdUseCase>(),
         gh<_i125.SaveNoteUseCase>(),
+        gh<_i125.DeleteNoteUseCase>(),
         gh<_i455.MarkdownConverter>(),
         gh<_i149.AutoSavePreferences>(),
       ),

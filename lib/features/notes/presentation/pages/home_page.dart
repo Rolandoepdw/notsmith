@@ -30,7 +30,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF1A1A1A),
         title: const Text(
-          '🔨 Notsmith',
+          'Notsmith',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -64,7 +64,7 @@ class _HomePageState extends State<HomePage> {
             return Center(
               child: Text(
                 'Error: ${state.error}',
-                style: const TextStyle(color: Color(0xFFFFB4AB)),
+                style: const TextStyle(color: Color(0xFFFFB59B)),
               ),
             );
           }
@@ -143,49 +143,49 @@ class _HomePageState extends State<HomePage> {
                 // Favorites section
                 if (state.favorites.isNotEmpty) ...[
                   const Text(
-                    '⭐ Favorites',
+                    'Favorites',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFFF5F5F5),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...state.favorites.map((l) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: NoteCard(
-                      id: l.id,
-                      title: l.title,
-                      progress: l.progress,
-                      isCompleted: l.isCompleted,
-                      isFavorite: true,
-                      tags: l.tags,
-                    ),
-                  )),
+                  ...state.favorites.map((l) => NoteCard(
+                        id: l.id,
+                        title: l.title,
+                        progress: l.progress,
+                        isCompleted: l.isCompleted,
+                        isFavorite: true,
+                        tags: l.tags,
+                        keySuffix: 'favorite',
+                        onDelete: () => _cubit.deleteNote(l.id),
+                        onToggleFavorite: () => _cubit.toggleFavorite(l.id),
+                      )),
                   const SizedBox(height: 24),
                 ],
 
                 // All notes
                 const Text(
-                  'Recent Notes',
+                  'Recent notes',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFF5F5F5),
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...state.notes.map((l) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: NoteCard(
-                    id: l.id,
-                    title: l.title,
-                    progress: l.progress,
-                    isCompleted: l.isCompleted,
-                    isFavorite: l.isFavorite,
-                    tags: l.tags,
-                  ),
-                )),
+                ...state.notes.map((l) => NoteCard(
+                      id: l.id,
+                      title: l.title,
+                      progress: l.progress,
+                      isCompleted: l.isCompleted,
+                      isFavorite: l.isFavorite,
+                      tags: l.tags,
+                      keySuffix: 'all',
+                      onDelete: () => _cubit.deleteNote(l.id),
+                      onToggleFavorite: () => _cubit.toggleFavorite(l.id),
+                    )),
               ],
             ),
           );
@@ -212,7 +212,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Forja tu primera lección',
+            'Forge your first lesson',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -221,7 +221,7 @@ class _HomePageState extends State<HomePage> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Importa un archivo .nsmith o crea una nueva',
+            'Import a .nsmith file or create a new one',
             style: TextStyle(
               fontSize: 14,
               color: Color(0xFF616161),
@@ -231,7 +231,7 @@ class _HomePageState extends State<HomePage> {
           ElevatedButton.icon(
             onPressed: () => context.go('/editor'),
             icon: const Icon(Icons.add),
-            label: const Text('Crear lección'),
+            label: const Text('Create lesson'),
           ),
         ],
       ),

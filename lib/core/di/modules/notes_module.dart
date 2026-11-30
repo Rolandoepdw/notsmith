@@ -104,10 +104,14 @@ abstract class NotesModule {
   HomeCubit homeCubit(
     GetNotesUseCase getNotes,
     GetCollectionsUseCase getCollections,
+    DeleteNoteUseCase deleteNote,
+    ToggleFavoriteUseCase toggleFavorite,
   ) =>
       HomeCubit(
         getNotes: getNotes,
         getCollections: getCollections,
+        deleteNote: deleteNote,
+        toggleFavorite: toggleFavorite,
       );
 
   @injectable
@@ -120,9 +124,13 @@ abstract class NotesModule {
   LibraryCubit libraryCubit(
     GetNotesUseCase getNotes,
     GetCollectionsUseCase getCollections,
+    DeleteNoteUseCase deleteNote,
+    ToggleFavoriteUseCase toggleFavorite,
   ) =>
       LibraryCubit(
         getNotes: getNotes,
         getCollections: getCollections,
+        deleteNote: deleteNote,
+        toggleFavorite: toggleFavorite,
       );
 }
