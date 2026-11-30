@@ -157,4 +157,5 @@ Botones de acceso rápido para acciones comunes:
 - **Offline first:** Si no hay conexión, el panel IA muestra mensaje "Sin conexión" con opción de reintentar
 - **Rate limiting:** Máximo 1 request cada 5 segundos
 - **Contexto:** Siempre se envía el contenido completo actual + preguntas para que la IA tenga contexto
-- **Modelo:** Configurable en preferencias (DeepSeek por defecto)
+- **Proveedores:** OpenRouter, DeepSeek, Google Gemini y OpenCode Go, configurables desde Ajustes
+- **Modelo:** Se elige por proveedor, se restaura al iniciar y se valida antes de enviar la petición
