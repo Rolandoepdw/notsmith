@@ -11,6 +11,12 @@ void main() {
       expect(service.isConfigured, isFalse);
     });
 
+    test('registers OpenCode Go as a provider', () {
+      expect(AiProviders.getByName('OpenCode Go').name, 'OpenCode Go');
+      expect(AiProviders.openCodeGo.baseUrl,
+          'https://opencode.ai/zen/go/v1');
+    });
+
     test('restores provider, key and model from preferences', () async {
       SharedPreferences.setMockInitialValues({
         'ai_provider': 'DeepSeek',

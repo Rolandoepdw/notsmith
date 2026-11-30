@@ -155,10 +155,124 @@ class GeminiProvider extends AiProvider {
   }
 }
 
+class OpenCodeGoProvider extends AiProvider {
+  @override String get name => 'OpenCode Go';
+  @override String get baseUrl => 'https://opencode.ai/zen/go/v1';
+
+  static const _chatUrl =
+      'https://opencode.ai/inference/go/openai/v1/chat/completions';
+  static const _modelsUrl = 'https://opencode.ai/zen/go/v1/models';
+
+  List<AiModel>? _cached;
+  String? _cachedKey;
+  // Go routes requests by session; keep one stable id for the app process.
+  final String _sessionId =
+      DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+
+  static final List<AiModel> _fallback = [
+    AiModel(id: 'deepseek-v4.1-flash', displayName: 'DeepSeek V4.1 Flash'),
+    AiModel(id: 'deepseek-v4-pro', displayName: 'DeepSeek V4 Pro'),
+    AiModel(id: 'glm-5.3', displayName: 'GLM-5.3'),
+    AiModel(id: 'kimi-k3', displayName: 'Kimi K3'),
+  ];
+
+  @override Future<List<AiModel>> fetchModels(String apiKey) async {
+    if (_cached != null && _cachedKey == apiKey) return _cached!;
+    try {
+      final headers = <String, String>{'Accept': 'application/json'};
+      if (apiKey.isNotEmpty) headers['Authorization'] = 'Bearer $apiKey';
+      final r = await Dio().get(_modelsUrl,
+          options: Options(
+            headers: headers,
+            sendTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 15),
+          ));
+      if (r.statusCode == 200 && r.data != null) {
+        final list = (r.data['data'] as List?) ?? [];
+        final models = <AiModel>[];
+        for (final item in list) {
+          if (item is! Map) continue;
+          // Only keep models this app can call through chat completions.
+          final api = item['api'];
+          if (api is! Map || api['chat-completions'] == null) continue;
+          final id = item['id'] as String? ?? '';
+          if (id.isEmpty) continue;
+          final limit = item['limit'];
+          final context = limit is Map ? (limit['context'] as num?)?.toInt() : null;
+          models.add(AiModel(
+            id: id,
+            displayName: item['name'] as String? ?? id,
+            description: context != null && context > 0
+                ? '${(context / 1000).round()}K ctx'
+                : null,
+          ));
+        }
+        if (models.isNotEmpty) {
+          _cachedKey = apiKey;
+          _cached = models;
+          return models;
+        }
+      }
+    } catch (e) {
+      debugPrint('[OpenCodeGo] $e');
+    }
+    return _fallback;
+  }
+
+  @override Future<String> sendRequest({
+    required String apiKey,
+    required String model,
+    required List<Map<String, String>> messages,
+    int maxTokens = 2000,
+    double temperature = 0.7,
+  }) async {
+    try {
+      final r = await Dio().post(_chatUrl,
+          options: Options(
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+              'x-opencode-session': _sessionId,
+            },
+            sendTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 120),
+          ),
+          data: {
+            'model': model,
+            'messages': messages,
+            'max_tokens': maxTokens,
+            'temperature': temperature,
+          });
+      if (r.statusCode == 200 && r.data != null) {
+        final choices = r.data['choices'] as List?;
+        if (choices != null && choices.isNotEmpty) {
+          return choices[0]['message']['content'] as String? ?? '';
+        }
+      }
+      throw Exception('Empty response');
+    } on DioException catch (e) {
+      final code = e.response?.statusCode;
+      if (code == 401) throw Exception('Invalid key');
+      if (code == 403) throw Exception('OpenCode Go subscription required');
+      if (code == 429) throw Exception('Rate limit');
+      throw Exception('Failed: ${e.message}');
+    }
+  }
+}
+
 class AiProviders {
-  static final List<AiProvider> all = [OpenRouterProvider(), DeepSeekProvider(), GeminiProvider()];
-  static AiProvider getByName(String name) => all.firstWhere((p) => p.name == name, orElse: () => all.first);
-  static AiProvider get openRouter => all[0];
+  static final List<AiProvider> all = [
+    OpenRouterProvider(),
+    DeepSeekProvider(),
+    GeminiProvider(),
+    OpenCodeGoProvider(),
+  ];
+
+  static AiProvider getByName(String name) =>
+      all.firstWhere((p) => p.name == name, orElse: () => all.first);
+
+  static AiProvider get openRouter => getByName('OpenRouter');
+  static AiProvider get openCodeGo => getByName('OpenCode Go');
 }
 
 class AiService {
