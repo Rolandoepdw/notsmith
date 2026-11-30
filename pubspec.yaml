@@ -15,6 +15,7 @@ dependencies:
   # State Management
   flutter_bloc: ^9.1.1
   bloc: ^9.2.1
+  provider: ^6.1.5
 
   # Models & Serialization
   freezed: ^3.2.5
@@ -32,6 +33,7 @@ dependencies:
 
   # Database
   sqflite: ^2.4.3
+  sqflite_common_ffi: ^2.4.2
   path: ^1.9.1
 
   # Preferences
@@ -42,6 +44,7 @@ dependencies:
   markdown_quill: ^4.3.0
 
   # Markdown Rendering
+  markdown: ^7.3.1
   markdown_widget: ^2.3.2+8
   flutter_markdown_plus: ^1.0.7
 
@@ -87,7 +90,7 @@ dev_dependencies:
   # Testing
   mocktail: ^1.0.5
   bloc_test: ^10.0.0
-  sqflite_common_ffi: ^2.4.2
+  dart_quill_delta: ^10.8.3
 
 flutter:
   uses-material-design: true
