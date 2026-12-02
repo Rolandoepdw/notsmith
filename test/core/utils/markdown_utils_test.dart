@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:markdown/markdown.dart' as md;
 import 'package:notsmith/core/utils/markdown_utils.dart';
 
 void main() {
@@ -44,6 +45,51 @@ A\[Start\]
 
     test('unescapes pipes in tables', () {
       expect(MarkdownUtils.unescape(r'\| A \| B \|'), '| A | B |');
+    });
+
+    test('separates a table that follows a paragraph', () {
+      const input = 'JS tiene 7 tipos.\n| A | B |\n|---|---|\n| 1 | 2 |';
+
+      final prepared = MarkdownUtils.prepare(input);
+
+      expect(prepared, 'JS tiene 7 tipos.\n\n| A | B |\n|---|---|\n| 1 | 2 |');
+      final document = md.Document(
+        extensionSet: md.ExtensionSet.gitHubFlavored,
+      );
+      final nodes = document.parseLines(prepared.split('\n'));
+      expect(
+        nodes.whereType<md.Element>().any((element) => element.tag == 'table'),
+        isTrue,
+      );
+    });
+
+    test('expands a table written on a single line', () {
+      const input =
+          '| Capa | Lenguaje | Rol | |---|---|---| | Estructura | HTML | Contenido y semántica | | Presentación | CSS | Estilos y layout | | Comportamiento | **JavaScript** | Lógica e interactividad |';
+
+      final prepared = MarkdownUtils.prepare(input);
+
+      expect(prepared, contains('| Capa | Lenguaje | Rol |'));
+      expect(prepared, contains('| --- | --- | --- |'));
+      expect(
+        prepared,
+        contains('| Estructura | HTML | Contenido y semántica |'),
+      );
+      expect(
+        prepared,
+        contains(
+          '| Comportamiento | **JavaScript** | Lógica e interactividad |',
+        ),
+      );
+
+      final document = md.Document(
+        extensionSet: md.ExtensionSet.gitHubFlavored,
+      );
+      final nodes = document.parseLines(prepared.split('\n'));
+      expect(
+        nodes.whereType<md.Element>().any((element) => element.tag == 'table'),
+        isTrue,
+      );
     });
 
     test('removes blank lines between list items', () {
