@@ -53,16 +53,15 @@ abstract class NotesModule {
     ProgressLocalDataSource progressDs,
     FavoriteLocalDataSource favoriteDs,
     TagLocalDataSource tagDs,
-  ) =>
-      NoteRepositoryImpl(
-        noteDs: noteDs,
-        questionDs: questionDs,
-        mermaidDs: mermaidDs,
-        assetDs: assetDs,
-        progressDs: progressDs,
-        favoriteDs: favoriteDs,
-        tagDs: tagDs,
-      );
+  ) => NoteRepositoryImpl(
+    noteDs: noteDs,
+    questionDs: questionDs,
+    mermaidDs: mermaidDs,
+    assetDs: assetDs,
+    progressDs: progressDs,
+    favoriteDs: favoriteDs,
+    tagDs: tagDs,
+  );
 
   @injectable
   CollectionRepository collectionRepository(CollectionLocalDataSource ds) =>
@@ -73,16 +72,14 @@ abstract class NotesModule {
       ProgressRepositoryImpl(ds);
 
   @injectable
-  GetNotesUseCase getNotesUseCase(NoteRepository repo) =>
-      GetNotesUseCase(repo);
+  GetNotesUseCase getNotesUseCase(NoteRepository repo) => GetNotesUseCase(repo);
 
   @injectable
   GetNoteByIdUseCase getNoteByIdUseCase(NoteRepository repo) =>
       GetNoteByIdUseCase(repo);
 
   @injectable
-  SaveNoteUseCase saveNoteUseCase(NoteRepository repo) =>
-      SaveNoteUseCase(repo);
+  SaveNoteUseCase saveNoteUseCase(NoteRepository repo) => SaveNoteUseCase(repo);
 
   @injectable
   DeleteNoteUseCase deleteNoteUseCase(NoteRepository repo) =>
@@ -106,19 +103,21 @@ abstract class NotesModule {
     GetCollectionsUseCase getCollections,
     DeleteNoteUseCase deleteNote,
     ToggleFavoriteUseCase toggleFavorite,
-  ) =>
-      HomeCubit(
-        getNotes: getNotes,
-        getCollections: getCollections,
-        deleteNote: deleteNote,
-        toggleFavorite: toggleFavorite,
-      );
+  ) => HomeCubit(
+    getNotes: getNotes,
+    getCollections: getCollections,
+    deleteNote: deleteNote,
+    toggleFavorite: toggleFavorite,
+  );
 
   @injectable
   NoteReaderCubit noteReaderCubit(
     GetNoteByIdUseCase getNoteById,
-  ) =>
-      NoteReaderCubit(getNoteById: getNoteById);
+    ProgressRepository progressRepository,
+  ) => NoteReaderCubit(
+    getNoteById: getNoteById,
+    progressRepository: progressRepository,
+  );
 
   @injectable
   LibraryCubit libraryCubit(
@@ -126,11 +125,10 @@ abstract class NotesModule {
     GetCollectionsUseCase getCollections,
     DeleteNoteUseCase deleteNote,
     ToggleFavoriteUseCase toggleFavorite,
-  ) =>
-      LibraryCubit(
-        getNotes: getNotes,
-        getCollections: getCollections,
-        deleteNote: deleteNote,
-        toggleFavorite: toggleFavorite,
-      );
+  ) => LibraryCubit(
+    getNotes: getNotes,
+    getCollections: getCollections,
+    deleteNote: deleteNote,
+    toggleFavorite: toggleFavorite,
+  );
 }

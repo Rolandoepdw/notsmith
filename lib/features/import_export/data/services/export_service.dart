@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+import 'package:notsmith/core/utils/markdown_utils.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
 import 'package:notsmith/features/notes/domain/entities/question.dart';
 
@@ -20,7 +21,7 @@ class ExportService {
       'version': '1.0',
       'id': note.id,
       'title': note.title,
-      'contentMd': note.contentMd,
+      'contentMd': MarkdownUtils.prepare(note.contentMd),
       if (note.coverImageSrc != null) 'coverImage': note.coverImageSrc,
       'tags': note.tags,
       'questions': <String, dynamic>{},
@@ -31,16 +32,17 @@ class ExportService {
     // Add questions
     for (final q in note.questions) {
       q.when(
-        multipleChoice: (id, prompt, options, correctIndex, explCorrect, explIncorrect) {
-          noteJson['questions'][id] = {
-            'type': 'multiple_choice',
-            'prompt': prompt,
-            'options': options,
-            'correctOptionIndex': correctIndex,
-            'explanationCorrect': ?explCorrect,
-            'explanationIncorrect': ?explIncorrect,
-          };
-        },
+        multipleChoice:
+            (id, prompt, options, correctIndex, explCorrect, explIncorrect) {
+              noteJson['questions'][id] = {
+                'type': 'multiple_choice',
+                'prompt': prompt,
+                'options': options,
+                'correctOptionIndex': correctIndex,
+                'explanationCorrect': ?explCorrect,
+                'explanationIncorrect': ?explIncorrect,
+              };
+            },
         trueFalse: (id, prompt, correctAnswer, explCorrect, explIncorrect) {
           noteJson['questions'][id] = {
             'type': 'true_false',
@@ -66,7 +68,9 @@ class ExportService {
       // Copy asset file
       final srcFile = File(asset.src);
       if (await srcFile.exists()) {
-        final destDir = Directory(p.join(assetsDir.path, asset.type == 'image' ? 'images' : 'audio'));
+        final destDir = Directory(
+          p.join(assetsDir.path, asset.type == 'image' ? 'images' : 'audio'),
+        );
         await destDir.create(recursive: true);
         await srcFile.copy(p.join(destDir.path, p.basename(asset.src)));
       }

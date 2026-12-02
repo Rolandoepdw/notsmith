@@ -158,7 +158,10 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i336.NoteReaderCubit>(
-      () => notesModule.noteReaderCubit(gh<_i125.GetNoteByIdUseCase>()),
+      () => notesModule.noteReaderCubit(
+        gh<_i125.GetNoteByIdUseCase>(),
+        gh<_i185.ProgressRepository>(),
+      ),
     );
     gh.factory<_i504.EditorCubit>(
       () => editorModule.editorCubit(

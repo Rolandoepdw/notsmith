@@ -5,6 +5,7 @@ import 'package:flutter_quill/flutter_quill.dart'
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:notsmith/core/services/autosave_preferences.dart';
+import 'package:notsmith/core/utils/markdown_utils.dart';
 import 'package:notsmith/features/editor/data/services/markdown_converter.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
@@ -27,12 +28,12 @@ class EditorCubit extends Cubit<EditorFormState> {
     required DeleteNoteUseCase deleteNote,
     required MarkdownConverter converter,
     required AutoSavePreferences autoSavePrefs,
-  })  : _getNoteById = getNoteById,
-        _saveNote = saveNote,
-        _deleteNote = deleteNote,
-        _converter = converter,
-        _autoSavePrefs = autoSavePrefs,
-        super(const EditorFormState());
+  }) : _getNoteById = getNoteById,
+       _saveNote = saveNote,
+       _deleteNote = deleteNote,
+       _converter = converter,
+       _autoSavePrefs = autoSavePrefs,
+       super(const EditorFormState());
 
   QuillController get controller {
     if (_controller == null) {
@@ -56,21 +57,24 @@ class EditorCubit extends Cubit<EditorFormState> {
       final note = await _getNoteById(id);
       if (note != null) {
         _controller?.removeListener(_onContentChanged);
-        final delta = _converter.markdownToDelta(note.contentMd);
+        final contentMd = MarkdownUtils.prepare(note.contentMd);
+        final delta = _converter.markdownToDelta(contentMd);
         _controller = QuillController(
           document: Document.fromDelta(delta),
           selection: const TextSelection.collapsed(offset: 0),
         );
         _controller!.addListener(_onContentChanged);
-        emit(state.copyWith(
-          status: EditorStatus.editing,
-          noteId: note.id,
-          title: note.title,
-          contentMd: note.contentMd,
-          coverImagePath: note.coverImageSrc,
-          tags: note.tags,
-          isDirty: false,
-        ));
+        emit(
+          state.copyWith(
+            status: EditorStatus.editing,
+            noteId: note.id,
+            title: note.title,
+            contentMd: contentMd,
+            coverImagePath: note.coverImageSrc,
+            tags: note.tags,
+            isDirty: false,
+          ),
+        );
       }
     } catch (e, stackTrace) {
       // ignore: avoid_print
@@ -83,10 +87,9 @@ class EditorCubit extends Cubit<EditorFormState> {
     _controller?.removeListener(_onContentChanged);
     _controller = QuillController.basic();
     _controller!.addListener(_onContentChanged);
-    emit(EditorFormState(
-      status: EditorStatus.editing,
-      noteId: const Uuid().v4(),
-    ));
+    emit(
+      EditorFormState(status: EditorStatus.editing, noteId: const Uuid().v4()),
+    );
   }
 
   void updateTitle(String title) {
@@ -101,7 +104,9 @@ class EditorCubit extends Cubit<EditorFormState> {
   Future<void> save() async {
     if (state.title.isEmpty) return;
     print('[EditorCubit] save: contentMd=${state.contentMd}');
-    print('[EditorCubit] save: assets extracted=${_extractAssets(state.contentMd).length}');
+    print(
+      '[EditorCubit] save: assets extracted=${_extractAssets(state.contentMd).length}',
+    );
     emit(state.copyWith(status: EditorStatus.saving));
     try {
       final note = Note(
@@ -119,11 +124,13 @@ class EditorCubit extends Cubit<EditorFormState> {
         updatedAt: DateTime.now(),
       );
       await _saveNote(note);
-      emit(state.copyWith(
-        status: EditorStatus.saved,
-        noteId: note.id,
-        isDirty: false,
-      ));
+      emit(
+        state.copyWith(
+          status: EditorStatus.saved,
+          noteId: note.id,
+          isDirty: false,
+        ),
+      );
     } catch (e, stackTrace) {
       // ignore: avoid_print
       print('[EditorCubit] save error: $e\n$stackTrace');
@@ -199,12 +206,14 @@ class EditorCubit extends Cubit<EditorFormState> {
     final regex = RegExp(r'\{\{question:([^}]+)\}\}');
     for (final match in regex.allMatches(contentMd)) {
       final id = match.group(1)!;
-      questions.add(Question.multipleChoice(
-        id: id,
-        prompt: 'Question $id',
-        options: ['Option A', 'Option B', 'Option C', 'Option D'],
-        correctOptionIndex: 0,
-      ));
+      questions.add(
+        Question.multipleChoice(
+          id: id,
+          prompt: 'Question $id',
+          options: ['Option A', 'Option B', 'Option C', 'Option D'],
+          correctOptionIndex: 0,
+        ),
+      );
     }
     return questions;
   }

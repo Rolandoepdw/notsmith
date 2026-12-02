@@ -14,7 +14,11 @@ class MarkdownConverter {
   void init() {
     _mdDocument = md.Document(encodeHtml: false);
     _mdToDelta = MarkdownToDelta(markdownDocument: _mdDocument);
-    _deltaToMd = DeltaToMarkdown();
+    // Relaxed escaping keeps Markdown typed by the user intact: plain text
+    // such as "# Heading" or "**bold**" is not escaped.
+    _deltaToMd = DeltaToMarkdown(
+      customContentHandler: DeltaToMarkdown.escapeSpecialCharactersRelaxed,
+    );
   }
 
   /// Convierte Markdown string a Delta
