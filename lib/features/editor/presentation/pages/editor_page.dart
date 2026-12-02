@@ -2,12 +2,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_quill/flutter_quill.dart' show QuillEditor;
+import 'package:flutter_quill/flutter_quill.dart'
+    show QuillEditor, QuillEditorConfig;
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
+import 'package:notsmith/features/editor/presentation/widgets/editor_embed_builders.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_toolbar.dart';
 import 'package:notsmith/features/editor/presentation/widgets/question_editor_modal.dart';
 import 'package:notsmith/features/editor/presentation/widgets/mermaid_editor_modal.dart';
@@ -104,29 +106,31 @@ class _EditorPageState extends State<EditorPage> {
             ),
           ],
         ),
-        body: Column(
-          children: [
-            EditorToolbar(
-              controller: _cubit.controller,
-              onInsertQuestion: () => _showQuestionModal(),
-              onInsertMermaid: () => _showMermaidModal(),
-              onInsertImage: () => _pickImage(),
-              onInsertAudio: () => _showAudioRecorder(),
-              onOpenAi: () => _showAiPanel(),
-            ),
-            Expanded(
-              child: BlocBuilder<EditorCubit, EditorFormState>(
-                buildWhen: (previous, current) =>
-                    previous.isPreviewMode != current.isPreviewMode,
-                builder: (context, state) {
-                  return state.isPreviewMode
+        body: BlocBuilder<EditorCubit, EditorFormState>(
+          buildWhen: (previous, current) =>
+              previous.status != current.status ||
+              previous.noteId != current.noteId ||
+              previous.isPreviewMode != current.isPreviewMode,
+          builder: (context, state) {
+            return Column(
+              children: [
+                EditorToolbar(
+                  controller: _cubit.controller,
+                  onInsertQuestion: () => _showQuestionModal(),
+                  onInsertMermaid: () => _showMermaidModal(),
+                  onInsertImage: () => _pickImage(),
+                  onInsertAudio: () => _showAudioRecorder(),
+                  onOpenAi: () => _showAiPanel(),
+                ),
+                Expanded(
+                  child: state.isPreviewMode
                       ? _buildPreview(state)
-                      : _buildEditor();
-                },
-              ),
-            ),
-            _buildStatusBar(context),
-          ],
+                      : _buildEditor(),
+                ),
+                _buildStatusBar(context),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -241,7 +245,13 @@ class _EditorPageState extends State<EditorPage> {
   Widget _buildEditor() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: QuillEditor.basic(controller: _cubit.controller),
+      child: QuillEditor.basic(
+        controller: _cubit.controller,
+        config: const QuillEditorConfig(
+          embedBuilders: [DividerEmbedBuilder()],
+          unknownEmbedBuilder: UnknownEmbedBuilder(),
+        ),
+      ),
     );
   }
 
