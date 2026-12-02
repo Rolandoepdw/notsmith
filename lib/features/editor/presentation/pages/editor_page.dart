@@ -664,51 +664,6 @@ class _EditorPageState extends State<EditorPage> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'Note title',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFF5F5F5),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                BlocBuilder<EditorCubit, EditorFormState>(
-                  buildWhen: (previous, current) =>
-                      previous.title != current.title,
-                  builder: (context, state) {
-                    return TextField(
-                      controller: _titleController,
-                      style: const TextStyle(color: Color(0xFFF5F5F5)),
-                      decoration: InputDecoration(
-                        hintText: 'Untitled',
-                        hintStyle: const TextStyle(color: Color(0xFF616161)),
-                        filled: true,
-                        fillColor: const Color(0xFF111111),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF252525),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF252525),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                            color: Color(0xFFE8754A),
-                          ),
-                        ),
-                      ),
-                      onChanged: _cubit.updateTitle,
-                    );
-                  },
-                ),
-                const SizedBox(height: 16),
-                const Text(
                   'Cover image',
                   style: TextStyle(
                     fontSize: 14,
