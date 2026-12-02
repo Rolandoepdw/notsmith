@@ -492,63 +492,16 @@ class _EditorPageState extends State<EditorPage> {
       backgroundColor: Colors.transparent,
       builder: (_) => AiPanel(
         currentContent: state.contentMd,
-        onApplyChanges: (newContent) {
-          // Show dialog to choose: replace or append
-          _showAiApplyDialog(newContent);
-        },
-      ),
-    );
-  }
-
-  void _showAiApplyDialog(String newContent) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF232323),
-        title: const Text(
-          'Apply AI changes',
-          style: TextStyle(color: Color(0xFFF5F5F5)),
-        ),
-        content: const Text(
-          'How would you like to apply the changes?',
-          style: TextStyle(color: Color(0xFF9E9E9E)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
+        onApplyChanges: (newContent, mode) {
+          switch (mode) {
+            case AiApplyMode.append:
               _cubit.appendContent(newContent);
-            },
-            child: const Text(
-              'Append to end',
-              style: TextStyle(color: Color(0xFF9E9E9E)),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
+            case AiApplyMode.replace:
               _cubit.replaceContent(newContent);
-            },
-            child: const Text(
-              'Replace all',
-              style: TextStyle(color: Color(0xFFE8754A)),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              // Insert at cursor position
+            case AiApplyMode.insertAtCursor:
               _cubit.insertShortcode(newContent);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE8754A),
-            ),
-            child: const Text(
-              'Insert at cursor',
-              style: TextStyle(color: Color(0xFF0D0D0D)),
-            ),
-          ),
-        ],
+          }
+        },
       ),
     );
   }
