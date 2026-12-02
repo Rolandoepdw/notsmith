@@ -101,8 +101,8 @@ class _TagsEditorState extends State<TagsEditor> {
               children: availableSuggestions.map((tag) {
                 return ActionChip(
                   label: Text('#$tag', style: const TextStyle(fontSize: 12)),
-                  backgroundColor: const Color(0xFF252525),
-                  side: const BorderSide(color: Color(0xFF252525)),
+                  backgroundColor: const Color(0xFF2E2E2E),
+                  side: const BorderSide(color: Color(0xFF2E2E2E)),
                   labelStyle: const TextStyle(color: Color(0xFF9E9E9E)),
                   onPressed: () => _addTag(tag),
                 );

@@ -57,9 +57,9 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
         builder: (context, scrollController) {
           return Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
+              color: Color(0xFF232323),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+              border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
             ),
             child: Column(
               children: [
@@ -69,7 +69,7 @@ class _QuestionEditorModalState extends State<QuestionEditorModal> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Color(0xFF252525),
+                    color: Color(0xFF2E2E2E),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),

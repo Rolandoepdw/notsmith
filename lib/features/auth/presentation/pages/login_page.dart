@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:notsmith/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:notsmith/shared/widgets/notsmith_logo.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -10,9 +11,7 @@ class LoginPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
-        state.whenOrNull(
-          authenticated: (_) => context.go('/'),
-        );
+        state.whenOrNull(authenticated: (_) => context.go('/'));
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF0D0D0D),
@@ -24,7 +23,7 @@ class LoginPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // Logo
-                  const Icon(Icons.hardware, size: 64, color: Color(0xFFE8754A)),
+                  const NotsmithLogo(size: 120),
                   const SizedBox(height: 16),
                   const Text(
                     'Notsmith',
@@ -44,22 +43,33 @@ class LoginPage extends StatelessWidget {
                   // Google Sign-In button
                   BlocBuilder<AuthCubit, AuthState>(
                     builder: (context, state) {
-                      final isLoading = state.maybeWhen(loading: () => true, orElse: () => false);
+                      final isLoading = state.maybeWhen(
+                        loading: () => true,
+                        orElse: () => false,
+                      );
                       return SizedBox(
                         width: double.infinity,
                         height: 48,
                         child: ElevatedButton.icon(
                           onPressed: isLoading
                               ? null
-                              : () => context.read<AuthCubit>().signInWithGoogle(),
+                              : () => context
+                                    .read<AuthCubit>()
+                                    .signInWithGoogle(),
                           icon: isLoading
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Icon(Icons.login),
-                          label: Text(isLoading ? 'Connecting...' : 'Continue with Google'),
+                          label: Text(
+                            isLoading
+                                ? 'Connecting...'
+                                : 'Continue with Google',
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFE8754A),
                             foregroundColor: const Color(0xFF0D0D0D),

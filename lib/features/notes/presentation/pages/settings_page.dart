@@ -14,7 +14,7 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: BlocBuilder<AuthCubit, AuthState>(
@@ -41,23 +41,23 @@ class SettingsPage extends StatelessWidget {
                   child: const Text('Sign In', style: TextStyle(color: Color(0xFFE8754A))),
                 ),
               ),
-              const Divider(color: Color(0xFF252525)),
+              const Divider(color: Color(0xFF2E2E2E)),
               // Preferences
               _SettingsTile(icon: Icons.person, title: 'Account', onTap: () {}),
               _SettingsTile(icon: Icons.palette, title: 'Appearance', subtitle: 'Dark Mode', onTap: () {}),
               _SettingsTile(icon: Icons.notifications, title: 'Notifications', onTap: () {}),
               _SettingsTile(icon: Icons.storage, title: 'Storage', subtitle: '1.2 GB / 5.0 GB', onTap: () {}),
-              const Divider(color: Color(0xFF252525)),
+              const Divider(color: Color(0xFF2E2E2E)),
               // Auto-save settings
               _AutoSaveSettingsTile(),
-              const Divider(color: Color(0xFF252525)),
+              const Divider(color: Color(0xFF2E2E2E)),
               // AI Settings
               const AiSettingsWidget(),
-              const Divider(color: Color(0xFF252525)),
+              const Divider(color: Color(0xFF2E2E2E)),
               // Backup
               _SettingsTile(icon: Icons.cloud_upload, title: 'Backup', subtitle: 'Last: Today, 10:42 AM', onTap: () {}),
               _SettingsTile(icon: Icons.cloud_download, title: 'Restore', onTap: () {}),
-              const Divider(color: Color(0xFF252525)),
+              const Divider(color: Color(0xFF2E2E2E)),
               // Support
               _SettingsTile(icon: Icons.help, title: 'Support & Help', onTap: () {}),
               // Logout
@@ -90,7 +90,7 @@ class _SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: const Color(0xFF252525),
+        backgroundColor: const Color(0xFF2E2E2E),
         child: Icon(icon, color: const Color(0xFF9E9E9E), size: 20),
       ),
       title: Text(title, style: const TextStyle(color: Color(0xFFF5F5F5))),
@@ -142,7 +142,7 @@ class _AutoSaveSettingsTileState extends State<_AutoSaveSettingsTile> {
             subtitle: Text('$_interval seconds', style: const TextStyle(color: Color(0xFF9E9E9E), fontSize: 12)),
             trailing: DropdownButton<int>(
               value: _interval,
-              dropdownColor: const Color(0xFF1A1A1A),
+              dropdownColor: const Color(0xFF232323),
               style: const TextStyle(color: Color(0xFFF5F5F5)),
               items: const [
                 DropdownMenuItem(value: 10, child: Text('10s')),

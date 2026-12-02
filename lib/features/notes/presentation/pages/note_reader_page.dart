@@ -88,7 +88,7 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
           child: Scaffold(
             backgroundColor: const Color(0xFF0D0D0D),
             appBar: AppBar(
-              backgroundColor: const Color(0xFF1A1A1A),
+              backgroundColor: const Color(0xFF232323),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: _handleBack,
@@ -273,10 +273,10 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF252525)),
+          side: const BorderSide(color: Color(0xFF2E2E2E)),
         ),
         title: const Text(
           'Delete note?',
@@ -356,8 +356,8 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
       // content above the Android/iOS bottom inset.
       padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1A1A),
-        border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+        color: Color(0xFF232323),
+        border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
       ),
       child: Row(
         children: [
@@ -366,7 +366,7 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
               borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: const Color(0xFF252525),
+                backgroundColor: const Color(0xFF2E2E2E),
                 valueColor: const AlwaysStoppedAnimation<Color>(
                   Color(0xFFE8754A),
                 ),
@@ -392,9 +392,9 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
           margin: const EdgeInsets.all(32),
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
+            color: const Color(0xFF232323),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF252525)),
+            border: Border.all(color: const Color(0xFF2E2E2E)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

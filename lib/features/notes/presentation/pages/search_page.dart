@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:notsmith/features/notes/domain/entities/note.dart';
 import 'package:notsmith/features/notes/domain/use_cases.dart';
+import 'package:notsmith/shared/widgets/notsmith_logo.dart';
 import 'package:notsmith/shared/widgets/note_card.dart';
 
 class SearchPage extends StatefulWidget {
@@ -61,7 +62,7 @@ class _SearchPageState extends State<SearchPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -100,7 +101,9 @@ class _SearchPageState extends State<SearchPage> {
 
   Widget _buildBody() {
     if (_isSearching) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A)));
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFFE8754A)),
+      );
     }
 
     if (_currentQuery.isEmpty) {
@@ -108,7 +111,7 @@ class _SearchPageState extends State<SearchPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search, size: 64, color: Color(0xFF252525)),
+            NotsmithLogo(size: 80),
             SizedBox(height: 16),
             Text(
               'Search by title, content or #tag',
@@ -124,7 +127,7 @@ class _SearchPageState extends State<SearchPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 64, color: Color(0xFF252525)),
+            NotsmithLogo(size: 80),
             SizedBox(height: 16),
             Text(
               'No results found',
@@ -144,11 +147,11 @@ class _SearchPageState extends State<SearchPage> {
         final percent = progress == null
             ? 0
             : progress.totalQuestions > 0
-                ? ((progress.questionsAnswered / progress.totalQuestions) * 100)
-                    .round()
-                    .clamp(0, 100)
-                    .toInt()
-                : (progress.completed ? 100 : 0);
+            ? ((progress.questionsAnswered / progress.totalQuestions) * 100)
+                  .round()
+                  .clamp(0, 100)
+                  .toInt()
+            : (progress.completed ? 100 : 0);
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: NoteCard(

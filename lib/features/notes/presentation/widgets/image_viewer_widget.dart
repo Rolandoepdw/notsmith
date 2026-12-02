@@ -25,7 +25,7 @@ class ImageViewerWidget extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +52,7 @@ class ImageViewerWidget extends StatelessWidget {
       future: _resolvePath(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return Container(height: 150, color: const Color(0xFF1A1A1A),
+          return Container(height: 150, color: const Color(0xFF232323),
             child: const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A))));
         }
         return _imageFromFile(File(snapshot.data!));
@@ -62,7 +62,7 @@ class ImageViewerWidget extends StatelessWidget {
 
   Widget _imageFromFile(File file) {
     if (!file.existsSync()) {
-      return Container(height: 150, color: const Color(0xFF1A1A1A),
+      return Container(height: 150, color: const Color(0xFF232323),
         child: const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.broken_image, color: Color(0xFF616161), size: 48),
           SizedBox(height: 8),
@@ -72,7 +72,7 @@ class ImageViewerWidget extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 300),
       child: Image.file(file, width: double.infinity, fit: BoxFit.contain,
-        errorBuilder: (_, _, _) => Container(height: 150, color: const Color(0xFF1A1A1A),
+        errorBuilder: (_, _, _) => Container(height: 150, color: const Color(0xFF232323),
           child: const Center(child: Icon(Icons.broken_image, color: Color(0xFF616161), size: 48)))),
     );
   }

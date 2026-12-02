@@ -43,13 +43,13 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
         builder: (context, scrollController) {
           return Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
+              color: Color(0xFF232323),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+              border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
             ),
             child: Column(
               children: [
-                Container(margin: const EdgeInsets.only(top: 8), width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFF252525), borderRadius: BorderRadius.circular(2))),
+                Container(margin: const EdgeInsets.only(top: 8), width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFF2E2E2E), borderRadius: BorderRadius.circular(2))),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -69,7 +69,7 @@ class _AudioRecorderModalState extends State<AudioRecorderModal> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: _isRecording ? const Color(0xFFE8754A) : const Color(0xFF252525),
+                            color: _isRecording ? const Color(0xFFE8754A) : const Color(0xFF2E2E2E),
                             shape: BoxShape.circle,
                           ),
                           child: IconButton(

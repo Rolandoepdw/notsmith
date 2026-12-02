@@ -105,9 +105,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         margin: const EdgeInsets.symmetric(vertical: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: const Color(0xFF232323),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0xFF252525)),
+          border: Border.all(color: const Color(0xFF2E2E2E)),
         ),
         child: const Row(children: [
           SizedBox(width: 48, height: 48, child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE8754A)))),
@@ -122,9 +122,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         margin: const EdgeInsets.symmetric(vertical: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: const Color(0xFF232323),
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0xFF252525)),
+          border: Border.all(color: const Color(0xFF2E2E2E)),
         ),
         child: Row(children: [
           const Icon(Icons.error_outline, color: Color(0xFFFFB59B), size: 24),
@@ -142,9 +142,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       margin: const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Row(
         children: [
@@ -183,7 +183,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                   borderRadius: BorderRadius.circular(2),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: const Color(0xFF252525),
+                    backgroundColor: const Color(0xFF2E2E2E),
                     valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFE8754A)),
                     minHeight: 4,
                   ),

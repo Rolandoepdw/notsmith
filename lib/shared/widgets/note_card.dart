@@ -36,10 +36,10 @@ class NoteCard extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF252525)),
+          side: const BorderSide(color: Color(0xFF2E2E2E)),
         ),
         title: const Text(
           'Delete note?',
@@ -56,7 +56,10 @@ class NoteCard extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF9E9E9E))),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: Color(0xFF9E9E9E)),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -66,7 +69,10 @@ class NoteCard extends StatelessWidget {
             ),
             child: const Text(
               'Delete',
-              style: TextStyle(color: Color(0xFF0D0D0D), fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Color(0xFF0D0D0D),
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -127,9 +133,9 @@ class NoteCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -147,7 +153,7 @@ class NoteCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isCompleted
                         ? const Color(0xFFE8754A).withValues(alpha: 0.12)
-                        : const Color(0xFF252525),
+                        : const Color(0xFF2E2E2E),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
@@ -184,7 +190,7 @@ class NoteCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(2),
                               child: LinearProgressIndicator(
                                 value: progress / 100,
-                                backgroundColor: const Color(0xFF252525),
+                                backgroundColor: const Color(0xFF2E2E2E),
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   isCompleted
                                       ? const Color(0xFFE8754A)
@@ -212,9 +218,11 @@ class NoteCard extends StatelessWidget {
                           children: tags.take(3).map((tag) {
                             return Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 5, vertical: 1),
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF252525),
+                                color: const Color(0xFF2E2E2E),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -270,9 +278,9 @@ class NoteCard extends StatelessWidget {
       width: 160,
       margin: const EdgeInsets.only(right: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Material(
         color: Colors.transparent,
@@ -295,7 +303,7 @@ class NoteCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: isCompleted
                             ? const Color(0xFFE8754A).withValues(alpha: 0.12)
-                            : const Color(0xFF252525),
+                            : const Color(0xFF2E2E2E),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Icon(
@@ -326,21 +334,26 @@ class NoteCard extends StatelessWidget {
                         ),
                       )
                     else if (isFavorite)
-                      const Icon(Icons.star,
-                          size: 16, color: Color(0xFFE8754A)),
+                      const Icon(
+                        Icons.star,
+                        size: 16,
+                        color: Color(0xFFE8754A),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 // Title
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFF5F5F5),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFF5F5F5),
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 8),
                 // Progress
@@ -351,7 +364,7 @@ class NoteCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(2),
                         child: LinearProgressIndicator(
                           value: progress / 100,
-                          backgroundColor: const Color(0xFF252525),
+                          backgroundColor: const Color(0xFF2E2E2E),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             isCompleted
                                 ? const Color(0xFFE8754A)

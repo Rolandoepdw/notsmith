@@ -24,8 +24,8 @@ class EditorToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1A1A),
-        border: Border(bottom: BorderSide(color: Color(0xFF252525), width: 1)),
+        color: Color(0xFF232323),
+        border: Border(bottom: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

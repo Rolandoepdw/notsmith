@@ -46,9 +46,9 @@ class CoverImagePicker extends StatelessWidget {
             height: 120,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A1A),
+              color: const Color(0xFF232323),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF252525)),
+              border: Border.all(color: const Color(0xFF2E2E2E)),
             ),
             child: currentCoverPath != null
                 ? ClipRRect(

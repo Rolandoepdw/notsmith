@@ -148,7 +148,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
     final isWide = MediaQuery.of(context).size.width > 600;
 
     return Card(
-      color: const Color(0xFF1A1A1A),
+      color: const Color(0xFF232323),
       margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,7 +173,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
             ),
           ),
           if (_expanded) ...[
-            const Divider(color: Color(0xFF252525), height: 1),
+            const Divider(color: Color(0xFF2E2E2E), height: 1),
             Padding(padding: const EdgeInsets.all(16), child: isWide ? _buildWide() : _buildNarrow()),
           ],
         ],
@@ -210,7 +210,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
               decoration: BoxDecoration(
                 color: isActive ? const Color(0xFFE8754A).withValues(alpha: 0.15) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: isActive ? const Color(0xFFE8754A) : const Color(0xFF252525)),
+                border: Border.all(color: isActive ? const Color(0xFFE8754A) : const Color(0xFF2E2E2E)),
               ),
               child: Row(children: [
                 Icon(Icons.circle, size: 8, color: isActive ? const Color(0xFFE8754A) : const Color(0xFF666666)),
@@ -243,7 +243,7 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
             ]),
             selected: isActive,
             selectedColor: const Color(0xFFE8754A),
-            backgroundColor: const Color(0xFF252525),
+            backgroundColor: const Color(0xFF2E2E2E),
             onSelected: (sel) { if (sel) _onProviderTap(p.name); },
           ),
         );
@@ -342,8 +342,8 @@ class _AiSettingsWidgetState extends State<AiSettingsWidget> {
 
   InputDecoration _dec({String? hint}) => InputDecoration(
     hintText: hint, hintStyle: const TextStyle(color: Color(0xFF666666)),
-    border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
-    enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF252525)), borderRadius: BorderRadius.circular(8)),
+    border: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF2E2E2E)), borderRadius: BorderRadius.circular(8)),
+    enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFF2E2E2E)), borderRadius: BorderRadius.circular(8)),
     focusedBorder: OutlineInputBorder(borderSide: const BorderSide(color: Color(0xFFE8754A)), borderRadius: BorderRadius.circular(8)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
   );

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:notsmith/features/notes/presentation/cubit/library_cubit.dart';
 import 'package:notsmith/features/notes/presentation/cubit/home_state.dart';
 import 'package:notsmith/shared/widgets/bottom_nav_bar.dart';
+import 'package:notsmith/shared/widgets/notsmith_logo.dart';
 import 'package:notsmith/shared/widgets/note_card.dart';
 
 class LibraryPage extends StatefulWidget {
@@ -29,10 +30,13 @@ class _LibraryPageState extends State<LibraryPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         title: const Text(
           'Library',
-          style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5)),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFF5F5F5),
+          ),
         ),
         actions: [
           IconButton(
@@ -48,10 +52,17 @@ class _LibraryPageState extends State<LibraryPage> {
       body: BlocBuilder<LibraryCubit, LibraryState>(
         builder: (context, state) {
           if (state.status == LibraryStatus.loading) {
-            return const Center(child: CircularProgressIndicator(color: Color(0xFFE8754A)));
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFFE8754A)),
+            );
           }
           if (state.status == LibraryStatus.error) {
-            return Center(child: Text('Error: ${state.error}', style: const TextStyle(color: Color(0xFFFFB59B))));
+            return Center(
+              child: Text(
+                'Error: ${state.error}',
+                style: const TextStyle(color: Color(0xFFFFB59B)),
+              ),
+            );
           }
           if (state.notes.isEmpty) {
             return _buildEmptyState(context);
@@ -75,7 +86,10 @@ class _LibraryPageState extends State<LibraryPage> {
                       const SizedBox(width: 8),
                       _buildFilterChip('recent', 'Recent (${recents.length})'),
                       const SizedBox(width: 8),
-                      _buildFilterChip('favorites', 'Favorites (${favorites.length})'),
+                      _buildFilterChip(
+                        'favorites',
+                        'Favorites (${favorites.length})',
+                      ),
                     ],
                   ),
                 ),
@@ -109,7 +123,7 @@ class _LibraryPageState extends State<LibraryPage> {
                     ),
                     const SizedBox(height: 12),
                     SizedBox(
-                      height: 105,
+                      height: 122,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: recents.length,
@@ -123,7 +137,8 @@ class _LibraryPageState extends State<LibraryPage> {
                             isFavorite: note.isFavorite,
                             tags: note.tags,
                             isHorizontal: true,
-                            onToggleFavorite: () => _cubit.toggleFavorite(note.id),
+                            onToggleFavorite: () =>
+                                _cubit.toggleFavorite(note.id),
                           );
                         },
                       ),
@@ -140,17 +155,19 @@ class _LibraryPageState extends State<LibraryPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...state.notes.map((note) => NoteCard(
-                        id: note.id,
-                        title: note.title,
-                        progress: note.progress,
-                        isCompleted: note.isCompleted,
-                        isFavorite: note.isFavorite,
-                        tags: note.tags,
-                        isHorizontal: false,
-                        onDelete: () => _cubit.deleteNote(note.id),
-                        onToggleFavorite: () => _cubit.toggleFavorite(note.id),
-                      )),
+                  ...state.notes.map(
+                    (note) => NoteCard(
+                      id: note.id,
+                      title: note.title,
+                      progress: note.progress,
+                      isCompleted: note.isCompleted,
+                      isFavorite: note.isFavorite,
+                      tags: note.tags,
+                      isHorizontal: false,
+                      onDelete: () => _cubit.deleteNote(note.id),
+                      onToggleFavorite: () => _cubit.toggleFavorite(note.id),
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -174,11 +191,11 @@ class _LibraryPageState extends State<LibraryPage> {
       ),
       selected: isSelected,
       selectedColor: const Color(0xFFE8754A),
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: const Color(0xFF232323),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isSelected ? const Color(0xFFE8754A) : const Color(0xFF252525),
+          color: isSelected ? const Color(0xFFE8754A) : const Color(0xFF2E2E2E),
         ),
       ),
       onSelected: (selected) {
@@ -204,16 +221,27 @@ class _LibraryPageState extends State<LibraryPage> {
           child: Center(
             child: Column(
               children: [
-                const Icon(Icons.star_border, size: 48, color: Color(0xFF252525)),
+                const Icon(
+                  Icons.star_border,
+                  size: 48,
+                  color: Color(0xFF2E2E2E),
+                ),
                 const SizedBox(height: 12),
                 Text(
                   emptyMessage,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFFF5F5F5)),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFF5F5F5),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   emptySubmessage,
-                  style: const TextStyle(fontSize: 13, color: Color(0xFF616161)),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF616161),
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -243,11 +271,21 @@ class _LibraryPageState extends State<LibraryPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.local_library_outlined, size: 64, color: Color(0xFF252525)),
+          const NotsmithLogo(size: 96),
           const SizedBox(height: 16),
-          const Text('Your library is empty', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFF5F5F5))),
+          const Text(
+            'Your library is empty',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFFF5F5F5),
+            ),
+          ),
           const SizedBox(height: 8),
-          const Text('Create your first note to get started', style: TextStyle(color: Color(0xFF616161))),
+          const Text(
+            'Create your first note to get started',
+            style: TextStyle(color: Color(0xFF616161)),
+          ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: () => context.go('/editor'),

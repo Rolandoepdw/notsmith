@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 abstract class AppColors {
   // Base
   static const Color forgeBase = Color(0xFF0D0D0D);
-  static const Color forgeSurface = Color(0xFF1A1A1A);
-  static const Color forgeInteraction = Color(0xFF252525);
+  static const Color forgeSurface = Color(0xFF232323);
+  static const Color forgeInteraction = Color(0xFF2E2E2E);
 
   // Primary (Forge Orange)
   static const Color forgeOrange = Color(0xFFE8754A);
   static const Color forgePrimary = Color(0xFFFFB59B);
   static const Color forgeOrangeContainer = Color(0xFFE8754A);
+
+  // Logo / steel
+  static const Color forgeSilver = Color(0xFFB1B1B1);
 
   // Text
   static const Color forgeText = Color(0xFFF5F5F5);

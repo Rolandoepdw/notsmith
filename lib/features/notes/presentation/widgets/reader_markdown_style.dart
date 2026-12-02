@@ -39,7 +39,7 @@ MarkdownStyleSheet readerMarkdownStyleSheet() {
     ),
     code: const TextStyle(
       color: Color(0xFFE8754A),
-      backgroundColor: Color(0xFF1A1A1A),
+      backgroundColor: Color(0xFF232323),
       fontFamily: 'JetBrainsMono',
       fontSize: 13,
     ),
@@ -64,9 +64,9 @@ MarkdownStyleSheet readerMarkdownStyleSheet() {
     ),
     listBulletPadding: const EdgeInsets.only(right: 8),
     horizontalRuleDecoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: Color(0xFF252525))),
+      border: Border(top: BorderSide(color: Color(0xFF2E2E2E))),
     ),
-    tableBorder: TableBorder.all(color: const Color(0xFF252525)),
+    tableBorder: TableBorder.all(color: const Color(0xFF2E2E2E)),
     tableColumnWidth: const FlexColumnWidth(),
     tableHead: const TextStyle(color: text, fontWeight: FontWeight.w700),
     tableBody: const TextStyle(color: text),

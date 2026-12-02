@@ -75,9 +75,9 @@ ${widget.definition}
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Column(
         children: [
@@ -85,7 +85,7 @@ ${widget.definition}
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0xFF252525), width: 1)),
+              border: Border(bottom: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

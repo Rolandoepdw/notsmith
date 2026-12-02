@@ -155,7 +155,7 @@ class AnimatedProgressBar extends StatelessWidget {
         builder: (context, animatedValue, child) {
           return LinearProgressIndicator(
             value: animatedValue,
-            backgroundColor: backgroundColor ?? const Color(0xFF252525),
+            backgroundColor: backgroundColor ?? const Color(0xFF2E2E2E),
             valueColor: AlwaysStoppedAnimation<Color>(
               color ?? const Color(0xFFE8754A),
             ),

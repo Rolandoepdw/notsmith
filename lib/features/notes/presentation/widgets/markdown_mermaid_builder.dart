@@ -46,7 +46,7 @@ class MarkdownMermaidBuilder extends MarkdownElementBuilder {
       decoration: BoxDecoration(
         color: const Color(0xFF111111),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,

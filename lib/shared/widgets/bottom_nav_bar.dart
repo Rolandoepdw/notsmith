@@ -12,7 +12,7 @@ class BottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return NavigationBar(
       selectedIndex: currentIndex,
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: const Color(0xFF232323),
       indicatorColor: const Color(0xFFE8754A),
       onDestinationSelected: (index) {
         context.go(_paths[index]);

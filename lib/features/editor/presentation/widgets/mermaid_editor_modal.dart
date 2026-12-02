@@ -47,9 +47,9 @@ class _MermaidEditorModalState extends State<MermaidEditorModal> {
         builder: (context, scrollController) {
           return Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
+              color: Color(0xFF232323),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+              border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
             ),
             child: Column(
               children: [
@@ -58,7 +58,7 @@ class _MermaidEditorModalState extends State<MermaidEditorModal> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF252525),
+                    color: const Color(0xFF2E2E2E),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -108,7 +108,7 @@ class _MermaidEditorModalState extends State<MermaidEditorModal> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF0D0D0D),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF252525)),
+                          border: Border.all(color: const Color(0xFF2E2E2E)),
                         ),
                         child: Center(
                           child: Text(

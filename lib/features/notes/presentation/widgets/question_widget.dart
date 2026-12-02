@@ -27,12 +27,12 @@ class _QuestionWidgetState extends State<QuestionWidget> {
       margin: const EdgeInsets.symmetric(vertical: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: _answered
               ? (_isCorrect ? const Color(0xFFE8754A) : const Color(0xFFFFB59B))
-              : const Color(0xFF252525),
+              : const Color(0xFF2E2E2E),
           width: 1,
         ),
       ),
@@ -101,9 +101,9 @@ class _QuestionWidgetState extends State<QuestionWidget> {
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: bgColor ?? const Color(0xFF252525),
+                  color: bgColor ?? const Color(0xFF2E2E2E),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: borderColor ?? const Color(0xFF252525)),
+                  border: Border.all(color: borderColor ?? const Color(0xFF2E2E2E)),
                 ),
                 child: Row(
                   children: [
@@ -232,9 +232,9 @@ class _QuestionWidgetState extends State<QuestionWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: bgColor ?? const Color(0xFF252525),
+          color: bgColor ?? const Color(0xFF2E2E2E),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: borderColor ?? const Color(0xFF252525)),
+          border: Border.all(color: borderColor ?? const Color(0xFF2E2E2E)),
         ),
         child: Center(
           child: Text(

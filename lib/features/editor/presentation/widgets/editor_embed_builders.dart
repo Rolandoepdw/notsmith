@@ -12,7 +12,7 @@ class DividerEmbedBuilder extends EmbedBuilder {
 
   @override
   Widget build(BuildContext context, EmbedContext embedContext) {
-    return const Divider(height: 24, thickness: 1, color: Color(0xFF252525));
+    return const Divider(height: 24, thickness: 1, color: Color(0xFF2E2E2E));
   }
 }
 
@@ -29,9 +29,9 @@ class UnknownEmbedBuilder extends EmbedBuilder {
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: const Color(0xFF232323),
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: const Color(0xFF252525)),
+        border: Border.all(color: const Color(0xFF2E2E2E)),
       ),
       child: Text(
         'Unsupported embed: ${embedContext.node.value.type}',

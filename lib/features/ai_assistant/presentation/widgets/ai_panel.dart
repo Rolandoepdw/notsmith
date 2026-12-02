@@ -67,10 +67,10 @@ class _AiPanelState extends State<AiPanel> {
               height: isIdle ? null : sheetHeight,
               constraints: BoxConstraints(maxHeight: sheetHeight),
               decoration: const BoxDecoration(
-                color: Color(0xFF1A1A1A),
+                color: Color(0xFF232323),
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
                 border: Border(
-                  top: BorderSide(color: Color(0xFF252525), width: 1),
+                  top: BorderSide(color: Color(0xFF2E2E2E), width: 1),
                 ),
               ),
               child: SafeArea(
@@ -85,7 +85,7 @@ class _AiPanelState extends State<AiPanel> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF252525),
+                        color: const Color(0xFF2E2E2E),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -157,13 +157,13 @@ class _AiPanelState extends State<AiPanel> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
                             borderSide: const BorderSide(
-                              color: Color(0xFF252525),
+                              color: Color(0xFF2E2E2E),
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
                             borderSide: const BorderSide(
-                              color: Color(0xFF252525),
+                              color: Color(0xFF2E2E2E),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -226,7 +226,7 @@ class _AiPanelState extends State<AiPanel> {
                                 color: const Color(0xFF0D0D0D),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: const Color(0xFF252525),
+                                  color: const Color(0xFF2E2E2E),
                                 ),
                               ),
                               child: Text(
@@ -266,9 +266,9 @@ class _AiPanelState extends State<AiPanel> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1A1A),
+        color: Color(0xFF232323),
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
+        border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -300,7 +300,7 @@ class _AiPanelState extends State<AiPanel> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF252525)),
+                    side: const BorderSide(color: Color(0xFF2E2E2E)),
                   ),
                   child: const Text(
                     'Cancel',
@@ -344,7 +344,7 @@ class _AiPanelState extends State<AiPanel> {
       builder: (_) => Container(
         padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: Color(0xFF1A1A1A),
+          color: Color(0xFF232323),
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         child: Row(

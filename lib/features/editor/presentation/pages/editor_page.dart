@@ -85,7 +85,7 @@ class _EditorPageState extends State<EditorPage> {
       child: Scaffold(
         backgroundColor: const Color(0xFF0D0D0D),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: const Color(0xFF232323),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () {
@@ -170,7 +170,7 @@ class _EditorPageState extends State<EditorPage> {
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFF111111),
-        border: Border(top: BorderSide(color: Color(0xFF252525))),
+        border: Border(top: BorderSide(color: Color(0xFF2E2E2E))),
       ),
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SizedBox(
@@ -332,7 +332,7 @@ class _EditorPageState extends State<EditorPage> {
           fontFamily: 'JetBrainsMono',
           fontSize: 14,
         ),
-        backgroundColor: const Color(0xFF252525),
+        backgroundColor: const Color(0xFF2E2E2E),
         radius: const Radius.circular(4),
       ),
       code: DefaultTextBlockStyle(
@@ -348,7 +348,7 @@ class _EditorPageState extends State<EditorPage> {
         BoxDecoration(
           color: const Color(0xFF111111),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF252525)),
+          border: Border.all(color: const Color(0xFF2E2E2E)),
         ),
       ),
       quote: const DefaultTextBlockStyle(
@@ -504,7 +504,7 @@ class _EditorPageState extends State<EditorPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         title: const Text(
           'Apply AI changes',
           style: TextStyle(color: Color(0xFFF5F5F5)),
@@ -566,7 +566,7 @@ class _EditorPageState extends State<EditorPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         title: const Text(
           'Save Note',
           style: TextStyle(color: Color(0xFFF5F5F5), fontSize: 18),
@@ -588,7 +588,7 @@ class _EditorPageState extends State<EditorPage> {
                 hintText: 'Note name...',
                 hintStyle: TextStyle(color: Color(0xFF616161)),
                 enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: Color(0xFF252525)),
+                  borderSide: BorderSide(color: Color(0xFF2E2E2E)),
                 ),
                 focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Color(0xFFE8754A)),
@@ -647,10 +647,10 @@ class _EditorPageState extends State<EditorPage> {
         builder: (context, scrollController) {
           return Container(
             decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
+              color: Color(0xFF232323),
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
               border: Border(
-                top: BorderSide(color: Color(0xFF252525), width: 1),
+                top: BorderSide(color: Color(0xFF2E2E2E), width: 1),
               ),
             ),
             child: ListView(
@@ -662,7 +662,7 @@ class _EditorPageState extends State<EditorPage> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF252525),
+                    color: const Color(0xFF2E2E2E),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -715,7 +715,7 @@ class _EditorPageState extends State<EditorPage> {
                   },
                 ),
                 const SizedBox(height: 24),
-                const Divider(color: Color(0xFF252525)),
+                const Divider(color: Color(0xFF2E2E2E)),
                 const SizedBox(height: 8),
                 ListTile(
                   leading: const Icon(
@@ -749,7 +749,7 @@ class _EditorPageState extends State<EditorPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
         title: const Text(
           'Delete note?',
           style: TextStyle(

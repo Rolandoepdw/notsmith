@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:notsmith/core/constants/app_colors.dart';
 import 'package:notsmith/features/notes/presentation/cubit/home_cubit.dart';
 import 'package:notsmith/features/notes/presentation/cubit/home_state.dart';
 import 'package:notsmith/shared/widgets/bottom_nav_bar.dart';
+import 'package:notsmith/shared/widgets/notsmith_logo.dart';
 import 'package:notsmith/shared/widgets/note_card.dart';
 
 class HomePage extends StatefulWidget {
@@ -28,13 +30,18 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D0D),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: const Color(0xFF232323),
+        leadingWidth: 56,
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 12),
+          child: Center(child: NotsmithLogo(size: 32)),
+        ),
         title: const Text(
           'Notsmith',
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: Color(0xFFE8754A),
+            color: AppColors.forgeSilver,
           ),
         ),
         actions: [
@@ -47,7 +54,10 @@ class _HomePageState extends State<HomePage> {
             onPressed: () => context.go('/editor'),
           ),
           IconButton(
-            icon: const Icon(Icons.file_download_outlined, color: Color(0xFF9E9E9E)),
+            icon: const Icon(
+              Icons.file_download_outlined,
+              color: Color(0xFF9E9E9E),
+            ),
             onPressed: () {
               // TODO: Import .nsmith file
             },
@@ -100,9 +110,9 @@ class _HomePageState extends State<HomePage> {
                           width: 120,
                           margin: const EdgeInsets.only(right: 12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1A1A1A),
+                            color: const Color(0xFF232323),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF252525)),
+                            border: Border.all(color: const Color(0xFF2E2E2E)),
                           ),
                           child: Material(
                             color: Colors.transparent,
@@ -151,17 +161,19 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...state.favorites.map((l) => NoteCard(
-                        id: l.id,
-                        title: l.title,
-                        progress: l.progress,
-                        isCompleted: l.isCompleted,
-                        isFavorite: true,
-                        tags: l.tags,
-                        keySuffix: 'favorite',
-                        onDelete: () => _cubit.deleteNote(l.id),
-                        onToggleFavorite: () => _cubit.toggleFavorite(l.id),
-                      )),
+                  ...state.favorites.map(
+                    (l) => NoteCard(
+                      id: l.id,
+                      title: l.title,
+                      progress: l.progress,
+                      isCompleted: l.isCompleted,
+                      isFavorite: true,
+                      tags: l.tags,
+                      keySuffix: 'favorite',
+                      onDelete: () => _cubit.deleteNote(l.id),
+                      onToggleFavorite: () => _cubit.toggleFavorite(l.id),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                 ],
 
@@ -175,17 +187,19 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...state.notes.map((l) => NoteCard(
-                      id: l.id,
-                      title: l.title,
-                      progress: l.progress,
-                      isCompleted: l.isCompleted,
-                      isFavorite: l.isFavorite,
-                      tags: l.tags,
-                      keySuffix: 'all',
-                      onDelete: () => _cubit.deleteNote(l.id),
-                      onToggleFavorite: () => _cubit.toggleFavorite(l.id),
-                    )),
+                ...state.notes.map(
+                  (l) => NoteCard(
+                    id: l.id,
+                    title: l.title,
+                    progress: l.progress,
+                    isCompleted: l.isCompleted,
+                    isFavorite: l.isFavorite,
+                    tags: l.tags,
+                    keySuffix: 'all',
+                    onDelete: () => _cubit.deleteNote(l.id),
+                    onToggleFavorite: () => _cubit.toggleFavorite(l.id),
+                  ),
+                ),
               ],
             ),
           );
@@ -205,11 +219,7 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.engineering,
-            size: 64,
-            color: Color(0xFF252525),
-          ),
+          const NotsmithLogo(size: 104),
           const SizedBox(height: 16),
           const Text(
             'Forge your first lesson',
@@ -222,10 +232,7 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 8),
           const Text(
             'Import a .nsmith file or create a new one',
-            style: TextStyle(
-              fontSize: 14,
-              color: Color(0xFF616161),
-            ),
+            style: TextStyle(fontSize: 14, color: Color(0xFF616161)),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
