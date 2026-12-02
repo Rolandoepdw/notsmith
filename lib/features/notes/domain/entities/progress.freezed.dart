@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Progress {
 
- String get noteId; int get questionsAnswered; int get totalQuestions; bool get completed; DateTime? get lastOpenedAt; int get readingTimeSeconds;
+ String get noteId; int get questionsAnswered; int get totalQuestions; bool get completed; DateTime? get lastOpenedAt; int get readingTimeSeconds; int get readingPosition;
 /// Create a copy of Progress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ProgressCopyWith<Progress> get copyWith => _$ProgressCopyWithImpl<Progress>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Progress&&(identical(other.noteId, noteId) || other.noteId == noteId)&&(identical(other.questionsAnswered, questionsAnswered) || other.questionsAnswered == questionsAnswered)&&(identical(other.totalQuestions, totalQuestions) || other.totalQuestions == totalQuestions)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.readingTimeSeconds, readingTimeSeconds) || other.readingTimeSeconds == readingTimeSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Progress&&(identical(other.noteId, noteId) || other.noteId == noteId)&&(identical(other.questionsAnswered, questionsAnswered) || other.questionsAnswered == questionsAnswered)&&(identical(other.totalQuestions, totalQuestions) || other.totalQuestions == totalQuestions)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.readingTimeSeconds, readingTimeSeconds) || other.readingTimeSeconds == readingTimeSeconds)&&(identical(other.readingPosition, readingPosition) || other.readingPosition == readingPosition));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,noteId,questionsAnswered,totalQuestions,completed,lastOpenedAt,readingTimeSeconds);
+int get hashCode => Object.hash(runtimeType,noteId,questionsAnswered,totalQuestions,completed,lastOpenedAt,readingTimeSeconds,readingPosition);
 
 @override
 String toString() {
-  return 'Progress(noteId: $noteId, questionsAnswered: $questionsAnswered, totalQuestions: $totalQuestions, completed: $completed, lastOpenedAt: $lastOpenedAt, readingTimeSeconds: $readingTimeSeconds)';
+  return 'Progress(noteId: $noteId, questionsAnswered: $questionsAnswered, totalQuestions: $totalQuestions, completed: $completed, lastOpenedAt: $lastOpenedAt, readingTimeSeconds: $readingTimeSeconds, readingPosition: $readingPosition)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $ProgressCopyWith<$Res>  {
   factory $ProgressCopyWith(Progress value, $Res Function(Progress) _then) = _$ProgressCopyWithImpl;
 @useResult
 $Res call({
- String noteId, int questionsAnswered, int totalQuestions, bool completed, DateTime? lastOpenedAt, int readingTimeSeconds
+ String noteId, int questionsAnswered, int totalQuestions, bool completed, DateTime? lastOpenedAt, int readingTimeSeconds, int readingPosition
 });
 
 
@@ -62,7 +62,7 @@ class _$ProgressCopyWithImpl<$Res>
 
 /// Create a copy of Progress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? noteId = null,Object? questionsAnswered = null,Object? totalQuestions = null,Object? completed = null,Object? lastOpenedAt = freezed,Object? readingTimeSeconds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? noteId = null,Object? questionsAnswered = null,Object? totalQuestions = null,Object? completed = null,Object? lastOpenedAt = freezed,Object? readingTimeSeconds = null,Object? readingPosition = null,}) {
   return _then(_self.copyWith(
 noteId: null == noteId ? _self.noteId : noteId // ignore: cast_nullable_to_non_nullable
 as String,questionsAnswered: null == questionsAnswered ? _self.questionsAnswered : questionsAnswered // ignore: cast_nullable_to_non_nullable
@@ -70,6 +70,7 @@ as int,totalQuestions: null == totalQuestions ? _self.totalQuestions : totalQues
 as int,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,lastOpenedAt: freezed == lastOpenedAt ? _self.lastOpenedAt : lastOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,readingTimeSeconds: null == readingTimeSeconds ? _self.readingTimeSeconds : readingTimeSeconds // ignore: cast_nullable_to_non_nullable
+as int,readingPosition: null == readingPosition ? _self.readingPosition : readingPosition // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -155,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds,  int readingPosition)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Progress() when $default != null:
-return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds);case _:
+return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds,_that.readingPosition);case _:
   return orElse();
 
 }
@@ -176,10 +177,10 @@ return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds,  int readingPosition)  $default,) {final _that = this;
 switch (_that) {
 case _Progress():
-return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds);case _:
+return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds,_that.readingPosition);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +197,10 @@ return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String noteId,  int questionsAnswered,  int totalQuestions,  bool completed,  DateTime? lastOpenedAt,  int readingTimeSeconds,  int readingPosition)?  $default,) {final _that = this;
 switch (_that) {
 case _Progress() when $default != null:
-return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds);case _:
+return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.completed,_that.lastOpenedAt,_that.readingTimeSeconds,_that.readingPosition);case _:
   return null;
 
 }
@@ -211,7 +212,7 @@ return $default(_that.noteId,_that.questionsAnswered,_that.totalQuestions,_that.
 
 
 class _Progress implements Progress {
-  const _Progress({required this.noteId, this.questionsAnswered = 0, this.totalQuestions = 0, this.completed = false, this.lastOpenedAt, this.readingTimeSeconds = 0});
+  const _Progress({required this.noteId, this.questionsAnswered = 0, this.totalQuestions = 0, this.completed = false, this.lastOpenedAt, this.readingTimeSeconds = 0, this.readingPosition = 0});
   
 
 @override final  String noteId;
@@ -220,6 +221,7 @@ class _Progress implements Progress {
 @override@JsonKey() final  bool completed;
 @override final  DateTime? lastOpenedAt;
 @override@JsonKey() final  int readingTimeSeconds;
+@override@JsonKey() final  int readingPosition;
 
 /// Create a copy of Progress
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +233,16 @@ _$ProgressCopyWith<_Progress> get copyWith => __$ProgressCopyWithImpl<_Progress>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Progress&&(identical(other.noteId, noteId) || other.noteId == noteId)&&(identical(other.questionsAnswered, questionsAnswered) || other.questionsAnswered == questionsAnswered)&&(identical(other.totalQuestions, totalQuestions) || other.totalQuestions == totalQuestions)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.readingTimeSeconds, readingTimeSeconds) || other.readingTimeSeconds == readingTimeSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Progress&&(identical(other.noteId, noteId) || other.noteId == noteId)&&(identical(other.questionsAnswered, questionsAnswered) || other.questionsAnswered == questionsAnswered)&&(identical(other.totalQuestions, totalQuestions) || other.totalQuestions == totalQuestions)&&(identical(other.completed, completed) || other.completed == completed)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.readingTimeSeconds, readingTimeSeconds) || other.readingTimeSeconds == readingTimeSeconds)&&(identical(other.readingPosition, readingPosition) || other.readingPosition == readingPosition));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,noteId,questionsAnswered,totalQuestions,completed,lastOpenedAt,readingTimeSeconds);
+int get hashCode => Object.hash(runtimeType,noteId,questionsAnswered,totalQuestions,completed,lastOpenedAt,readingTimeSeconds,readingPosition);
 
 @override
 String toString() {
-  return 'Progress(noteId: $noteId, questionsAnswered: $questionsAnswered, totalQuestions: $totalQuestions, completed: $completed, lastOpenedAt: $lastOpenedAt, readingTimeSeconds: $readingTimeSeconds)';
+  return 'Progress(noteId: $noteId, questionsAnswered: $questionsAnswered, totalQuestions: $totalQuestions, completed: $completed, lastOpenedAt: $lastOpenedAt, readingTimeSeconds: $readingTimeSeconds, readingPosition: $readingPosition)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$ProgressCopyWith<$Res> implements $ProgressCopyWith<$Res>
   factory _$ProgressCopyWith(_Progress value, $Res Function(_Progress) _then) = __$ProgressCopyWithImpl;
 @override @useResult
 $Res call({
- String noteId, int questionsAnswered, int totalQuestions, bool completed, DateTime? lastOpenedAt, int readingTimeSeconds
+ String noteId, int questionsAnswered, int totalQuestions, bool completed, DateTime? lastOpenedAt, int readingTimeSeconds, int readingPosition
 });
 
 
@@ -268,7 +270,7 @@ class __$ProgressCopyWithImpl<$Res>
 
 /// Create a copy of Progress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? noteId = null,Object? questionsAnswered = null,Object? totalQuestions = null,Object? completed = null,Object? lastOpenedAt = freezed,Object? readingTimeSeconds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? noteId = null,Object? questionsAnswered = null,Object? totalQuestions = null,Object? completed = null,Object? lastOpenedAt = freezed,Object? readingTimeSeconds = null,Object? readingPosition = null,}) {
   return _then(_Progress(
 noteId: null == noteId ? _self.noteId : noteId // ignore: cast_nullable_to_non_nullable
 as String,questionsAnswered: null == questionsAnswered ? _self.questionsAnswered : questionsAnswered // ignore: cast_nullable_to_non_nullable
@@ -276,6 +278,7 @@ as int,totalQuestions: null == totalQuestions ? _self.totalQuestions : totalQues
 as int,completed: null == completed ? _self.completed : completed // ignore: cast_nullable_to_non_nullable
 as bool,lastOpenedAt: freezed == lastOpenedAt ? _self.lastOpenedAt : lastOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,readingTimeSeconds: null == readingTimeSeconds ? _self.readingTimeSeconds : readingTimeSeconds // ignore: cast_nullable_to_non_nullable
+as int,readingPosition: null == readingPosition ? _self.readingPosition : readingPosition // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

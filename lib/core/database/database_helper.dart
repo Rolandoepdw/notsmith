@@ -17,7 +17,7 @@ class DatabaseHelper {
     return _database!;
   }
 
-  static const int _version = 1;
+  static const int _version = 2;
   static const String _dbName = 'notsmith.db';
 
   Future<Database> _initDB() async {
@@ -89,7 +89,8 @@ class DatabaseHelper {
         totalQuestions INTEGER DEFAULT 0,
         completed INTEGER DEFAULT 0,
         lastOpenedAt INTEGER,
-        readingTimeSeconds INTEGER DEFAULT 0
+        readingTimeSeconds INTEGER DEFAULT 0,
+        readingPosition INTEGER DEFAULT 0
       )
     ''');
 
@@ -154,12 +155,18 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_questions_note ON questions(noteId)');
     await db.execute('CREATE INDEX idx_assets_note ON assets(noteId)');
     await db.execute('CREATE INDEX idx_mermaid_note ON mermaidCharts(noteId)');
-    await db.execute('CREATE INDEX idx_noteCollections_collection ON noteCollections(collectionId)');
+    await db.execute(
+      'CREATE INDEX idx_noteCollections_collection ON noteCollections(collectionId)',
+    );
     await db.execute('CREATE INDEX idx_noteTags_tag ON noteTags(tag)');
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
-    // Future migrations go here
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE progress ADD COLUMN readingPosition INTEGER DEFAULT 0',
+      );
+    }
   }
 
   Future<void> close() async {

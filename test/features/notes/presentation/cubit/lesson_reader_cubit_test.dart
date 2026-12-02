@@ -159,6 +159,37 @@ void main() {
         expect(saved.questionsAnswered, 80);
       });
 
+      test('keeps last position separate from read progress', () async {
+        final note = Note(
+          id: '1',
+          title: 'Test',
+          contentMd: 'Content',
+          progress: const Progress(
+            noteId: '1',
+            questionsAnswered: 70,
+            totalQuestions: 100,
+            readingPosition: 50,
+          ),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        when(() => mockGetNoteById('1')).thenAnswer((_) async => note);
+        await cubit.loadNote('1');
+        expect(cubit.readingProgress, 70);
+        expect(cubit.readingPosition, 50);
+
+        await cubit.saveProgress(readingPosition: 30);
+
+        final saved =
+            verify(
+                  () => mockProgressRepository.save(captureAny()),
+                ).captured.last
+                as Progress;
+        expect(saved.questionsAnswered, 70);
+        expect(saved.readingPosition, 30);
+      });
+
       test('restores saved progress on load', () async {
         final note = Note(
           id: '1',

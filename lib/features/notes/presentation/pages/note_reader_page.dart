@@ -32,6 +32,8 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
   final ScrollController _scrollController = ScrollController();
   double _readingProgress = 0;
   int _lastSavedReadingProgress = -1;
+  int _lastSavedPosition = -1;
+  bool _restoredScroll = false;
   bool _isLeaving = false;
 
   @override
@@ -54,17 +56,48 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
         ? 1.0
         : (position.pixels / position.maxScrollExtent).clamp(0.0, 1.0);
     final percent = (value * 100).round();
-    if (percent > _lastSavedReadingProgress &&
-        (percent - _lastSavedReadingProgress >= 5 || percent == 100)) {
-      _lastSavedReadingProgress = percent;
-      final cubit = _cubit;
-      if (cubit != null && cubit.state.totalQuestions == 0) {
-        cubit.saveProgress(readingProgress: percent);
+
+    final cubit = _cubit;
+    if (cubit != null) {
+      final readIncreased =
+          percent > _lastSavedReadingProgress &&
+          (percent - _lastSavedReadingProgress >= 5 || percent == 100);
+      final positionMoved = (percent - _lastSavedPosition).abs() >= 5;
+      if (readIncreased || positionMoved) {
+        if (readIncreased) _lastSavedReadingProgress = percent;
+        if (positionMoved) _lastSavedPosition = percent;
+        cubit.saveProgress(
+          readingProgress: readIncreased ? percent : null,
+          readingPosition: positionMoved ? percent : null,
+        );
       }
     }
+
     if ((value - _readingProgress).abs() > 0.005) {
       setState(() => _readingProgress = value);
     }
+  }
+
+  void _restoreScrollPosition() {
+    if (_restoredScroll) return;
+    _restoredScroll = true;
+
+    final savedPosition = _cubit?.readingPosition ?? 0;
+    _lastSavedPosition = savedPosition;
+    _lastSavedReadingProgress = _cubit?.readingProgress ?? 0;
+
+    if (savedPosition <= 0) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final max = _scrollController.position.maxScrollExtent;
+      if (max <= 0) return;
+      final target = (savedPosition.clamp(0, 100) / 100) * max;
+      _scrollController.jumpTo(target.clamp(0.0, max).toDouble());
+      if ((target / max - _readingProgress).abs() > 0.005) {
+        setState(() => _readingProgress = target / max);
+      }
+    });
   }
 
   @override
@@ -149,6 +182,7 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
       return const Center(child: Text('Note not found'));
     }
 
+    _restoreScrollPosition();
     final contentMd = MarkdownUtils.prepare(state.note!.contentMd);
     final segments = ShortcodeParser.parse(contentMd);
     WidgetsBinding.instance.addPostFrameCallback(
@@ -237,17 +271,25 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
     );
   }
 
-  int _currentReadingPercent() {
-    final local = (_readingProgress * 100).round();
-    if (local > 0) return local;
-    return _cubit?.readingProgress ?? 0;
+  int _currentPositionPercent() {
+    if (_scrollController.hasClients) {
+      final max = _scrollController.position.maxScrollExtent;
+      if (max > 0) {
+        return ((_scrollController.offset / max) * 100).round().clamp(0, 100);
+      }
+    }
+    return (_readingProgress * 100).round().clamp(0, 100);
   }
 
   Future<void> _handleBack() async {
     if (_isLeaving) return;
     _isLeaving = true;
 
-    await _cubit?.saveProgress(readingProgress: _currentReadingPercent());
+    final position = _currentPositionPercent();
+    await _cubit?.saveProgress(
+      readingProgress: position,
+      readingPosition: position,
+    );
     if (!mounted) return;
 
     // Refresh the lists behind the reader so the card percentage is current.
@@ -262,7 +304,11 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
   }
 
   Future<void> _editNote(String noteId) async {
-    await _cubit?.saveProgress(readingProgress: _currentReadingPercent());
+    final position = _currentPositionPercent();
+    await _cubit?.saveProgress(
+      readingProgress: position,
+      readingPosition: position,
+    );
     if (!mounted) return;
     await context.push('/editor/$noteId');
     if (!mounted) return;
@@ -335,49 +381,61 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
 
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final hasQuestions = state.totalQuestions > 0;
-    final maxExtent = _scrollController.hasClients
-        ? _scrollController.position.maxScrollExtent
-        : 0.0;
-    final persistedProgress = (_cubit?.readingProgress ?? 0) / 100;
-    final readingProgress = !_scrollController.hasClients
-        ? persistedProgress
-        : maxExtent <= 0
-        ? 1.0
-        : (_readingProgress > 0 ? _readingProgress : persistedProgress);
-    final progress = hasQuestions
-        ? state.answers.length / state.totalQuestions
-        : readingProgress;
-    final label = hasQuestions
-        ? '${state.answers.length} of ${state.totalQuestions} questions'
-        : '${(readingProgress * 100).round()}% read';
+    final positionPercent = _currentPositionPercent();
+    final readPercent = (_cubit?.readingProgress ?? 0).clamp(0, 100);
 
     return Container(
       // Keep the bar background under the system navigation area, but its
       // content above the Android/iOS bottom inset.
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottomInset),
       decoration: const BoxDecoration(
         color: Color(0xFF232323),
         border: Border(top: BorderSide(color: Color(0xFF2E2E2E), width: 1)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: LinearProgressIndicator(
-                value: progress,
-                backgroundColor: const Color(0xFF2E2E2E),
-                valueColor: const AlwaysStoppedAnimation<Color>(
-                  Color(0xFFE8754A),
-                ),
-                minHeight: 4,
+          Row(
+            children: [
+              _ReaderStat(
+                icon: Icons.auto_stories_outlined,
+                label: 'Read $readPercent%',
+                accent: true,
               ),
-            ),
+              if (hasQuestions) ...[
+                const SizedBox(width: 8),
+                _ReaderStat(
+                  icon: Icons.quiz_outlined,
+                  label:
+                      '${state.answers.length}/${state.totalQuestions} questions',
+                ),
+              ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '$positionPercent% of note',
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF9E9E9E),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E)),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: positionPercent / 100,
+              backgroundColor: const Color(0xFF2E2E2E),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFFE8754A),
+              ),
+              minHeight: 4,
+            ),
           ),
         ],
       ),
@@ -434,6 +492,53 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ReaderStat extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool accent;
+
+  const _ReaderStat({
+    required this.icon,
+    required this.label,
+    this.accent = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = accent ? const Color(0xFFE8754A) : const Color(0xFF9E9E9E);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      decoration: BoxDecoration(
+        color: accent
+            ? const Color(0xFFE8754A).withValues(alpha: 0.12)
+            : const Color(0xFF2E2E2E),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: accent
+              ? const Color(0xFFE8754A).withValues(alpha: 0.4)
+              : const Color(0xFF3A3A3A),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
       ),
     );
   }

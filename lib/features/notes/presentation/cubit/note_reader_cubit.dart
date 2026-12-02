@@ -27,6 +27,7 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
   final GetNoteByIdUseCase _getNoteById;
   final ProgressRepository _progressRepository;
   int _readingProgress = 0;
+  int _readingPosition = 0;
 
   NoteReaderCubit({
     required GetNoteByIdUseCase getNoteById,
@@ -35,7 +36,11 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
        _progressRepository = progressRepository,
        super(const NoteReaderState());
 
+  /// Highest percentage of the note that has been read (never decreases).
   int get readingProgress => _readingProgress;
+
+  /// Last scroll position as a percentage (can move backwards).
+  int get readingPosition => _readingPosition;
 
   Future<void> loadNote(String id) async {
     emit(state.copyWith(status: ReaderStatus.loading));
@@ -46,6 +51,9 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
         _readingProgress = total == 0
             ? (note.progress?.questionsAnswered ?? 0).clamp(0, 100).toInt()
             : 0;
+        _readingPosition = (note.progress?.readingPosition ?? 0)
+            .clamp(0, 100)
+            .toInt();
         final restoredAnswers = <String, dynamic>{};
         final answered = (note.progress?.questionsAnswered ?? 0).clamp(
           0,
@@ -103,15 +111,20 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
     trueFalse: (id, _, _, _, _) => id,
   );
 
-  /// Persists question progress, or reading progress for notes without
-  /// questions. Reading progress is stored as 0-100 in the existing counters
-  /// so note cards can show it without a schema change.
-  Future<void> saveProgress({int? readingProgress}) async {
+  /// Persists question progress, the highest read percentage and the last
+  /// scroll position (which may be lower than the read percentage).
+  Future<void> saveProgress({
+    int? readingProgress,
+    int? readingPosition,
+  }) async {
     final note = state.note;
     if (note == null) return;
     if (readingProgress != null) {
       final next = readingProgress.clamp(0, 100).toInt();
       if (next > _readingProgress) _readingProgress = next;
+    }
+    if (readingPosition != null) {
+      _readingPosition = readingPosition.clamp(0, 100).toInt();
     }
 
     final hasQuestions = state.totalQuestions > 0;
@@ -129,6 +142,7 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
           totalQuestions: total,
           completed: completed,
           lastOpenedAt: DateTime.now(),
+          readingPosition: _readingPosition,
         ),
       );
     } catch (e) {

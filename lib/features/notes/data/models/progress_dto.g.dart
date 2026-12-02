@@ -13,6 +13,7 @@ _ProgressDto _$ProgressDtoFromJson(Map<String, dynamic> json) => _ProgressDto(
   completed: json['completed'] as bool? ?? false,
   lastOpenedAt: (json['lastOpenedAt'] as num?)?.toInt(),
   readingTimeSeconds: (json['readingTimeSeconds'] as num?)?.toInt() ?? 0,
+  readingPosition: (json['readingPosition'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$ProgressDtoToJson(_ProgressDto instance) =>
@@ -23,4 +24,5 @@ Map<String, dynamic> _$ProgressDtoToJson(_ProgressDto instance) =>
       'completed': instance.completed,
       'lastOpenedAt': instance.lastOpenedAt,
       'readingTimeSeconds': instance.readingTimeSeconds,
+      'readingPosition': instance.readingPosition,
     };

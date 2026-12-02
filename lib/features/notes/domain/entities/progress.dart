@@ -11,5 +11,6 @@ abstract class Progress with _$Progress {
     @Default(false) bool completed,
     DateTime? lastOpenedAt,
     @Default(0) int readingTimeSeconds,
+    @Default(0) int readingPosition,
   }) = _Progress;
 }

@@ -30,13 +30,13 @@ class NoteRepositoryImpl implements NoteRepository {
     required ProgressLocalDataSource progressDs,
     required FavoriteLocalDataSource favoriteDs,
     required TagLocalDataSource tagDs,
-  })  : _noteDs = noteDs,
-        _questionDs = questionDs,
-        _mermaidDs = mermaidDs,
-        _assetDs = assetDs,
-        _progressDs = progressDs,
-        _favoriteDs = favoriteDs,
-        _tagDs = tagDs;
+  }) : _noteDs = noteDs,
+       _questionDs = questionDs,
+       _mermaidDs = mermaidDs,
+       _assetDs = assetDs,
+       _progressDs = progressDs,
+       _favoriteDs = favoriteDs,
+       _tagDs = tagDs;
 
   @override
   Future<List<Note>> getAll() async {
@@ -75,20 +75,29 @@ class NoteRepositoryImpl implements NoteRepository {
     if (assetDtos.isNotEmpty) {
       final assets = <String, AssetRef>{};
       for (final a in assetDtos) {
-        assets[a.id] = AssetRef(type: a.type, src: a.src, alt: a.alt, caption: a.caption);
+        assets[a.id] = AssetRef(
+          type: a.type,
+          src: a.src,
+          alt: a.alt,
+          caption: a.caption,
+        );
       }
       note = note.copyWith(assets: assets);
     }
     // Load questions from questions table
     final questionDtos = await _questionDs.getByNoteId(id);
     if (questionDtos.isNotEmpty) {
-      note = note.copyWith(questions: questionDtos.map((d) => d.toEntity()).toList());
+      note = note.copyWith(
+        questions: questionDtos.map((d) => d.toEntity()).toList(),
+      );
     }
     // Load mermaid charts from mermaid_charts table
     final mermaidDtos = await _mermaidDs.getByNoteId(id);
     if (mermaidDtos.isNotEmpty) {
       final charts = <String, String>{};
-      for (final m in mermaidDtos) { charts[m.id] = m.definition; }
+      for (final m in mermaidDtos) {
+        charts[m.id] = m.definition;
+      }
       note = note.copyWith(mermaidCharts: charts);
     }
     return _hydrate(note);
@@ -128,7 +137,9 @@ class NoteRepositoryImpl implements NoteRepository {
 
   @override
   Future<void> save(Note note) async {
-    print('[Repo] save note ${note.id}, assets=${note.assets.length}, contentMd=${note.contentMd.substring(0, note.contentMd.length.clamp(0, 100))}');
+    print(
+      '[Repo] save note ${note.id}, assets=${note.assets.length}, contentMd=${note.contentMd.substring(0, note.contentMd.length.clamp(0, 100))}',
+    );
     final dto = NoteDto(
       id: note.id,
       title: note.title,
@@ -142,34 +153,56 @@ class NoteRepositoryImpl implements NoteRepository {
     await _assetDs.deleteByNoteId(note.id);
     for (final entry in note.assets.entries) {
       final asset = entry.value;
-      print('[Repo] saving asset: id=${entry.key}, type=${asset.type}, src=${asset.src}');
-      await _assetDs.insert(AssetDto(
-        id: entry.key,
-        noteId: note.id,
-        type: asset.type,
-        src: asset.src,
-        alt: asset.alt,
-        caption: asset.caption,
-      ));
+      print(
+        '[Repo] saving asset: id=${entry.key}, type=${asset.type}, src=${asset.src}',
+      );
+      await _assetDs.insert(
+        AssetDto(
+          id: entry.key,
+          noteId: note.id,
+          type: asset.type,
+          src: asset.src,
+          alt: asset.alt,
+          caption: asset.caption,
+        ),
+      );
     }
     // Save questions
     await _questionDs.deleteByNoteId(note.id);
     final questionInserts = <Future<void>>[];
     for (final q in note.questions) {
       q.when(
-        multipleChoice: (id, prompt, options, correctIdx, expCorrect, expIncorrect) {
-          questionInserts.add(_questionDs.insert(QuestionDto(
-            id: id, noteId: note.id, type: 'multipleChoice',
-            prompt: prompt, options: options.join('|'), correctAnswer: correctIdx.toString(),
-            explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
-          )));
-        },
+        multipleChoice:
+            (id, prompt, options, correctIdx, expCorrect, expIncorrect) {
+              questionInserts.add(
+                _questionDs.insert(
+                  QuestionDto(
+                    id: id,
+                    noteId: note.id,
+                    type: 'multipleChoice',
+                    prompt: prompt,
+                    options: options.join('|'),
+                    correctAnswer: correctIdx.toString(),
+                    explanationCorrect: expCorrect,
+                    explanationIncorrect: expIncorrect,
+                  ),
+                ),
+              );
+            },
         trueFalse: (id, prompt, correctAnswer, expCorrect, expIncorrect) {
-          questionInserts.add(_questionDs.insert(QuestionDto(
-            id: id, noteId: note.id, type: 'trueFalse',
-            prompt: prompt, correctAnswer: correctAnswer.toString(),
-            explanationCorrect: expCorrect, explanationIncorrect: expIncorrect,
-          )));
+          questionInserts.add(
+            _questionDs.insert(
+              QuestionDto(
+                id: id,
+                noteId: note.id,
+                type: 'trueFalse',
+                prompt: prompt,
+                correctAnswer: correctAnswer.toString(),
+                explanationCorrect: expCorrect,
+                explanationIncorrect: expIncorrect,
+              ),
+            ),
+          );
         },
       );
     }
@@ -177,11 +210,13 @@ class NoteRepositoryImpl implements NoteRepository {
     // Save mermaid charts
     await _mermaidDs.deleteByNoteId(note.id);
     for (final entry in note.mermaidCharts.entries) {
-      await _mermaidDs.insert(MermaidChartDto(
-        id: entry.key,
-        noteId: note.id,
-        definition: entry.value,
-      ));
+      await _mermaidDs.insert(
+        MermaidChartDto(
+          id: entry.key,
+          noteId: note.id,
+          definition: entry.value,
+        ),
+      );
     }
     // Save tags
     await _tagDs.deleteByNoteId(note.id);
@@ -244,6 +279,7 @@ class ProgressRepositoryImpl implements ProgressRepository {
       completed: progress.completed,
       lastOpenedAt: progress.lastOpenedAt?.millisecondsSinceEpoch,
       readingTimeSeconds: progress.readingTimeSeconds,
+      readingPosition: progress.readingPosition,
     );
     await _ds.insert(dto);
   }
