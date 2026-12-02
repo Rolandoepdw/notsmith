@@ -101,60 +101,29 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
                 overflow: TextOverflow.ellipsis,
               ),
               actions: [
-                if (state.note != null)
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert, color: Color(0xFF9E9E9E)),
-                    tooltip: 'Note actions',
-                    color: const Color(0xFF1A1A1A),
-                    onSelected: (value) {
-                      final note = state.note!;
-                      if (value == 'edit') {
-                        _editNote(note.id);
-                      } else if (value == 'delete') {
-                        _confirmDeleteNote(note.id, note.title);
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: Color(0xFFF5F5F5),
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Edit note',
-                              style: TextStyle(color: Color(0xFFF5F5F5)),
-                            ),
-                          ],
-                        ),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              size: 18,
-                              color: Color(0xFFE8754A),
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Delete note',
-                              style: TextStyle(color: Color(0xFFE8754A)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                if (state.note != null) ...[
+                  IconButton(
+                    icon: const Icon(
+                      Icons.edit_outlined,
+                      color: Color(0xFF9E9E9E),
+                    ),
+                    tooltip: 'Edit note',
+                    onPressed: () => _editNote(state.note!.id),
                   ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Color(0xFFE8754A),
+                    ),
+                    tooltip: 'Delete note',
+                    onPressed: () =>
+                        _confirmDeleteNote(state.note!.id, state.note!.title),
+                  ),
+                ],
               ],
             ),
             body: _buildBody(state),
-            bottomNavigationBar: _buildProgressBar(state),
+            bottomNavigationBar: _buildProgressBar(context, state),
           ),
         );
       },
@@ -444,9 +413,10 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
     }
   }
 
-  Widget _buildProgressBar(NoteReaderState state) {
+  Widget _buildProgressBar(BuildContext context, NoteReaderState state) {
     if (state.note == null) return const SizedBox.shrink();
 
+    final bottomInset = MediaQuery.of(context).padding.bottom;
     final hasQuestions = state.totalQuestions > 0;
     final maxExtent = _scrollController.hasClients
         ? _scrollController.position.maxScrollExtent
@@ -465,7 +435,9 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
         : '${(readingProgress * 100).round()}% read';
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      // Keep the bar background under the system navigation area, but its
+      // content above the Android/iOS bottom inset.
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       decoration: const BoxDecoration(
         color: Color(0xFF1A1A1A),
         border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
