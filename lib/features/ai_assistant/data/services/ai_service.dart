@@ -20,9 +20,9 @@ abstract class AiProvider {
         apiKey: apiKey,
         model: model,
         messages: [
-          {'role': 'user', 'content': 'OK'},
+          {'role': 'user', 'content': 'Reply with OK.'},
         ],
-        maxTokens: 5,
+        maxTokens: 24,
       );
       return r.isNotEmpty;
     } catch (_) {
@@ -433,6 +433,33 @@ class OpenCodeGoProvider extends AiProvider {
       debugPrint('[OpenCodeGo] $e');
     }
     return _fallback;
+  }
+
+  @override
+  Future<bool> testConnection(String apiKey, String model) async {
+    if (apiKey.isEmpty || model.isEmpty) return false;
+
+    // Generating a tiny completion is unreliable with reasoning models (they
+    // can consume the token budget before producing content). Validate the key
+    // and model against the Go catalog instead.
+    try {
+      final r = await Dio().get(
+        _modelsUrl,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $apiKey',
+            'Accept': 'application/json',
+          },
+          sendTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+        ),
+      );
+      if (r.statusCode != 200 || r.data == null) return false;
+      final list = (r.data['data'] as List?) ?? [];
+      return list.any((item) => item is Map && item['id'] == model);
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
