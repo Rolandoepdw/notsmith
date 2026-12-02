@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/notsmith_logo.png" width="150" alt="Notsmith" />
+  <img src="docs/cover.jpg" width="100%" alt="Notsmith — Notas y lecciones interactivas" />
 </p>
 
 <h1 align="center">Notsmith</h1>
