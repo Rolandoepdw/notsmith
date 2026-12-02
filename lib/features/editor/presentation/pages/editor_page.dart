@@ -12,6 +12,9 @@ import 'package:flutter_quill/flutter_quill.dart'
         QuillEditor,
         QuillEditorConfig,
         VerticalSpacing;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:markdown/markdown.dart' as md;
+import 'package:notsmith/core/utils/markdown_utils.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -19,6 +22,8 @@ import 'package:notsmith/features/editor/presentation/cubit/editor_cubit.dart';
 import 'package:notsmith/features/editor/presentation/cubit/editor_form_state.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_embed_builders.dart';
 import 'package:notsmith/features/editor/presentation/widgets/editor_toolbar.dart';
+import 'package:notsmith/features/notes/presentation/widgets/markdown_mermaid_builder.dart';
+import 'package:notsmith/features/notes/presentation/widgets/reader_markdown_style.dart';
 import 'package:notsmith/features/editor/presentation/widgets/question_editor_modal.dart';
 import 'package:notsmith/features/editor/presentation/widgets/mermaid_editor_modal.dart';
 import 'package:notsmith/features/editor/presentation/widgets/cover_image_picker.dart';
@@ -135,14 +140,15 @@ class _EditorPageState extends State<EditorPage> {
           builder: (context, state) {
             return Column(
               children: [
-                EditorToolbar(
-                  controller: _cubit.controller,
-                  onInsertQuestion: () => _showQuestionModal(),
-                  onInsertMermaid: () => _showMermaidModal(),
-                  onInsertImage: () => _pickImage(),
-                  onInsertAudio: () => _showAudioRecorder(),
-                  onOpenAi: () => _showAiPanel(),
-                ),
+                if (!state.isPreviewMode)
+                  EditorToolbar(
+                    controller: _cubit.controller,
+                    onInsertQuestion: () => _showQuestionModal(),
+                    onInsertMermaid: () => _showMermaidModal(),
+                    onInsertImage: () => _pickImage(),
+                    onInsertAudio: () => _showAudioRecorder(),
+                    onOpenAi: () => _showAiPanel(),
+                  ),
                 Expanded(
                   child: state.isPreviewMode
                       ? _buildPreview(state)
@@ -384,17 +390,23 @@ class _EditorPageState extends State<EditorPage> {
   }
 
   Widget _buildPreview(EditorFormState state) {
+    final content = MarkdownUtils.prepare(state.contentMd);
+    if (content.trim().isEmpty) {
+      return const Center(
+        child: Text(
+          'Start writing to see preview...',
+          style: TextStyle(color: Color(0xFF616161)),
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Text(
-        state.contentMd.isEmpty
-            ? 'Start writing to see preview...'
-            : state.contentMd,
-        style: const TextStyle(
-          color: Color(0xFFF5F5F5),
-          fontSize: 16,
-          height: 1.6,
-        ),
+      child: MarkdownBody(
+        data: content,
+        extensionSet: md.ExtensionSet.gitHubFlavored,
+        styleSheet: readerMarkdownStyleSheet(),
+        builders: {'pre': MarkdownMermaidBuilder()},
       ),
     );
   }
