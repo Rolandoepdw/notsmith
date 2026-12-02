@@ -45,5 +45,11 @@ A\[Start\]
     test('unescapes pipes in tables', () {
       expect(MarkdownUtils.unescape(r'\| A \| B \|'), '| A | B |');
     });
+
+    test('removes blank lines between list items', () {
+      const input = '- Uno\n\n- Dos\n\n- Tres\n';
+
+      expect(MarkdownUtils.normalizeTables(input), '- Uno\n- Dos\n- Tres\n');
+    });
   });
 }

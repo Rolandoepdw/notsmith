@@ -80,11 +80,12 @@ abstract final class MarkdownUtils {
         while (next < lines.length && lines[next].trim().isEmpty) {
           next++;
         }
-        if (previous >= 0 &&
-            next < lines.length &&
-            _isTableLine(result[previous]) &&
-            _isTableLine(lines[next])) {
-          continue;
+        if (previous >= 0 && next < lines.length) {
+          final before = result[previous];
+          final after = lines[next];
+          final insideTable = _isTableLine(before) && _isTableLine(after);
+          final insideList = _isListLine(before) && _isListLine(after);
+          if (insideTable || insideList) continue;
         }
       }
 
@@ -100,5 +101,9 @@ abstract final class MarkdownUtils {
     return trimmed.startsWith('|') ||
         trimmed.endsWith('|') ||
         RegExp(r'^[\s:|-]+$').hasMatch(trimmed);
+  }
+
+  static bool _isListLine(String line) {
+    return RegExp(r'^\s*(?:[-*+]|\d+\.)\s+').hasMatch(line);
   }
 }
