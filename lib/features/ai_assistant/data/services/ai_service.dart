@@ -566,7 +566,12 @@ Formatting rules:
 - Headings use "# ", "## ", "### ", with one blank line before and after.
 - Lists use "- " or "1. " with every item on its own consecutive line.
 - Tables: the header row, the "|---|---|" separator row and every data row must
-  be consecutive lines. NEVER put blank lines inside a table.
+  be consecutive lines. Every row must be on its own line. NEVER put two rows
+  on the same line and NEVER put blank lines inside a table. Example:
+  | Capa | Rol |
+  |---|---|
+  | HTML | Estructura |
+  Incorrect: | Capa | Rol | |---|---| | HTML | Estructura |
 - Bold uses **text**, italics use *text*, quotes use "> ".
 - Code uses fenced blocks with a language: ```dart, ```js, etc.
 - Mermaid diagrams use a fenced block: ```mermaid followed by valid Mermaid
