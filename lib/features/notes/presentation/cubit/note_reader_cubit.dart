@@ -110,7 +110,8 @@ class NoteReaderCubit extends Cubit<NoteReaderState> {
     final note = state.note;
     if (note == null) return;
     if (readingProgress != null) {
-      _readingProgress = readingProgress.clamp(0, 100).toInt();
+      final next = readingProgress.clamp(0, 100).toInt();
+      if (next > _readingProgress) _readingProgress = next;
     }
 
     final hasQuestions = state.totalQuestions > 0;

@@ -53,7 +53,8 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
         ? 1.0
         : (position.pixels / position.maxScrollExtent).clamp(0.0, 1.0);
     final percent = (value * 100).round();
-    if ((percent - _lastSavedReadingProgress).abs() >= 5 || percent == 100) {
+    if (percent > _lastSavedReadingProgress &&
+        (percent - _lastSavedReadingProgress >= 5 || percent == 100)) {
       _lastSavedReadingProgress = percent;
       final cubit = _cubit;
       if (cubit != null && cubit.state.totalQuestions == 0) {

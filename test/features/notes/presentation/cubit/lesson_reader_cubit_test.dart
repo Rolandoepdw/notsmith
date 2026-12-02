@@ -133,6 +133,32 @@ void main() {
         verify(() => mockProgressRepository.save(any())).called(1);
       });
 
+      test('never decreases reading progress', () async {
+        final note = Note(
+          id: '1',
+          title: 'Test',
+          contentMd: 'Content',
+          progress: const Progress(
+            noteId: '1',
+            questionsAnswered: 80,
+            totalQuestions: 100,
+          ),
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+
+        when(() => mockGetNoteById('1')).thenAnswer((_) async => note);
+        await cubit.loadNote('1');
+        await cubit.saveProgress(readingProgress: 30);
+
+        final saved =
+            verify(
+                  () => mockProgressRepository.save(captureAny()),
+                ).captured.last
+                as Progress;
+        expect(saved.questionsAnswered, 80);
+      });
+
       test('restores saved progress on load', () async {
         final note = Note(
           id: '1',
