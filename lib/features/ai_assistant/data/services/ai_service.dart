@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:notsmith/features/ai_assistant/data/services/ai_response_formatter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class AiProvider {
@@ -586,6 +587,13 @@ Notsmith components (use them only when they fit the request):
 Put a component shortcode on its own line, never inside a code fence. Do not
 invent asset paths that were not provided.
 
+Response shape:
+- Return exactly the artifact the user requested, with no extra sections.
+- If the user asks for a diagram, return ONLY one fenced ```mermaid block.
+  Do not include an introduction, an explanation, alternative diagrams, or a
+  closing summary.
+- Do not add alternatives or additional proposals unless the user asks for them.
+
 Respond in the same language as the user.
 ''';
     final msgs = [
@@ -600,7 +608,10 @@ Respond in the same language as the user.
       model: _model,
       messages: msgs,
     );
-    return AiResponse(content: content, changeDescription: 'AI suggestion');
+    return AiResponse(
+      content: AiResponseFormatter.finalize(prompt, content),
+      changeDescription: 'AI suggestion',
+    );
   }
 
   Future<bool> testConnection() async {

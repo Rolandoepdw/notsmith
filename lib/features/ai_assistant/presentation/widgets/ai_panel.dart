@@ -49,9 +49,11 @@ class _AiPanelState extends State<AiPanel> {
     final media = MediaQuery.of(context);
     final keyboard = media.viewInsets.bottom;
     final available = media.size.height - media.padding.top - keyboard - 8;
+    // Responses need room: expand almost to the top while keeping the idle
+    // sheet compact.
     final expandedHeight = math.max(
-      280.0,
-      math.min(media.size.height * 0.55, available),
+      320.0,
+      math.min(media.size.height * 0.92, available),
     );
 
     return BlocBuilder<AiCubit, AiState>(
@@ -102,6 +104,7 @@ class _AiPanelState extends State<AiPanel> {
                     _buildHeader(state),
                     if (isIdle) _buildQuickActions(),
                     _buildInput(isLoading),
+                    _buildSendButton(isLoading),
                     if (isIdle)
                       const SizedBox(height: 16)
                     else
@@ -189,7 +192,9 @@ class _AiPanelState extends State<AiPanel> {
             icon: Icons.account_tree_outlined,
             label: 'Diagram',
             onTap: () => _sendQuickPrompt(
-              'Suggest a Mermaid diagram that would help explain the concepts in this note.',
+              'Create a Mermaid diagram for the main concepts in this note. '
+              'Return ONLY one fenced ```mermaid code block. No introduction, '
+              'no explanation, no alternatives and no summary.',
             ),
           ),
           const SizedBox(width: 8),
@@ -232,26 +237,6 @@ class _AiPanelState extends State<AiPanel> {
             horizontal: 16,
             vertical: 12,
           ),
-          suffixIcon: Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: IconButton.filled(
-              style: IconButton.styleFrom(
-                backgroundColor: const Color(0xFFE8754A),
-                foregroundColor: const Color(0xFF0D0D0D),
-                disabledBackgroundColor: const Color(0xFF2E2E2E),
-                disabledForegroundColor: const Color(0xFF616161),
-              ),
-              onPressed: isLoading
-                  ? null
-                  : () {
-                      if (_promptController.text.trim().isNotEmpty) {
-                        _sendQuickPrompt(_promptController.text);
-                      }
-                    },
-              icon: const Icon(Icons.arrow_upward, size: 18),
-              tooltip: 'Send',
-            ),
-          ),
         ),
         style: const TextStyle(color: Color(0xFFF5F5F5)),
         maxLines: 1,
@@ -260,6 +245,49 @@ class _AiPanelState extends State<AiPanel> {
           if (text.trim().isNotEmpty) _sendQuickPrompt(text);
         },
       ),
+    );
+  }
+
+  Widget _buildSendButton(bool isLoading) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: _promptController,
+      builder: (context, value, _) {
+        final canSend = !isLoading && value.text.trim().isNotEmpty;
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: ElevatedButton(
+              onPressed: canSend
+                  ? () => _sendQuickPrompt(_promptController.text)
+                  : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE8754A),
+                foregroundColor: const Color(0xFF0D0D0D),
+                disabledBackgroundColor: const Color(0xFF2E2E2E),
+                disabledForegroundColor: const Color(0xFF616161),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.send, size: 18),
+                  SizedBox(width: 8),
+                  Text(
+                    'Send',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -531,7 +559,7 @@ class _AiPanelState extends State<AiPanel> {
     final trimmed = prompt.trim();
     if (trimmed.isEmpty) return;
     _lastPrompt = trimmed;
-    _promptController.text = trimmed;
+    _promptController.clear();
     FocusScope.of(context).unfocus();
     context.read<AiCubit>().sendPrompt(trimmed, widget.currentContent);
   }
