@@ -3,7 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_quill/flutter_quill.dart'
-    show QuillEditor, QuillEditorConfig;
+    show
+        DefaultListBlockStyle,
+        DefaultStyles,
+        DefaultTextBlockStyle,
+        HorizontalSpacing,
+        InlineCodeStyle,
+        QuillEditor,
+        QuillEditorConfig,
+        VerticalSpacing;
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
@@ -30,6 +38,8 @@ class EditorPage extends StatefulWidget {
 class _EditorPageState extends State<EditorPage> {
   late final EditorCubit _cubit;
   final _titleController = TextEditingController();
+  final _editorScrollController = ScrollController();
+  String? _lastLoadedNoteId;
 
   @override
   void initState() {
@@ -45,6 +55,7 @@ class _EditorPageState extends State<EditorPage> {
   @override
   void dispose() {
     _titleController.dispose();
+    _editorScrollController.dispose();
     super.dispose();
   }
 
@@ -54,6 +65,16 @@ class _EditorPageState extends State<EditorPage> {
       listener: (context, state) {
         if (_titleController.text != state.title) {
           _titleController.text = state.title;
+        }
+        if (state.status == EditorStatus.editing &&
+            state.noteId != null &&
+            state.noteId != _lastLoadedNoteId) {
+          _lastLoadedNoteId = state.noteId;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (_editorScrollController.hasClients) {
+              _editorScrollController.jumpTo(0);
+            }
+          });
         }
       },
       child: Scaffold(
@@ -242,14 +263,121 @@ class _EditorPageState extends State<EditorPage> {
     );
   }
 
+  DefaultStyles _editorStyles() {
+    const text = Color(0xFFF5F5F5);
+    const muted = Color(0xFF9E9E9E);
+    const orange = Color(0xFFE8754A);
+
+    return DefaultStyles(
+      paragraph: const DefaultTextBlockStyle(
+        TextStyle(color: text, fontSize: 16, height: 1.6),
+        HorizontalSpacing.zero,
+        VerticalSpacing(6, 6),
+        VerticalSpacing.zero,
+        null,
+      ),
+      h1: const DefaultTextBlockStyle(
+        TextStyle(
+          color: text,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
+          height: 1.3,
+        ),
+        HorizontalSpacing.zero,
+        VerticalSpacing(14, 6),
+        VerticalSpacing.zero,
+        null,
+      ),
+      h2: const DefaultTextBlockStyle(
+        TextStyle(
+          color: text,
+          fontSize: 21,
+          fontWeight: FontWeight.w700,
+          height: 1.35,
+        ),
+        HorizontalSpacing.zero,
+        VerticalSpacing(12, 6),
+        VerticalSpacing.zero,
+        null,
+      ),
+      h3: const DefaultTextBlockStyle(
+        TextStyle(
+          color: text,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+          height: 1.4,
+        ),
+        HorizontalSpacing.zero,
+        VerticalSpacing(10, 4),
+        VerticalSpacing.zero,
+        null,
+      ),
+      lists: const DefaultListBlockStyle(
+        TextStyle(color: text, fontSize: 16, height: 1.6),
+        HorizontalSpacing.zero,
+        VerticalSpacing(2, 2),
+        VerticalSpacing.zero,
+        null,
+        null,
+      ),
+      inlineCode: InlineCodeStyle(
+        style: const TextStyle(
+          color: orange,
+          fontFamily: 'JetBrainsMono',
+          fontSize: 14,
+        ),
+        backgroundColor: const Color(0xFF252525),
+        radius: const Radius.circular(4),
+      ),
+      code: DefaultTextBlockStyle(
+        const TextStyle(
+          color: text,
+          fontFamily: 'JetBrainsMono',
+          fontSize: 13,
+          height: 1.5,
+        ),
+        const HorizontalSpacing(12, 12),
+        const VerticalSpacing(8, 8),
+        VerticalSpacing.zero,
+        BoxDecoration(
+          color: const Color(0xFF111111),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: const Color(0xFF252525)),
+        ),
+      ),
+      quote: const DefaultTextBlockStyle(
+        TextStyle(color: muted, fontStyle: FontStyle.italic, height: 1.5),
+        HorizontalSpacing(12, 8),
+        VerticalSpacing(6, 6),
+        VerticalSpacing.zero,
+        BoxDecoration(
+          border: Border(left: BorderSide(color: orange, width: 3)),
+        ),
+      ),
+      link: const TextStyle(
+        color: orange,
+        decoration: TextDecoration.underline,
+      ),
+      placeHolder: const DefaultTextBlockStyle(
+        TextStyle(color: Color(0xFF616161), fontSize: 16, height: 1.6),
+        HorizontalSpacing.zero,
+        VerticalSpacing(6, 6),
+        VerticalSpacing.zero,
+        null,
+      ),
+    );
+  }
+
   Widget _buildEditor() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: QuillEditor.basic(
         controller: _cubit.controller,
-        config: const QuillEditorConfig(
-          embedBuilders: [DividerEmbedBuilder()],
-          unknownEmbedBuilder: UnknownEmbedBuilder(),
+        scrollController: _editorScrollController,
+        config: QuillEditorConfig(
+          customStyles: _editorStyles(),
+          embedBuilders: const [DividerEmbedBuilder()],
+          unknownEmbedBuilder: const UnknownEmbedBuilder(),
         ),
       ),
     );
