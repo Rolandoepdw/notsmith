@@ -367,6 +367,13 @@ class _NoteReaderPageState extends State<NoteReaderPage> {
     try {
       await context.read<DeleteNoteUseCase>()(noteId);
       if (!mounted) return;
+
+      // Refresh the lists behind the reader before navigating home.
+      await Future.wait([
+        context.read<HomeCubit>().load(showLoading: false),
+        context.read<LibraryCubit>().load(showLoading: false),
+      ]);
+      if (!mounted) return;
       context.go('/');
     } catch (e) {
       if (!mounted) return;
