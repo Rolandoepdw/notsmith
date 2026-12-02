@@ -45,193 +45,220 @@ class _AiPanelState extends State<AiPanel> {
       math.min(media.size.height * 0.42, available),
     );
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 160),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboard),
-      child: Container(
-        height: sheetHeight,
-        decoration: const BoxDecoration(
-          color: Color(0xFF1A1A1A),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(top: BorderSide(color: Color(0xFF252525), width: 1)),
-        ),
-        child: Column(
-          children: [
-            // Handle
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFF252525),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            // Header
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: const Row(
-                children: [
-                  Icon(Icons.smart_toy, color: Color(0xFFE8754A), size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Notsmith AI',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFF5F5F5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            // Quick action chips
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _QuickChip(
-                    label: 'Generate questions',
-                    onTap: () => _sendQuickPrompt(
-                      'Generate 3 relevant multiple choice questions based on the note content.',
-                    ),
-                  ),
-                  _QuickChip(
-                    label: 'Improve content',
-                    onTap: () => _sendQuickPrompt(
-                      'Improve the clarity and quality of this note content.',
-                    ),
-                  ),
-                  _QuickChip(
-                    label: 'Add diagram',
-                    onTap: () => _sendQuickPrompt(
-                      'Suggest a Mermaid diagram that would help explain the concepts in this note.',
-                    ),
-                  ),
-                  _QuickChip(
-                    label: 'Review quality',
-                    onTap: () => _sendQuickPrompt(
-                      'Review this note for pedagogical quality and suggest improvements.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Input
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: TextField(
-                controller: _promptController,
-                decoration: InputDecoration(
-                  hintText: 'Ask the AI...',
-                  hintStyle: const TextStyle(color: Color(0xFF616161)),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFF252525)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFF252525)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: const BorderSide(color: Color(0xFFE8754A)),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.send, color: Color(0xFFE8754A)),
-                    onPressed: () {
-                      if (_promptController.text.isNotEmpty) {
-                        _sendQuickPrompt(_promptController.text);
-                      }
-                    },
-                  ),
+    return BlocConsumer<AiCubit, AiState>(
+      listener: (context, state) {
+        state.whenOrNull(
+          responding: (response) {
+            _showResponseActions(context, response);
+          },
+        );
+      },
+      builder: (context, state) {
+        final isIdle = state.maybeWhen(idle: () => true, orElse: () => false);
+        return AnimatedPadding(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              height: isIdle ? null : sheetHeight,
+              constraints: BoxConstraints(maxHeight: sheetHeight),
+              decoration: const BoxDecoration(
+                color: Color(0xFF1A1A1A),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                border: Border(
+                  top: BorderSide(color: Color(0xFF252525), width: 1),
                 ),
-                style: const TextStyle(color: Color(0xFFF5F5F5)),
-                maxLines: 1,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (text) {
-                  if (text.isNotEmpty) _sendQuickPrompt(text);
-                },
               ),
-            ),
-            // Response area (input sits directly against it)
-            Expanded(
-              child: BlocConsumer<AiCubit, AiState>(
-                listener: (context, state) {
-                  state.whenOrNull(
-                    responding: (response) {
-                      _showResponseActions(context, response);
-                    },
-                  );
-                },
-                builder: (context, state) {
-                  return state.when(
-                    idle: () => const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: 8),
-                        child: Text(
-                          'Write a prompt or use a quick action',
-                          style: TextStyle(color: Color(0xFF616161)),
-                        ),
+              child: SafeArea(
+                top: false,
+                bottom: keyboard == 0,
+                child: Column(
+                  mainAxisSize: isIdle ? MainAxisSize.min : MainAxisSize.max,
+                  children: [
+                    // Handle
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF252525),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    loading: () => const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: const Row(
                         children: [
-                          CircularProgressIndicator(color: Color(0xFFE8754A)),
-                          SizedBox(height: 16),
+                          Icon(
+                            Icons.smart_toy,
+                            color: Color(0xFFE8754A),
+                            size: 20,
+                          ),
+                          SizedBox(width: 8),
                           Text(
-                            'Thinking...',
-                            style: TextStyle(color: Color(0xFF9E9E9E)),
+                            'Notsmith AI',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFF5F5F5),
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    responding: (response) => SingleChildScrollView(
-                      controller: _scrollController,
+                    // Quick action chips
+                    Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0D0D0D),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFF252525)),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _QuickChip(
+                            label: 'Generate questions',
+                            onTap: () => _sendQuickPrompt(
+                              'Generate 3 relevant multiple choice questions based on the note content.',
+                            ),
+                          ),
+                          _QuickChip(
+                            label: 'Improve content',
+                            onTap: () => _sendQuickPrompt(
+                              'Improve the clarity and quality of this note content.',
+                            ),
+                          ),
+                          _QuickChip(
+                            label: 'Add diagram',
+                            onTap: () => _sendQuickPrompt(
+                              'Suggest a Mermaid diagram that would help explain the concepts in this note.',
+                            ),
+                          ),
+                          _QuickChip(
+                            label: 'Review quality',
+                            onTap: () => _sendQuickPrompt(
+                              'Review this note for pedagogical quality and suggest improvements.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Input
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: TextField(
+                        controller: _promptController,
+                        decoration: InputDecoration(
+                          hintText: 'Ask the AI...',
+                          hintStyle: const TextStyle(color: Color(0xFF616161)),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF252525),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF252525),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(
+                              color: Color(0xFFE8754A),
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          suffixIcon: IconButton(
+                            icon: const Icon(
+                              Icons.send,
+                              color: Color(0xFFE8754A),
+                            ),
+                            onPressed: () {
+                              if (_promptController.text.isNotEmpty) {
+                                _sendQuickPrompt(_promptController.text);
+                              }
+                            },
+                          ),
                         ),
-                        child: Text(
-                          response.content,
-                          style: const TextStyle(
-                            color: Color(0xFFF5F5F5),
-                            fontSize: 14,
-                            height: 1.5,
+                        style: const TextStyle(color: Color(0xFFF5F5F5)),
+                        maxLines: 1,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (text) {
+                          if (text.isNotEmpty) _sendQuickPrompt(text);
+                        },
+                      ),
+                    ),
+                    if (isIdle)
+                      const SizedBox(height: 16)
+                    else
+                      Expanded(
+                        child: state.when(
+                          idle: () => const SizedBox.shrink(),
+                          loading: () => const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircularProgressIndicator(
+                                  color: Color(0xFFE8754A),
+                                ),
+                                SizedBox(height: 16),
+                                Text(
+                                  'Thinking...',
+                                  style: TextStyle(color: Color(0xFF9E9E9E)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          responding: (response) => SingleChildScrollView(
+                            controller: _scrollController,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0D0D0D),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: const Color(0xFF252525),
+                                ),
+                              ),
+                              child: Text(
+                                response.content,
+                                style: const TextStyle(
+                                  color: Color(0xFFF5F5F5),
+                                  fontSize: 14,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                          error: (error) => Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                'Error: $error',
+                                style: const TextStyle(
+                                  color: Color(0xFFFFB59B),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    error: (error) => Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(
-                          'Error: $error',
-                          style: const TextStyle(color: Color(0xFFFFB59B)),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
